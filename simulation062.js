@@ -17,7 +17,7 @@ function network062(){let entries=Object.entries({...routes,...(s?.customRoutes|
 const oldOverview062=overviewWork;overviewWork=function(w){oldOverview062(w);let el=$('workOverview');if(el&&isWork())el.insertAdjacentHTML('beforeend',trafficPanelHTML062())};
 const oldNotes062=releaseNotes;releaseNotes=function(){modal('Version 0.6.2 · Verkehr und Strecken','<p>Eigenständiger KI-Verkehr mit festen Streckenpositionen, Gegenverkehr, Haltestellenaufenthalten, Geschwindigkeitslimits und Abstandssicherung. Überarbeitete Fahrspuren, Gleisprofile und Kamera. Verkehrsmonitor und schematisches Liniennetz.</p><p class="muted">Die Testlinien sind noch keine reale geografische Welt; KI fährt abschnittsweise, keine echte Stellwerkssimulation.</p><button onclick="oldNotes062()">Vorherige Version</button>')};
 
-function red062(){let t=traffic062();return t&&window.BerlinTraffic?.redAhead?window.BerlinTraffic.redAhead(currentRoute(),s.pos,1,t.elapsed):Infinity}
+function red062(){let t=traffic062();if(!t||!window.BerlinTraffic?.redAhead)return Infinity;let r=currentRoute(),v=window.BerlinTraffic.redAhead(r,s.pos,1,t.elapsed);if(window.Berlin087&&['Bus','Straßenbahn'].includes(r.type))v=Math.min(v,window.Berlin087.priorityStop(r,s.pos,1,t.elapsed,s.v,s.priority087||(s.priority087={})));return v}
 function junctions062(){let t=traffic062(),T=window.BerlinTraffic;return t&&T?.junctions?T.junctions(currentRoute()).map(p=>({z:p-s.pos,red:T.isRed(p,t.elapsed)})):[]}
 const spots062={
 'Bahnhofsmitarbeiter':[{id:'board',name:'Abfahrtsmonitor',x:-8,z:-18},{id:'guide',name:'Bahnsteigservice',x:-4.7,z:4},{id:'fund',name:'Servicepunkt',x:-8,z:19},{id:'announce',name:'Durchsageplatz',x:-8,z:29}],
