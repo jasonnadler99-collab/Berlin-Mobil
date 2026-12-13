@@ -28,6 +28,7 @@ jobs:
           node tests/087.cjs
           node tests/088.cjs
           node --check scripts/import-world088.cjs
+          node --check scripts/import-audio088.cjs
           node --check scripts/import-world087.cjs
           node --check scripts/import-audio087.cjs
           node --check scripts/import-world086.cjs
@@ -248,5 +249,30 @@ jobs:
           git config user.name "Berlin Mobil media bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Add validated 0.8.8 OSM assets"
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+  publish-088-audio:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '0.8.8 Audioimport')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/import-audio088.cjs
+        continue-on-error: true
+      - name: Publish validated audio
+        run: |
+          git add assets/audio/berlin/
+          if git diff --cached --quiet; then echo 'No validated new audio'; exit 0; fi
+          git config user.name "Berlin Mobil media bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Add validated 0.8.8 licensed audio assets"
           git pull --rebase origin main
           git push origin HEAD:main

@@ -2,6 +2,9 @@
 (function(root){
 'use strict';
 const sources=[
+{"id":"u5088","name":"Berlin U5 – Innenraumfahrt (2011)","author":"qubodup","license":"CC0","page":"https://freesound.org/people/qubodup/sounds/122182/","type":"U-Bahn","file":"ubahn-u5-088.mp3","soundId":122182,"local080":"assets/audio/berlin/ubahn-u5-088.mp3"},
+{"id":"tramNight088","name":"Berlin – nächtliche Haltestellenatmosphäre (2012)","author":"qubodup","license":"CC0","page":"https://freesound.org/people/qubodup/sounds/170609/","type":"Umgebung","file":"tram-night088.mp3","soundId":170609,"local080":"assets/audio/berlin/tram-night088.mp3"},
+{"id":"busRide088","name":"Stadtbus – Türen, Druckluftbremsen, Blinker (Ort nicht belegt)","author":"HenKonen","license":"CC0","page":"https://freesound.org/people/HenKonen/sounds/797662/","type":"Bus","file":"citybus-brakes088.mp3","soundId":797662,"local080":"assets/audio/berlin/citybus-brakes088.mp3"},
 {id:'bus100085',name:'Berlin M100 – historische Busfahrt (2011)',author:'qubodup',license:'CC0',page:'https://freesound.org/people/qubodup/sounds/122181/',type:'Bus'},
 {"id":"tramCross084","name":"Berliner Tram – Straßenkreuzung · MP3-Vorschau","author":"Profispiesser","license":"CC0","page":"https://freesound.org/people/Profispiesser/sounds/543826/","type":"Straßenbahn","file":"tram-crossing-preview.mp3","soundId":543826,"local080":"assets/audio/berlin/tram-crossing-preview.mp3"},
 {"id":"tramPass084","name":"Berliner Tram – Einfahrt und Abfahrt (Außen) · MP3-Vorschau","author":"Profispiesser","license":"CC0","page":"https://freesound.org/people/Profispiesser/sounds/543823/","type":"Straßenbahn","file":"tram-passing-preview.mp3","soundId":543823,"local080":"assets/audio/berlin/tram-passing-preview.mp3"},
