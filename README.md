@@ -1,6 +1,6 @@
 # Berlin Mobil – Die Simulation
 
-Version 0.6.3 · Bahnhofsleben
+Version 0.7 · Betrieb, Netz und Berufsalltag
 
 [Browser-Version (GitHub Pages)](https://jasonnadler99-collab.github.io/Berlin-Mobil/)
 
@@ -89,3 +89,11 @@ Die 1:1-Spielwelt, originalgetreue Fahrzeugmodelle, vollständige Fahrpläne, ec
 - Räumliche Dienstanmeldung, Abfahrtsmonitor, Bahnsteigkontrolle, Fundbüro und Dienstabschluss. Keine Multiple-Choice-Dienste. Einige Geräte bleiben über Bedienmasken nutzbar. Andere Berufsrollen behalten ihren bisherigen Umfang.
 - Touchbewegung durch gedrückte Tasten, Blickrichtung durch Wischen, Interaktion mit erreichbaren Personen und Geräten, Tastatursteuerung und schematischer Lageplan.
 - 23 automatisierte Ablaufprüfungen und 9 weitere Prüfungen zu Sicht, Gesprächslogik, Begleitung und Spielständen erfolgreich. WebGL-Rendering nur mit Mock-Schnittstelle geprüft; öffentliche GitHub-Pages-Adresse ließ sich in der Arbeitsumgebung nicht per DNS auflösen, daher kein realer Safari-/iPad-Browsertest. Modelle bleiben stilisiert, vollständige Möbel-/Personenkollision und reale Betriebsabläufe sind nicht umgesetzt.
+
+## Version 0.7 – Betrieb, Netz und Berufsalltag
+- 22 spielbare Linienkorridore (14 bestehende, 8 neue), 150 unterschiedliche Haltestellennamen im gemeinsamen Planungsgraphen. S41/S42 als vollständiger Ring mit 27 Stationen und 37 km Spielstrecke; erweiterte S3-, S7-, S2-Nord-, U2-, U5- und Flughafen-Korridore. Die Karte nutzt handgeschätzte Koordinaten und geglättete Fahrtrichtungen; kein vermessenes Gleisnetz, keine exakten Abzweige, keine vollständigen realen Fahrpläne. Umstiegsplanung ist schematisch und noch keine nahtlose Fahrt über mehrere Strecken.
+- Quellen für reale Linienverläufe: https://sbahn.berlin/fahren/fahrplanauskunft/linienfahrplaene/ und https://www.bvg.de/de/verbindungen/netzplaene-und-linien/u-bahn. Spielparameter und Koordinaten sind nicht amtlich validiert.
+- Sechs generische Depottypen mit eigener persistenter Flotte, begehbarer Halle und Außenbereich, Gleisen bzw. Stellflächen, Dienstbüro, Fahrzeugübernahme, zeitbasierten Prüf-/Reparatur-/Reinigungsvorgängen und Fahrzeugfreigabe. Die Fahrdienste übernehmen den Zustand des gewählten Fahrzeugs; Werkstatt kann Fahrzeuge instand setzen. Ausfahrt zur Linie ist noch ein Szenenwechsel, keine durchgehende Rangierfahrt. Modelle bilden keine realen Betriebshöfe originalgetreu nach.
+- Zugbegleitung und Fahrgastrolle steigen in tatsächlich simulierte KI-Fahrzeuge ein, folgen deren Bewegung und steigen am Halt aus. Zugbegleitung mit begehbarem Wagen und sechs einzelnen Fahrgästen, Ticketkontrollen und regelbasierten Freitextauskünften. Leitstelle verfügt vorübergehende Limits, Halt und Freigabe auf konkrete lokale KI-Fahrten. Bahnhofsservice: wählbare Dienststellen, Architekturprofile und Namensschilder. Die Fahrberufe erhalten Depotübernahme als zusätzlichen Ablauf; die ursprüngliche Fahrphysik bleibt erhalten.
+- Abgerundete Fahrzeugkörper, Verglasung, Drehgestell-Details, Zielanzeigen, zusätzliche Stationsarchitektur und prozedurale Materialstruktur. Keine lizenzierten Originalmodelle oder Fototexturen. KI-Fahrzeuge verteilen sich auf längere Korridore; wiederkehrende Bus-/Tramdienste.
+- 30 Ablaufprüfungen für Netz/Depot und neue Berufsrollen, abschließend 19 gemeinsame Start-/Speicher-/Mock-Render-Prüfungen, plus separate Geometrie- und Verkehrsmodelltests. Öffentliche Pages-Adresse aus der Arbeitsumgebung weiterhin nicht per DNS erreichbar. Kein echter End-to-End-Browser-, Safari- oder GPU-Test. Dies ist ein Ausbauprototyp, keine fertige Vollversion; Online-Multiplayer, reale Infrastruktur, vollständige Fahrzeug-/Personenphysik und originalgetreue Bahnhöfe/Betriebshöfe fehlen weiterhin.
