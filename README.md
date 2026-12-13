@@ -240,3 +240,5 @@ Datengrundlage: 1853 zusätzliche Fuß-/Radweg-Geometrien und 2246 OSM-Ampel-/Qu
 0.8.4b: 1008 zusätzliche OSM-Gebäudeeinträge (öffentliche Einrichtungen, Gastronomie, BER), Höhen teilweise geschätzt. Geografischer Gebäudeindex, sieben reale Depotanker, modellierte zusätzliche Abstell- und Servicebereiche, animierte Querungsfiguren und automatische Spiel-Sonderlagen. Keine reale Ampelschaltung oder vermessene Innenräume.
 
 0.8.4c: Instrumentenlicht und Lüftung als bedienbare 3D-Pultschalter (Spielmodell), Zugkraft-/Bremsanzeige, lokale Nachtlicht- und Nassreflex-Annäherung, KI-Sonderlagen, Hofanfahrt auf vorhandenen Netzknoten, zusätzliche lizenzierte Aufnahmequellen. Neue Medien nur bei erfolgreichem Import.
+
+0.8.4d: Ampelprojektion auf vorhandene matched OSM-Geometrie, räumlicher Signalindex, beide Richtungen warten bei Querungsphase, Raumkollision und Rückkehr nur am Einstieg (expliziter Reset verfügbar). Karten-Pointerupdate auf Animation Frame begrenzt. 16 Logikprüfungen, zusätzlicher Browser-Test für Karten-Touchzoom, Filter, Fußweg, Innenraum, Ereignisse und Pultschalter.

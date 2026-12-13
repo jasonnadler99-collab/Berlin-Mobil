@@ -33,6 +33,7 @@ jobs:
           node tests/081-browser.cjs
           node tests/082-browser.cjs
           node tests/083-browser.cjs
+          node tests/084-browser.cjs
       - name: Fetch licensed optional audio package
         if: always()
         run: node scripts/import-media080.cjs

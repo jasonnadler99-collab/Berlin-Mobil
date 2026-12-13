@@ -371,5 +371,5 @@ class Renderer{
  }
  let now=Date.now();if(!this.lastFps)this.lastFps=now;this.frames++;if(now-this.lastFps>=1000){this.fps=Math.round(this.frames*1000/(now-this.lastFps));this.frames=0;this.lastFps=now}return true}catch(e){this.ready=false;this.error=String(e.message||e);return false}}
 }
-root.Berlin3D={Renderer,Mesh,buildScene,perspective,lookAt,multiply,cameraFor,palettes,trackOffset,workplaceScene,workplaceCamera,stationScene063,stationCamera063,depotScene07,depotCamera07,deformOSM073,stationDetails074,yardDetails074,yardCamera074,person063,panel075,tree075};
+root.Berlin3D={Renderer,Mesh,buildScene,walkScene084,walkCamera084,perspective,lookAt,multiply,cameraFor,palettes,trackOffset,workplaceScene,workplaceCamera,stationScene063,stationCamera063,depotScene07,depotCamera07,deformOSM073,stationDetails074,yardDetails074,yardCamera074,person063,panel075,tree075};
 })(typeof window!=='undefined'?window:globalThis);
