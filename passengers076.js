@@ -13,9 +13,9 @@ function prepare(a,g,routes,line,index,old,capacity,demand){let r=routes[line];i
  // Restore an individual manifest for pre-existing aggregate saves.
  while(a.onboard.length<old){let p=buildPassenger(g,routes,line,from,++a.serial);if(!p)break;C().board(p,line,from,1);a.onboard.push(p)}if(a.onboard.length>old)a.onboard.length=old;
  let outgoing=a.onboard.filter(p=>p.legs[p.leg]?.end===index||index===r.stops.length-1),free=Math.max(0,capacity-old+outgoing.length),incoming=[];
- if(index<r.stops.length-1){let count=Math.min(free,Math.round((6+(a.serial%15))*demand));for(let p of a.waiting){let l=p.legs[p.leg];if(incoming.length>=count)break;if(l?.line===line&&l.start===index&&l.dir===1)incoming.push(p)}
+ if(index<r.stops.length-1){let count=Math.min(free,Math.round((6+(a.serial%15))*demand));for(let p of a.waiting.slice().sort((x,y)=>(y.wait||0)-(x.wait||0))){let l=p.legs[p.leg];if(incoming.length>=count)break;if(l?.line===line&&l.start===index&&l.dir===1)incoming.push(p)}
  while(incoming.length<count){let p=buildPassenger(g,routes,line,index,++a.serial);if(!p)break;incoming.push(p)}}
  a.pending={line,stop:index,out:outgoing.map(p=>p.id),in:incoming};return {out:outgoing.length,in:incoming.length}}
-function complete(a){let p=a.pending;if(!p)return false;let outs=new Set(p.out),ins=new Set(p.in.map(x=>x.id));a.waiting=a.waiting.filter(x=>!ins.has(x.id));a.onboard=a.onboard.filter(x=>{if(!outs.has(x.id))return true;if(C().arrive(x,p.line,p.stop)&&x.status==='transfer'){a.waiting.push(x);a.transfers++}else a.arrived++;return false});for(let x of p.in)if(C().board(x,p.line,p.stop,1))a.onboard.push(x);a.waiting=a.waiting.slice(-500);a.pending=null;return true}
+function complete(a){let p=a.pending;if(!p)return false;let outs=new Set(p.out),ins=new Set(p.in.map(x=>x.id));a.waiting=a.waiting.filter(x=>!ins.has(x.id));a.onboard=a.onboard.filter(x=>{if(!outs.has(x.id))return true;if(C().arrive(x,p.line,p.stop)&&x.status==='transfer'){a.waiting.push(x);a.transfers++}else a.arrived++;return false});for(let x of p.in)if(C().board(x,p.line,p.stop,1))a.onboard.push(x);a.waiting=a.waiting.slice(-500);for(let q of a.waiting)q.wait=Math.min(86400,(q.wait||0)+30);a.pending=null;return true}
 root.BerlinPassengers076={state,normalize,buildPassenger,prepare,complete,normalizePerson};
 })(typeof window!=='undefined'?window:globalThis);

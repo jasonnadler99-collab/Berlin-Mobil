@@ -26,6 +26,8 @@ jobs:
           node tests/085.cjs
           node tests/086.cjs
           node tests/087.cjs
+          node tests/088.cjs
+          node --check scripts/import-world088.cjs
           node --check scripts/import-world087.cjs
           node --check scripts/import-audio087.cjs
           node --check scripts/import-world086.cjs
@@ -221,5 +223,30 @@ jobs:
           git config user.name "Berlin Mobil media bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Add validated 0.8.7 OSM and licensed media assets"
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+  publish-088-media:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '0.8.8 Datenimport')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/import-world088.cjs
+        continue-on-error: true
+      - name: Publish validated 088 data
+        run: |
+          git add assets/osm/
+          if git diff --cached --quiet; then echo 'No validated new data imported'; exit 0; fi
+          git config user.name "Berlin Mobil media bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Add validated 0.8.8 OSM assets"
           git pull --rebase origin main
           git push origin HEAD:main

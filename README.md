@@ -257,3 +257,6 @@ Eigene Bus-Pedalphysik, Automatik D/N, Feststellbremse, separate Diesel-/Elektro
 0.8.7a: alter Schienenfahrhebel und alte Pultregler im Bus ausgeblendet, Anhalte-Abstand bei Straßenverkehr korrigiert, Gebäude-Farbvarianten und Materialkorn in der Shaderdarstellung. Zusätzlicher Browsertest für Bus-Pultschalter.
 
 0.8.7b: Straßen-Freifahrt mit separaten Haltepedalen, Ausrollen, eigener Beschleunigung/Bremsung, Wetterhaftung und Tastatur-Abzweigwahl im Stand. Keine freie Spur- oder Lenkradphysik.
+
+## 0.8.8 – Straßenfahrt
+Freie Buslenkung im Open-World-Modus mit geografischer XY-Position, Rückwärtsgang, geschätztem Straßenkorridor, Lenkwinkel und Kurvenneigung, Gas/Bremse, Blinkerstatus, Feststellbremse und Türen im Stillstand. Straßen- und Gebäudegeometrie aus vorhandenen OSM-Daten, neue optionale Importgebiete Moabit, Steglitz, Reinickendorf. Linienbetrieb bleibt streckengebunden, freie Zielführung/Depotübergänge nicht integriert. Modellierte Spiegel ohne Live-Rücksicht, keine vollständigen realen Fahrspuren oder Kollisionsmodelle. Unterschiedliche Bahn-Bedienprofile, einfache KI-Spurwechsel, priorisierte wartende Umsteiger, zusätzliche Ereignisse und 36.000 Simulationsschritte. Kein physischer iPad-Test.
