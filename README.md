@@ -1,13 +1,13 @@
 # Berlin Mobil – Die Simulation
 
-Version 0.5 · Strecken, Fahrzeuge und Berufsrollen
+Version 0.6 · Realismus und Simulator-Design
 
 [Browser-Version (GitHub Pages)](https://jasonnadler99-collab.github.io/Berlin-Mobil/)
 
 Öffne index.html im Browser. Keine externen Bibliotheken oder API-Schlüssel erforderlich.
 
 ## Enthalten
-- Acht Berufsrollen, sechs Verkehrsmittel, acht vereinfachte Testlinien
+- Acht Berufsrollen, sechs Verkehrsmittel, 14 vereinfachte Testlinien
 - Fahrphysik, Türbedienung, Halte, Wetter, Tageszeit, Ereignisse
 - Tutorial, Karriere, Freies Spiel, Schicht- und Szenariomodus, Fahrgastmodus
 - Lokales Speichern, Backup, vereinfachte Wirtschaft, Alltag, Smartphone und Admin-Werkzeuge
@@ -55,3 +55,12 @@ Modulare 3D-Welt im Maßstab 1:1, vollständige Berliner und Brandenburger Netze
 - 48 zusätzliche automatisierte Prüfungen (Geometrie, simulierte Browserobjekte und Spielzustand) bestanden. Keine reale GPU-, Safari- oder iPad-Prüfung.
 
 Die 1:1-Spielwelt, originalgetreue Fahrzeugmodelle, vollständige Fahrpläne, echte begehbare Innenräume und Multiplayer bleiben Ausbauziele. Alle Prüfungen und Betriebsverfahren sind fiktive Spielmechaniken.
+
+## Änderungen in 0.6 – Realismus
+- Neues Hauptmenü mit einer statischen WebGL-Testwelt-Vorschau (wenn verfügbar), dezenter Farbgebung und überarbeitetem Simulatorlayout.
+- Digitaler Tachometer mit Zeiger, Geschwindigkeitslimit, Betriebszustand, Kraft, Masse, Steigung und geschätztem Energiebedarf. Fokusansicht für Fahrten.
+- Detailreichere prozedurale Fassaden, Dächer, Fenster, Figuren, Streckenränder und Führerstände.
+- Näherungsmodell mit sechs unterschiedlichen Fahrzeugparametern: Masse, Fahrgastlast, Antriebskraft, Leistung, Widerstände, Neigung, Bremsansprechzeit und Wettereinfluss. Alle Werte sind fiktive Simulationsparameter, keine validierten Herstellerdaten.
+- Verriegelte Notbremse mit Rückstellung im Stillstand; variable Haltezeit und Ein-/Aussteiger, einstellbare Haltegenauigkeit über den Schwierigkeitsgrad.
+- Bestehende Spielstände bleiben kompatibel; 18 Szenengeometrieprüfungen, 21 Spielzustands-/Physikprüfungen und 2 Menü-/Integrationsprüfungen mit Mock-Objekten bestanden.
+- Kein tatsächlicher GPU-, Browser- oder iPad-Test. Keine Fotorealistik, keine originalgetreuen Strecken, Fahrzeuge, Sounds oder Signalsysteme. Die für 0.6 ursprünglich geplante Vernetzung weiterer Spielsysteme ist nicht vollständig umgesetzt; dieser Versionsschritt priorisiert Realismus und Design.
