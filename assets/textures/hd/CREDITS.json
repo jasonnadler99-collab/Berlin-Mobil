@@ -1,0 +1,30 @@
+[
+  {
+    "file": "asphalt_02.jpg",
+    "source": "https://polyhaven.com/a/asphalt_02",
+    "license": "CC0 1.0",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_02/asphalt_02_diff_2k.jpg",
+    "bytes": 3075676
+  },
+  {
+    "file": "asphalt_02_normal.jpg",
+    "source": "https://polyhaven.com/a/asphalt_02",
+    "license": "CC0 1.0",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_02/asphalt_02_nor_gl_2k.jpg",
+    "bytes": 4943950
+  },
+  {
+    "file": "concrete_wall_008.jpg",
+    "source": "https://polyhaven.com/a/concrete_wall_008",
+    "license": "CC0 1.0",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_008/concrete_wall_008_diff_2k.jpg",
+    "bytes": 2666189
+  },
+  {
+    "file": "concrete_wall_008_normal.jpg",
+    "source": "https://polyhaven.com/a/concrete_wall_008",
+    "license": "CC0 1.0",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_008/concrete_wall_008_nor_gl_2k.jpg",
+    "bytes": 2342650
+  }
+]
