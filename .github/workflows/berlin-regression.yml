@@ -281,6 +281,9 @@ jobs:
           git push origin HEAD:main
 
   publish-089-media:
+    concurrency:
+      group: berlin-mobil-media-089
+      cancel-in-progress: false
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '0.8.9 Datenimport')
     runs-on: ubuntu-24.04
     timeout-minutes: 12
