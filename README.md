@@ -234,3 +234,5 @@ Die 1:1-Spielwelt, originalgetreue Fahrzeugmodelle, vollständige Fahrpläne, ec
 
 ## 0.8.4 – Stadtleben
 Datengrundlage: 1853 zusätzliche Fuß-/Radweg-Geometrien und 2246 OSM-Ampel-/Querungspunkte. Vier real verortete Betriebshofanker. 12 Logiktests für Kartenkoordinaten, Fußwege, Räume, Straßenampeln und Ereignisse.
+
+0.8.4 integration: interaktive Canvas-Karte, Standort/Typfilter, Fahrzeugmarkierungen, Fußweg-Erkundung, generische Raum-Modelle und Depotstandorte, Projektion von OSM-Signalen auf bestehende Bus-/Tram-Linien, manuelle Sonderlagen. Karte ist eine Momentaufnahme bei geöffnetem Menü; keine echten Signalphasen, keine vermessenen Innenräume oder lückenlose Welt.
