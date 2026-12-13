@@ -221,3 +221,5 @@ Die 1:1-Spielwelt, originalgetreue Fahrzeugmodelle, vollständige Fahrpläne, ec
 - 12 Netzlogiktests; CI führt sämtliche bestehenden Tests aus.
 
 0.8.3b: 26 Pultprofile, zusätzliche bedienbare Quittierung/Türseite, dynamische Rundinstrumente, echte veröffentlichte Breiten/Höhen für S-Bahn und U-Bahn-Profile; Zuglängen bleiben im Simulationsmodell repräsentativ. Dämmerungsfarben, feinere Reflexionen und zusätzliche Blattgeometrie auf Hoch. Fünf lizenzierte Aufnahmequellen mit optionalem Import öffentlicher MP3-Vorschauen; die Original-WAV/FLAC-Dateien benötigen ggf. Anbieteranmeldung. 19 neue Logikprüfungen.
+
+0.8.3c: gerichtete Wegsuche mit lokaler Zielführung, zusätzlicher SEV-Route auf tatsächlich verbundenen OSM-Straßen (max. 20 km, beide Halte max. 120 m vom Anschluss, keine Abbiegerelationen); Route im Spielstand, kein vermessener Ersatzfahrplan. 23 Logiktests und neuer Browser-Test für OSM-Laden, gerichteten Graph, Einfahrtsperre, 30 Minuten simulierte Verkehrszeit, Pult-Mesh und Touch. Keine vollständige physische Berlin-Welt.
