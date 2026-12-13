@@ -1,0 +1,38 @@
+name: Berlin Mobil regression
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node tests/078.cjs
+          node tests/079.cjs
+          node tests/079-roles.cjs
+          node tests/080.cjs
+          find . -maxdepth 1 -name '*.js' -exec node --check {} \;
+      - run: npm install --no-save playwright@1.58.0
+      - run: npx playwright install --with-deps chromium webkit
+      - run: |
+          python3 -m http.server 8080 > /tmp/berlin-server.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8080/ >/dev/null && break; sleep 1; done
+          node tests/080-browser.cjs
+      - name: Fetch licensed optional audio package
+        if: always()
+        run: node scripts/import-media080.cjs
+        continue-on-error: true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: berlin-original-audio
+          path: assets/audio/berlin/
+          if-no-files-found: warn

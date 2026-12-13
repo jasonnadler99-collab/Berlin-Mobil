@@ -75,3 +75,12 @@ Berliner S-Bahn – Einfahrt (2013) — qubodup — CC0 — https://freesound.or
 U7 – Fahrt, Türen und Ansagen (2022) — thiepardo — CC0 — https://freesound.org/people/thiepardo/sounds/658653/
 Berliner Tram – Innenraumaufnahme (2017) — BonnyOrbit — CC0 — https://freesound.org/people/BonnyOrbit/sounds/380149/
 CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/ ; CC0: https://creativecommons.org/publicdomain/zero/1.0/. Freesound downloads require provider access; no file copied to repository. No generic announcement clips automatically used as destination-specific messages.
+
+## 0.8.0 additional recordings
+Berliner S-Bahn – Fahrt und Stationsansagen (2025) — hearmyear — CC0 https://creativecommons.org/publicdomain/zero/1.0/ — https://freesound.org/people/hearmyear/sounds/786129/
+Greifswalder Straße – Abendatmosphäre (2026) — Valerej.aif — CC0 https://creativecommons.org/publicdomain/zero/1.0/ — https://freesound.org/people/Valerej.aif/sounds/850234/
+U7 Richtung Rudow – Fahrt (2026) — SMKoski02 — CC0 https://creativecommons.org/publicdomain/zero/1.0/ — https://freesound.org/people/SMKoski02/sounds/855018/
+Hauptbahnhof – Bahnsteigatmosphäre (2024) — bruno.auzet — CC0 https://creativecommons.org/publicdomain/zero/1.0/ — https://freesound.org/people/bruno.auzet/sounds/727286/
+Berliner S-Bahn – Einfahrt, Ansage, Ausfahrt (2017) — Skjor1 — CC0 https://creativecommons.org/publicdomain/zero/1.0/ — https://freesound.org/people/Skjor1/sounds/386480/
+Local media import manifest: ubahn-door-2004.ogg — Nicklas Meyer — CC BY-SA 2.0 DE — https://commons.wikimedia.org/wiki/File:U-Bahn_Berlin_Zurueckbleiben_bitte.ogg; sbahn-485-door.ogg — Mopshase12 — Public domain — https://commons.wikimedia.org/wiki/File:S-Bahn_Berlin_-_T%C3%BCr_schlie%C3%9Fen.ogg
+No original audio bytes are committed by this change; the import script downloads them unchanged when network access permits.

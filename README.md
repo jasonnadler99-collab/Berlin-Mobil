@@ -180,3 +180,10 @@ Die 1:1-Spielwelt, originalgetreue Fahrzeugmodelle, vollständige Fahrpläne, ec
 - Spielstandprüfung eigener Routen, U-Bahn-Profilkorrektur, Rollengrenzen und Rückkehrschutz. Tests: node tests/078.cjs; node tests/079.cjs. Vollständiger Browser-/iPad-Praxistest weiterhin erforderlich.
 
 0.7.9b: Konflikt zwischen regulärem Tastaturhandler und 3D-Erkundung beseitigt; reguläre Fahrsteuerung während Erkundung gesperrt; Innenraumdetails und Pultfarben ergänzt. Tests: node tests/079-roles.cjs (Basis-Migration aller acht Rollen), node tests/079-browser.cjs (Playwright, lokal laufender HTTP-Server erforderlich). Browserprüfung nicht mit den reinen Logiktests gleichzusetzen.
+
+
+## 0.8.0 – Geografische Anschlüsse
+- Open-World-Freifahrt startet an einem gleichgerichteten OSM-Abschnitt innerhalb 45 m; Anschlusswahl an kompatiblen Halten innerhalb 45 m, mit lokalem Belegungscheck. Bahnhofsszene und bedingter Hofzugang (Nebengleis nahe Linienbeginn) sind vereinfachte Szenenübergänge, keine real vermessenen Depotverbindungen. Rückkehr zum Fahrzeug am Halt nur ohne laufenden Bahnhofsdienst.
+- Graphbereich erweitert; Pfadgeometrie je Abzweig gecacht, sichtbare Gleisäste, adaptive Auflösung mit Pixelbudget, anisotrope Filterung vorhandener Texturen. Keine neuen fotorealistischen Modelle oder höher aufgelösten Fotoassets.
+- Fünf neue CC0 Quellenlinks, zwei bestehende Commons-Originale im optionalen Downloadskript mit lokal bevorzugter Wiedergabe. Medienbytes nicht im Commit. `node scripts/import-media080.cjs`.
+- Logiktests `node tests/080.cjs`; Browser-Tests `node tests/080-browser.cjs` (Playwright, Chromium/WebKit, HTTP-Server). Workflow prüft bei Push; echte iPad-Hardware bleibt separat.

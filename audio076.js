@@ -2,6 +2,11 @@
 (function(root){
 'use strict';
 const sources=[
+{"id":"sbRide080","name":"Berliner S-Bahn – Fahrt und Stationsansagen (2025)","author":"hearmyear","license":"CC0","page":"https://freesound.org/people/hearmyear/sounds/786129/","type":"S-Bahn"},
+{"id":"greif080","name":"Greifswalder Straße – Abendatmosphäre (2026)","author":"Valerej.aif","license":"CC0","page":"https://freesound.org/people/Valerej.aif/sounds/850234/","type":"S-Bahn"},
+{"id":"rudow080","name":"U7 Richtung Rudow – Fahrt (2026)","author":"SMKoski02","license":"CC0","page":"https://freesound.org/people/SMKoski02/sounds/855018/","type":"U-Bahn"},
+{"id":"hbf080","name":"Hauptbahnhof – Bahnsteigatmosphäre (2024)","author":"bruno.auzet","license":"CC0","page":"https://freesound.org/people/bruno.auzet/sounds/727286/","type":"Regionalverkehr"},
+{"id":"sbPlatform080","name":"Berliner S-Bahn – Einfahrt, Ansage, Ausfahrt (2017)","author":"Skjor1","license":"CC0","page":"https://freesound.org/people/Skjor1/sounds/386480/","type":"S-Bahn"},
 {"id":"hDoor079","name":"BVG Baureihe H – Türwarnsignal U5 (2021)","author":"Geoprofi Lars","license":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:BVG_Warnsignal_U-Bahn.mp3","url":"https://upload.wikimedia.org/wikipedia/commons/9/99/BVG_Warnsignal_U-Bahn.mp3","type":"U-Bahn","series":"H"},
 {"id":"ostkreuz079","name":"Ostkreuz – Bahnsteigdurchsagen (2022)","author":"polymorpheva","license":"CC0","page":"https://freesound.org/people/polymorpheva/sounds/645697/","type":"S-Bahn"},
 {"id":"sbArr079","name":"Berliner S-Bahn – Einfahrt (2013)","author":"qubodup","license":"CC0","page":"https://freesound.org/people/qubodup/sounds/185124/","type":"S-Bahn"},
@@ -16,6 +21,7 @@ const sources=[
 {id:'sfield',name:'S-Bahn Einfahrt/Abfahrt, Straßenperspektive',author:'Pfannkuchn',license:'CC BY 4.0',page:'https://freesound.org/people/Pfannkuchn/sounds/560911/',type:'S-Bahn'},
 {id:'ufield',name:'U-Bahn Innenraum (Berlin, 2023)',author:'vinyldistortion',license:'CC0',page:'https://freesound.org/people/vinyldistortion/sounds/688110/',type:'U-Bahn'}
 ];
+const local080={"u2004":"assets/audio/berlin/ubahn-door-2004.ogg","s485door":"assets/audio/berlin/sbahn-485-door.ogg"};for(let s of sources)if(local080[s.id])s.local080=local080[s.id];
 const slots=['departure','door','motor','announcement'];
 class Library{
  constructor(){this.db=null;this.records=new Map();this.active=new Map();this.error='';this.ready=false;this.loading=null}
@@ -27,7 +33,7 @@ class Library{
  stopAll(){for(let k of [...this.active.keys()])this.stop(k)}
  async play(key,url,vol,loop=false,object=null){if(!root.Audio)return false;this.stop(key);let audio=new root.Audio(url);audio.volume=Math.max(0,Math.min(1,vol));audio.loop=loop;let a={audio,object};this.active.set(key,a);audio.onended=()=>{if(this.active.get(key)===a)this.stop(key)};audio.onerror=()=>{if(this.active.get(key)===a){this.error='Audio nicht abrufbar oder nicht unterstützt';this.stop(key)}};try{await audio.play();return true}catch(e){this.error=String(e.message||e);if(this.active.get(key)===a)this.stop(key);return false}}
  async cacheSource079(id){let s=sources.find(x=>x.id===id);if(!s?.url||!root.indexedDB)return false;await this.init();if(!this.db)return false;let r=await fetch(s.url,{mode:'cors',credentials:'omit'});if(!r.ok)return false;let blob=await r.blob();if(!/^(audio\/|application\/ogg)/.test(blob.type)||blob.size<32||blob.size>40*1024*1024)return false;let key='source|'+id,entry={key,id:'source',slot:id,blob,credit:s.author+' · '+s.license+' · '+s.page,name:s.name};await new Promise((ok,no)=>{let t=this.db.transaction('samples','readwrite');t.objectStore('samples').put(entry);t.oncomplete=ok;t.onerror=()=>no(t.error)});this.records.set(key,entry);return true}
- async playSource(id,vol){await this.init();let s=sources.find(x=>x.id===id),a=this.records.get('source|'+id);if(a&&root.URL?.createObjectURL){let u=root.URL.createObjectURL(a.blob);return this.play('source:'+id,u,vol,false,u)}return s?.url?this.play('source:'+id,s.url,vol):false}
+ async playSource(id,vol){await this.init();let s=sources.find(x=>x.id===id),a=this.records.get('source|'+id);if(a&&root.URL?.createObjectURL){let u=root.URL.createObjectURL(a.blob);return this.play('source:'+id,u,vol,false,u)}if(s?.local080){try{let r=await fetch(s.local080,{method:'HEAD'});if(r.ok&&/audio|ogg/i.test(r.headers.get('content-type')||'')&&await this.play('source:'+id,s.local080,vol))return true}catch{}}return s?.url?this.play('source:'+id,s.url,vol):false}
  sample(id,slot,vol,loop=false){let key=this.key(id,slot),a=this.records.get(key);if(!a||!root.URL?.createObjectURL)return Promise.resolve(false);if(loop&&this.active.has(key)){this.active.get(key).audio.volume=Math.max(0,Math.min(1,vol));return Promise.resolve(true)}let url=root.URL.createObjectURL(a.blob);return this.play(key,url,vol,loop,url)}
 }
 root.BerlinAudio076={Library,sources,slots};
