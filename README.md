@@ -1,6 +1,6 @@
 # Berlin Mobil – Die Simulation
 
-Version 0.6 · Realismus und Simulator-Design
+Version 0.6.1 · Interaktive Arbeitsplätze
 
 [Browser-Version (GitHub Pages)](https://jasonnadler99-collab.github.io/Berlin-Mobil/)
 
@@ -64,3 +64,11 @@ Die 1:1-Spielwelt, originalgetreue Fahrzeugmodelle, vollständige Fahrpläne, ec
 - Verriegelte Notbremse mit Rückstellung im Stillstand; variable Haltezeit und Ein-/Aussteiger, einstellbare Haltegenauigkeit über den Schwierigkeitsgrad.
 - Bestehende Spielstände bleiben kompatibel; 18 Szenengeometrieprüfungen, 21 Spielzustands-/Physikprüfungen und 2 Menü-/Integrationsprüfungen mit Mock-Objekten bestanden.
 - Kein tatsächlicher GPU-, Browser- oder iPad-Test. Keine Fotorealistik, keine originalgetreuen Strecken, Fahrzeuge, Sounds oder Signalsysteme. Die für 0.6 ursprünglich geplante Vernetzung weiterer Spielsysteme ist nicht vollständig umgesetzt; dieser Versionsschritt priorisiert Realismus und Design.
+
+## Änderungen in 0.6.1
+- Bahnhofsservice: Abfahrtstafeln mit bearbeitbaren Gleisen und Verspätungen, Bahnsteigbetreuung, Fundsachenregister mit Beschreibung, Fahrgastmeldungen.
+- Zugservice: einzelne virtuelle Tickets kontrollieren, Anschlussauskünfte erteilen, Informationen und Fundsachen dokumentieren.
+- Werkstatt: Komponenten prüfen, Ersatzteile verwenden, Zustand verbessern, reinigen und freigeben.
+- Leitstelle: Lage dokumentieren, Maßnahmen disponieren, Prognosen und Schichtübergaben speichern.
+- Berufsspezifische Arbeitsoberflächen statt Quiz im Dienst, Tablet-Aufgaben zuerst, unnötige Fahrzeuganzeigen ausgeblendet. Alte Bus-Spielstände in Bahnhofs-/Zugservice wechseln auf S41-Testlinie. Neue Aufgabenstände lokal gespeichert.
+- 23 simulierte Funktionstests erfolgreich; Syntax und DOM-Zielbereiche geprüft. Kein realer Browsertest dieser Änderung. Schematische Arbeitsplatzansichten, keine frei begehbaren 3D-Innenräume. Abfahrten und Meldungen bleiben Spieldaten.
