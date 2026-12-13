@@ -1,0 +1,51 @@
+[
+  {
+    "file": "ubahn-ride-preview.mp3",
+    "url": "https://cdn.freesound.org/previews/535/535777_9159316-hq.mp3",
+    "source": "https://freesound.org/people/Breviceps/sounds/535777/",
+    "author": "Breviceps",
+    "license": "CC0",
+    "format": "Public MP3 preview; not lossless source",
+    "bytes": 909425,
+    "sha256": "ae22a7d9e0a1cb88c3304ebe5905a00e0e2ebc3815e7fda65de4e78aabade068"
+  },
+  {
+    "file": "sbahn-ride-preview.mp3",
+    "url": "https://cdn.freesound.org/previews/793/793479_15984866-hq.mp3",
+    "source": "https://freesound.org/people/lugga22/sounds/793479/",
+    "author": "lugga22",
+    "license": "CC0",
+    "format": "Public MP3 preview; not lossless source",
+    "bytes": 893916,
+    "sha256": "a48c383c22e528377fc67447103fad3211096907b93d6a7c47787cb4b0f6d310"
+  },
+  {
+    "file": "tram-door-preview.mp3",
+    "url": "https://cdn.freesound.org/previews/543/543822_6667441-hq.mp3",
+    "source": "https://freesound.org/people/Profispiesser/sounds/543822/",
+    "author": "Profispiesser",
+    "license": "CC0",
+    "format": "Public MP3 preview; not lossless source",
+    "bytes": 1181184,
+    "sha256": "dfc0067d1a13d1804eefaca7a50fd8b2b5a198aa1a575b54fee35a7f265df072"
+  },
+  {
+    "file": "sbahn-arrival-preview.mp3",
+    "url": "https://cdn.freesound.org/previews/185/185124_71257-hq.mp3",
+    "source": "https://freesound.org/people/qubodup/sounds/185124/",
+    "author": "qubodup",
+    "license": "CC0",
+    "format": "Public MP3 preview; not lossless source",
+    "bytes": 121440,
+    "sha256": "c45fc275f13ece2e33585e9c2c7aeedf71394c292a0a3cd345e84c9e68668fa9"
+  },
+  {
+    "file": "ubahn-h-door.mp3",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/9/99/BVG_Warnsignal_U-Bahn.mp3",
+    "source": "https://commons.wikimedia.org/wiki/File:BVG_Warnsignal_U-Bahn.mp3",
+    "author": "Geoprofi Lars",
+    "license": "CC BY-SA 4.0",
+    "bytes": 285301,
+    "sha256": "fb8ad423d236ac870713514a931d8fd8308cf565dc2d4aa9d1287cd9277a4c83"
+  }
+]
