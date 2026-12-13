@@ -1,6 +1,6 @@
 # Berlin Mobil – Die Simulation
 
-Version 0.1 · Lokaler Funktionsprototyp
+Version 0.2 · Grundfunktionen
 
 [Browser-Version (GitHub Pages)](https://jasonnadler99-collab.github.io/Berlin-Mobil/)
 
@@ -21,3 +21,11 @@ Perspektivische Canvas-2D-Darstellung, keine echte 3D-Engine. Testdaten statt am
 
 ## Ausbauziele
 Modulare 3D-Welt im Maßstab 1:1, vollständige Berliner und Brandenburger Netze, realistische Fahrzeuge, vertiefte Berufssysteme, private Online-Spielräume.
+
+## Änderungen in 0.2
+- Unterschiedliche Fahrzeugphysik und Wettereinfluss auf Bremswege.
+- Generierte Soll-/Ist-Fahrpläne, Bremsweghinweise und Pünktlichkeitsbonus.
+- Türsperre, Signalsperre und erneutes Anfahren verpasster Halte.
+- Geordnete Dienstaufgaben, Tutorialabschluss und Spielstandvalidierung.
+- Neustart und Rollen-/Linienwechsel nur im Stillstand nach dem Fahrgastwechsel.
+- 21 simulierte JavaScript-Funktionsprüfungen erfolgreich (kein vollständiger Browser- oder Gerätetest).
