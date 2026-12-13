@@ -1,0 +1,22 @@
+[
+  {
+    "file": "sbahn-arrival090.mp3",
+    "source": "https://freesound.org/people/qubodup/sounds/185124/",
+    "author": "qubodup",
+    "license": "CC0",
+    "url": "https://cdn.freesound.org/previews/185/185124_71257-hq.mp3",
+    "format": "Public MP3 preview",
+    "bytes": 121440,
+    "sha256": "c45fc275f13ece2e33585e9c2c7aeedf71394c292a0a3cd345e84c9e68668fa9"
+  },
+  {
+    "file": "ubahn-ambient090.mp3",
+    "source": "https://freesound.org/people/Breviceps/sounds/535777/",
+    "author": "Breviceps",
+    "license": "CC0",
+    "url": "https://cdn.freesound.org/previews/535/535777_9159316-hq.mp3",
+    "format": "Public MP3 preview",
+    "bytes": 909425,
+    "sha256": "ae22a7d9e0a1cb88c3304ebe5905a00e0e2ebc3815e7fda65de4e78aabade068"
+  }
+]
