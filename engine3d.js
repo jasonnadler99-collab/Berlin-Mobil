@@ -103,6 +103,23 @@ function cockpit072(m,type,state,night){
  m.glassQuad([-side+.055,low+.10,front],[side-.055,low+.10,front],[side-.055,high-.055,front],[-side+.055,high-.055,front],'#9bb4bf');
  if(state.cab?.wipers){let a=Math.sin(state.clock*60*3.1)*.65,x=-w*.23,y=low+.16,ex=x+Math.sin(a)*.9,ey=y+Math.cos(a)*.9;m.quad([x-.015,y,front-.015],[x+.015,y,front-.015],[ex+.015,ey,front-.015],[ex-.015,ey,front-.015],'#293236')}
 }
+
+function driveStation074(m,route,i,z,length,cfg){
+ let P=root.BerlinPlaces074;if(!P||!route.stops?.[i])return;let a=P.station(route.stops[i],route.type),road=['Bus','Straßenbahn'].includes(route.type),x=road?-6.6:-3.0;
+ m.box(x,2.52,z+2,2.8,.55,.13,'#233f55');lettering07(m,a.name.toUpperCase(),x,2.52,z+1.92,Math.min(.044,2.5/(6*Math.max(1,a.name.length))),'#f0efdc');
+ if(cfg.quality==='Niedrig'||road)return;
+ if(['arch','shed','brick'].includes(a.roof)){
+  let span=a.span,center=1.5,base=4.8,peak=a.roof==='arch'?4.5:a.roof==='shed'?2.8:3.3,segments=8,start=z-Math.min(length*.65,75),end=z+Math.min(length*.28,32);
+  let pt=(i,zz)=>{let t=i/segments;return [center-span/2+span*t,base+peak*(a.roof==='arch'?Math.sin(t*Math.PI):1-Math.abs(2*t-1)),zz]};
+  for(let zz=start;zz<end-.1;zz+=7){let next=Math.min(zz+7,end);for(let j=0;j<segments;j++){let p=pt(j,zz),q=pt(j+1,zz),r=pt(j+1,next),s=pt(j,next);if(a.roof==='brick')m.quad(p,q,r,s,'#6a7475');else m.glassQuad(p,q,r,s,'#aec7d2');m.box(p[0],p[1],(zz+next)/2,.12,.12,next-zz,'#586c75');m.quad([p[0],p[1]-.12,zz],[q[0],q[1]-.12,zz],q,p,a.trim)}
+   for(let sign of [-1,1])m.box(center+sign*span/2,2.55,zz,.23,5.1,.23,a.trim)}
+  if(a.cross){let zz=z-20;m.box(-5.3,6.1,zz,17,.22,4.2,a.trim);m.glassQuad([-13.8,6.24,zz-2],[3.2,6.24,zz-2],[3.2,8.35,zz-2],[-13.8,8.35,zz-2],'#a0bbc5');m.box(-5.3,8.4,zz,17,.14,4.2,a.trim)}
+ }
+ if(a.roof==='metro'){for(let zz=z-Math.min(length*.5,55);zz<z+12;zz+=3){m.box(5.56,2.45,zz,.05,2.9,2.95,a.tile);for(let y=1.2;y<3.8;y+=.32)m.box(5.52,y,zz,.025,.02,2.95,a.trim)}}
+ // Platform access, placed outside the running clearance.
+ if(a.levels>1){let xx=-5.0,zz=z-15;m.box(xx,2.3,zz,1.8,3.8,2.0,a.trim);m.glassQuad([xx-.9,.45,zz-1.02],[xx+.9,.45,zz-1.02],[xx+.9,4.1,zz-1.02],[xx-.9,4.1,zz-1.02],'#a1bdc6');m.box(xx,4.2,zz,2.1,.16,2.2,a.trim)}
+}
+
 function buildScene(m,state,route,cfg,view){m.reset();m.models073=cfg.models073!==false;m.external073=cfg.models073!==false;let p=Number(state.pos)||0,night=(state.clock%1440<360||state.clock%1440>1140),type=route.type,tunnel=type==='U-Bahn',road=type==='Bus'||type==='Straßenbahn',range=cfg.quality==='Niedrig'?220:cfg.quality==='Mittel'?380:560;
  m.tint=night?.65:1;
  m.box(0,-.55,range/2-55,150,1,range+110,tunnel?'#53535a':night?'#35463a':'#718167');if(!tunnel&&!road){for(let i=-3;i<Math.ceil(range/13);i++){let z=i*13-p%13;for(let side of [-1,1]){m.box(side*5.8,.025,z,1.3,.07,12.8,'#9b978c');if(i%3===0){m.box(side*7.2,.65,z,.07,1.3,.07,'#626b69');m.box(side*7.2,1.25,z,.045,.045,12.8,'#777e77')}}}}
@@ -118,7 +135,7 @@ function buildScene(m,state,route,cfg,view){m.reset();m.models073=cfg.models073!
  // Station platforms and signal markers tied to actual simulation positions.
  for(let i=0;i<route.dist.length;i++){let z=route.dist[i]-p;if(z<-95||z>range+45)continue;let side=-1,x=side*(road?6.6:3.0),length=road?24:Math.min(120,(route.dist[i+1]||route.dist[i]+150)-route.dist[i]);m.box(x,road?.19:.39,z-length*.32,road?2.3:2.9,road?.36:.75,length,'#a6a7a4');m.box(x+1.15,road?.38:.78,z-length*.32,.13,.035,length,'#e7c651');m.box(x,3.5,z-8,road?2:3,.15,road?8:18,'#596a72');for(let k of [-1,1])m.box(x+.7,1.95,z-8+k*3,.12,3.1,.12,'#646d75');m.box(x,2.5,z+2,1.65,.48,.12,'#1b3850');m.box(x,2.5,z+2.07,1.35,.075,.025,'#e7e8e4');for(let k=0;k<3;k++){let zz=z-3-k*8;m.box(x-.4,1.03,zz,.52,.11,1.5,'#54636a');m.box(x-.65,1.29,zz,.10,.55,1.5,'#54636a');m.box(x-.4,.89,zz-.48,.08,.28,.08,'#41474c');m.box(x-.4,.89,zz+.48,.08,.28,.08,'#41474c')}if(!road){m.box(x,3.8,z-25,2.6,.18,25,'#53636c');for(let k=0;k<3;k++)m.box(x-.7,2.23,z-15-k*8,.15,3,.15,'#59646b')}
  for(let j=0;j<Math.min(8,Math.floor((state.passengers||0)/12)+3);j++){let zz=z-5-j*2.2,xx=x-.3+hash(i*15+j)*.5;let floor=road?.38:.77;let coat=['#647b91','#9c6856','#75698a'][j%3];m.box(xx,floor+.95,zz,.39,.61,.27,coat);m.box(xx,floor+1.39,zz,.24,.28,.24,'#c7a58d');for(let side of [-1,1]){m.box(xx+side*.11,floor+.34,zz,.15,.65,.17,'#41474c');m.box(xx+side*.25,floor+.91,zz,.13,.57,.16,coat);m.box(xx+side*.11,floor+.06,zz+.05,.16,.12,.27,'#272d30')}}
- if(!road&&i>0&&!state.signals074){let sz=z-65;m.box(1.95,1.55,sz,.13,3.1,.13,'#6d7476');m.box(1.95,3.08,sz,.42,.8,.32,'#20292e');m.tint=1;m.box(1.95,3.18,sz-.18,.23,.23,.04,(state.event==='Signalstörung'||state.blocked)&&i===state.next?'#ff3030':'#58f38a');m.tint=night?.65:1}}
+ driveStation074(m,route,i,z,length,cfg);if(!road&&i>0&&!state.signals074){let sz=z-65;m.box(1.95,1.55,sz,.13,3.1,.13,'#6d7476');m.box(1.95,3.08,sz,.42,.8,.32,'#20292e');m.tint=1;m.box(1.95,3.18,sz-.18,.23,.23,.04,(state.event==='Signalstörung'||state.blocked)&&i===state.next?'#ff3030':'#58f38a');m.tint=night?.65:1}}
 
  if(!road){for(let a of state.signals074||[]){if(a.z<-110||a.z>range+10)continue;let x=a.dir===1?1.95:6.25,z=a.z;m.box(x,1.55,z,.13,3.1,.13,'#6d7476');m.box(x,3.08,z,.42,.8,.32,'#20292e');m.tint=1;m.box(x,3.18,z-a.dir*.18,.23,.23,.04,a.aspect==='Halt'?'#ff3030':a.aspect==='Vorsicht'?'#ffcb42':'#58f38a');m.tint=night?.65:1}for(let a of state.switches074||[]){if(a.z<-110||a.z>range)continue;for(let i=0;i<12;i++){let d=i*2,t=i/11,x=-3.6*t*t;for(let s of [-.74,.74])m.box(x+s,.195,a.z+d,.095,.045,2.06,'#c4c8ca');m.box(x,.11,a.z+d,2.3,.10,.19,'#4c4540')}m.box(-1.7,.35,a.z,.36,.44,.55,a.setting==='siding'?'#d4ad58':'#6d837b')}}
  // Contact shadows beside running surfaces; rails remain visible.
