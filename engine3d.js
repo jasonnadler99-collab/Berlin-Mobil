@@ -39,15 +39,15 @@ function lettering07(m,text,x,y,z,scale,col){const glyph={
 
 /* Open shell with separately rendered, two-sided glazing. All dimensions are simulation approximations. */
 function vehicle(m,type,x,z,style,doors,detail=true,cab=null){
- let [body,band,w,len,h]=palettes[type]||palettes['S-Bahn'];if(style!=='Historisch'&&style!=='Individuell'&&!doors&&!(cab?.doorAmount075>.015)&&cab?.lights!==false&&cab?.display!==false&&root.BerlinModels073&&m.models073!==false&&(!cab||m.external073)){root.BerlinModels073.load(type,cab?.series076);if(root.BerlinModels073.draw(m,type,x,z,len,cab?.series076))return}if(style==='Historisch'){body='#a99a66';band='#65413b'}if(style==='Individuell'){body='#397c91';band='#edb94e'}
- let base=.55, top=base+h, sill=base+h*.53, header=base+h*.84, side=w/2, glass='#7c9ca8', frame='#303b40';
+ let [body,band,w,len,h]=palettes[type]||palettes['S-Bahn'];if(style!=='Historisch'&&style!=='Individuell'&&!doors&&!(cab?.doorAmount075>.015)&&cab?.lights!==false&&cab?.display!==false&&root.BerlinModels073&&m.models073!==false&&(!cab||m.external073)){root.BerlinModels073.load(type,cab?.series076);if(root.BerlinModels073.draw(m,type,x,z,len,cab?.series076)){if(detail&&root.Berlin079)root.Berlin079.details(m,type,x,z,w,len,.55,.55+h,false);return}}if(style==='Historisch'){body='#a99a66';band='#65413b'}if(style==='Individuell'){body='#397c91';band='#edb94e'}
+ let base=.55, top=base+h, sill=base+h*.53, header=base+h*.84, side=w/2, glass='#7c9ca8', frame='#303b40';if(detail&&root.Berlin079)root.Berlin079.details(m,type,x,z,w,len,base,top,true);
  m.box(x,base+.10,z-len/2,w,.20,len,band);
  m.box(x,base-.12,z-len/2,w*.78,.30,len-.8,'#30363a');
  m.box(x,top-.12,z-len/2,w*.94,.24,len,'#59636a');
  m.box(x,top+.08,z-len*.48,w*.62,.18,len*.72,'#788187');
  for(let sign of [-1,1]){
    let xx=x+sign*side;
-   let bays=Math.max(3,Math.round(len/2.3)),step=len/bays,doorAmount=clamp(Number(cab?.doorAmount075??(doors?1:0)),0,1),doorOpen=(doors||doorAmount>.015)&&sign===-1;for(let j=0;j<bays;j++){let opening=doorOpen&&(j===1||j===Math.max(2,bays-2));if(!opening)m.box(xx,(base+sill)/2,z-(j+.5)*step,.085,sill-base,step,body);else{let zz=z-j*step,leaf=Math.max(.10,step*.5*(1-doorAmount));m.box(xx-sign*.035,(base+sill)/2,zz-leaf*.5,.09,sill-base,leaf,body);m.box(xx-sign*.035,(base+sill)/2,zz-step+leaf*.5,.09,sill-base,leaf,body)}}
+   let bays=Math.max(3,Math.round(len/2.3)),step=len/bays,doorAmount=clamp(Number(cab?.doorAmount075??(doors?1:0)),0,1),doorOpen=(doors||doorAmount>.015)&&sign===(cab?.doorSide079==='rechts'?1:-1);for(let j=0;j<bays;j++){let opening=doorOpen&&(j===1||j===Math.max(2,bays-2));if(!opening)m.box(xx,(base+sill)/2,z-(j+.5)*step,.085,sill-base,step,body);else{let zz=z-j*step,leaf=Math.max(.10,step*.5*(1-doorAmount));m.box(xx-sign*.035,(base+sill)/2,zz-leaf*.5,.09,sill-base,leaf,body);m.box(xx-sign*.035,(base+sill)/2,zz-step+leaf*.5,.09,sill-base,leaf,body)}}
    m.box(xx,(header+top)/2,z-len/2,.085,top-header,len,body);
    
    for(let j=0;j<=bays;j++)m.box(xx,(sill+header)/2,z-j*step,.10,header-sill,.16,frame);
@@ -202,7 +202,7 @@ function workplaceScene(m,state,route,cfg){
   for(let z=-34;z<=34;z+=8){m.box(-6.4,3.0,z,.20,4.5,.2,'#465961');m.box(-6.4,5.3,z,6.5,.17,8.0,'#67757a');m.box(-6.4,5.18,z,3,.08,.23,'#e7d9bb')}
   for(let z=-35;z<36;z+=5){m.box(-9.85,1.4,z,.10,1.3,4.5,'#54646c');m.box(-9.85,2.15,z,.14,.12,4.6,'#a1a7a7')}
   for(let z=-30;z<=30;z+=15){m.box(-8.8,1.24,z,.54,.11,2.1,'#667579');m.box(-9.08,1.51,z,.11,.5,2.1,'#52656e');m.box(-8.8,.99,z,.11,.4,.15,'#41494b')}
-  for(const a of state.traffic||[]){if(a.type==='car'||Math.abs(a.z)>80)continue;let x=a.lane===0?0:4.2,idx=m.n;vehicle(m,a.type,x,a.z,'Aktuell',a.dwell>0,true,aiCab075(a));let l=(palettes[a.type]||palettes['S-Bahn'])[3];if(!['Bus','Straßenbahn'].includes(a.type))if(!['Bus','Straßenbahn'].includes(a.type))vehicle(m,a.type,x,a.z-l-.65,'Aktuell',a.dwell>0,true);if(a.dir===-1)for(let k=idx;k<m.n;k+=6){m.data[k]=2*x-m.data[k];m.data[k+2]=2*a.z-m.data[k+2]}aiPeople075(m,a,x,state)}
+  for(const a of state.traffic||[]){if(a.type==='car'||Math.abs(a.z)>80)continue;let x=a.lane===0?0:4.2,idx=m.n;vehicle(m,a.type,x,a.z,'Aktuell',a.dwell>0,true,aiCab075(a));let l=(palettes[a.type]||palettes['S-Bahn'])[3];if(!['Bus','Straßenbahn'].includes(a.type))vehicle(m,a.type,x,a.z-l-.65,'Aktuell',a.dwell>0,true);if(a.dir===-1)for(let k=idx;k<m.n;k+=6){m.data[k]=2*x-m.data[k];m.data[k+2]=2*a.z-m.data[k+2]}aiPeople075(m,a,x,state)}
  }else{
  let wid=workshop?18:train?3.0:14,len=workshop?48:train?21:27,hh=workshop?8:train?3:4.2;
  m.box(0,-.18,0,wid,.35,len,workshop?'#737b7f':train?'#6b7779':'#7c8689');

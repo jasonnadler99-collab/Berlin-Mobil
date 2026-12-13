@@ -171,3 +171,10 @@ Die 1:1-Spielwelt, originalgetreue Fahrzeugmodelle, vollständige Fahrpläne, ec
 - Test: node tests/078.cjs.
 
 0.7.8 Ergänzung: sieben zusätzliche geografische Orientierungspunkte aus Wikidata (CC0), insgesamt 100; drei zusätzliche vereinfachte Bahnhofsgestaltungen (Zoo, Gesundbrunnen, Pankow U-Bahn). Die bestehenden begehbaren Bahnhofsszenen verwenden diese Profile; keine neuen real vermessenen Innenräume oder Grundrisse.
+
+
+## 0.7.9 – 3D-Freifahrt und Qualitätsprüfung
+- Open World: 3D-Geodatenfahrt für stehende, leere Fahrdienstfahrzeuge über Spielwelt; Graphposition, Abzweigwahl, Fahrregler, Kamera, Rückkehr zur unveränderten regulären Fahrt. Kein echter nahtloser Übergang zwischen Fahrdienst und physischem Netz: Start auf nahem Knoten, Rückkehr zur bisherigen Position. Kein KI-Verkehr in dieser Freifahrt.
+- Detailliertere prozedurale Außen- und Innenraumteile, korrekte Türseite bei Modellfreigabe, GLB-Validierung; keine neuen photorealistischen 3D-Assets.
+- Fünf lizenzierte Quellen, optionaler browserlokaler Cache öffentlicher Dateien und Import; keine neuen Audiodateien im Repository.
+- Spielstandprüfung eigener Routen, U-Bahn-Profilkorrektur, Rollengrenzen und Rückkehrschutz. Tests: node tests/078.cjs; node tests/079.cjs. Vollständiger Browser-/iPad-Praxistest weiterhin erforderlich.

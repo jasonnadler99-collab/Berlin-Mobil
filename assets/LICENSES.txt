@@ -67,3 +67,11 @@ Berliner Dom — https://www.wikidata.org/wiki/Q154563
 Oberbaumbrücke — https://www.wikidata.org/wiki/Q695082
 Kaiser-Wilhelm-Gedächtniskirche — https://www.wikidata.org/wiki/Q153951
 Tempelhofer Feld — https://www.wikidata.org/wiki/Q2402748
+
+## 0.7.9 – Berlin recordings, links and optional unchanged local browser cache
+BVG Baureihe H – Türwarnsignal U5 (2021) — Geoprofi Lars — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:BVG_Warnsignal_U-Bahn.mp3
+Ostkreuz – Bahnsteigdurchsagen (2022) — polymorpheva — CC0 — https://freesound.org/people/polymorpheva/sounds/645697/
+Berliner S-Bahn – Einfahrt (2013) — qubodup — CC0 — https://freesound.org/people/qubodup/sounds/185124/
+U7 – Fahrt, Türen und Ansagen (2022) — thiepardo — CC0 — https://freesound.org/people/thiepardo/sounds/658653/
+Berliner Tram – Innenraumaufnahme (2017) — BonnyOrbit — CC0 — https://freesound.org/people/BonnyOrbit/sounds/380149/
+CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/ ; CC0: https://creativecommons.org/publicdomain/zero/1.0/. Freesound downloads require provider access; no file copied to repository. No generic announcement clips automatically used as destination-specific messages.
