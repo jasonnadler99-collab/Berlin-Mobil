@@ -214,3 +214,8 @@ Die 1:1-Spielwelt, originalgetreue Fahrzeugmodelle, vollständige Fahrpläne, ec
 0.8.2b: 12 unveränderte GLBs per GitHub-Dateischnittstelle übernommen (identische Blob-SHA zur CC0-Quelle). Drei weitere Commons-Originalaufnahmen lokal vorhanden. BR-H-Türsignal-Download nicht erfolgreich. Kompatibilitätstests um BR J ergänzt. Dienstplanabschluss und doppelte Vergütung, Modell-Decoder, Audio und Tablet-Touchtests als Browserregression ergänzt. Intro-Sound ist eine eigene synthetische Tonfolge, kein Originalfahrzeugton.
 
 0.8.2c: räumlicher 100-m-Index für sichtbare Streckenäste (kein vollständiger Netzdurchlauf pro Frame), zusätzliche Straßenäste in der Bus-Freifahrt, zurücksetzbare Freifahrtposition, differenzierte optionale Fahrzeugtechnikprofile (Spielwerte), Intro-Logo und sofortige Speicherung der Auftragszähler.
+
+## 0.8.3 – Netz und Führerstände
+- 6280 zusätzliche OSM-Straßenwege aus Alt-Mitte/Boulevard, insgesamt 6461 Wege im lokalen Straßenbestand. Wege werden über gemeinsame Knoten und Ebenen verbunden; keine vollständige Berlin-Abdeckung, keine Abbiegerelationen.
+- Gemeinsame, angenäherte richtungsgetrennte Haltestellenkorridore mit Belegungs-/Einfahrtsteuerung für aktive und parallel simulierte Linien; bestehende Belegungen dürfen räumen. Kein vermessenes Gleisregister oder vollständiges Stellwerk. Zusatzbusse nur auf vorhandenen Buslinien bei übereinstimmenden Halten und freiem Startplatz.
+- 12 Netzlogiktests; CI führt sämtliche bestehenden Tests aus.

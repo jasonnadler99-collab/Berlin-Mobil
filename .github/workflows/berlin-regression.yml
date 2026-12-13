@@ -21,6 +21,7 @@ jobs:
           node tests/080.cjs
           node tests/081.cjs
           node tests/082.cjs
+          node tests/083.cjs
           find . -maxdepth 1 -name '*.js' -exec node --check {} \;
       - run: npm install --no-save playwright@1.58.0
       - run: npx playwright install --with-deps chromium webkit

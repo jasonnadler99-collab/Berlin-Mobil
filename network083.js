@@ -1,0 +1,18 @@
+(function core(root){
+"use strict";
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const rail=t=>['S-Bahn','U-Bahn','Regionalverkehr','Fernverkehr','Straßenbahn'].includes(t);
+function family(t){return ['S-Bahn','Regionalverkehr','Fernverkehr'].includes(t)?t:t}
+const norm=s=>String(s).toLowerCase().replace(/[\s-]+/g,' ').trim();
+const meters=(a,b)=>a&&b?Math.hypot((a[0]-b[0])*67700,(a[1]-b[1])*111200):Infinity;
+function topology(routes){let groups=[],byLine={};for(let [line,r] of Object.entries(routes)){byLine[line]=[];if(!rail(r.type)||!r.geo)continue;for(let i=0;i<r.stops.length-1;i++){let a=r.geo[i],b=r.geo[i+1];if(!a||!b)continue;let na=norm(r.stops[i]),nb=norm(r.stops[i+1]),rev=na>nb,first=rev?b:a,last=rev?a:b,key=family(r.type)+'|'+[na,nb].sort().join('|');let g=groups.find(g=>g.key===key&&meters(g.a,first)<70&&meters(g.b,last)<70);if(!g){g={id:'K'+groups.length,key,a:first,b:last,entries:[]};groups.push(g)}let e={line,i,lo:r.dist[i],hi:r.dist[i+1],sign:rev?-1:1,group:g.id};g.entries.push(e);byLine[line].push(e)}}return {groups:groups.filter(g=>new Set(g.entries.map(e=>e.line)).size>1),byLine}}
+function control(top,units,closed={},prior={}){let stops={},locks={},report=[];function gate(u,d){if(d>=0)stops[u.key]=Math.min(stops[u.key]??Infinity,d)}
+for(let g of top.groups){for(let dir of [-1,1]){let occupants=[],approach=[];for(let e of g.entries)for(let u of units[e.line]||[]){if(u.done||u.dir*e.sign!==dir||!u.serves)continue;let front=u.pos,back=front-u.dir*(u.length||0),lo=Math.min(front,back),hi=Math.max(front,back),inside=hi>e.lo+.01&&lo<e.hi-.01,dist=u.dir===1?e.lo-front:front-e.hi;if(inside)occupants.push({u,e});else if(dist>=-.01&&dist<=Math.max(120,Math.min(900,(u.v||0)**2/1.1+100)))approach.push({u,e,dist:Math.max(0,dist)})}
+let id=g.id+':'+dir,used=[...new Set(occupants.map(x=>x.e.line))],old=prior[id],owner=used.includes(old)?old:used[0]||null;if(!owner&&!closed[g.id]&&approach.length){approach.sort((a,b)=>a.dist-b.dist||a.e.line.localeCompare(b.e.line));owner=approach[0].e.line}if(owner)locks[id]=owner;for(let a of approach)if(closed[g.id]||used.length>1||owner&&owner!==a.e.line)gate(a.u,a.dist);if(occupants.length||approach.length||closed[g.id])report.push({id,owner,occupied:used,waiting:approach.filter(x=>closed[g.id]||used.length>1||owner&&owner!==x.e.line).length,closed:!!closed[g.id]})}}
+return {stops,locks,report}}
+function replacement(routes,line,from,to,key=norm){let a=routes[line];if(!a)return null;let start=a.stops[from],end=a.stops[to];if(!start||!end)return null;let list=[];for(let [k,r] of Object.entries(routes)){if(k===line||r.type!=='Bus')continue;let i=r.stops.findIndex(x=>key(x)===key(start)),j=r.stops.findIndex(x=>key(x)===key(end));if(i>=0&&j>=0&&i!==j)list.push({line:k,i,j,dir:Math.sign(j-i),from:r.stops[i],to:r.stops[j],dist:Math.abs(r.dist[j]-r.dist[i])})}return list.sort((a,b)=>a.dist-b.dist)[0]||null}
+function validPoint(a){return Array.isArray(a)&&a.length===2&&a.every(Number.isFinite)&&a[0]>12&&a[0]<15&&a[1]>51&&a[1]<54}
+function projection(p,a,b){let x=(p[0]-a[0])*67700,y=(p[1]-a[1])*111200,dx=(b[0]-a[0])*67700,dy=(b[1]-a[1])*111200,t=clamp((x*dx+y*dy)/(dx*dx+dy*dy||1),0,1);return {t,d:Math.hypot(x-dx*t,y-dy*t)}}
+function nearestStop(routes,type,p,compatible){if(!validPoint(p))return [];let out=[];for(let [line,r] of Object.entries(routes)){if(r.type!==type||!compatible(line)||!r.geo)continue;for(let i=0;i<r.geo.length-1;i++){let d=meters(p,r.geo[i]);if(d<=45)out.push({line,i,d})}}return out.sort((a,b)=>a.d-b.d)}
+root.Berlin083={topology,control,replacement,validPoint,projection,nearestStop};
+})(typeof window!=='undefined'?window:globalThis);
