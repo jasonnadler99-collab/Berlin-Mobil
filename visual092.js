@@ -34,7 +34,7 @@ for(let s of [-1,1]){m.box(s*w*.43,y+.035,-.27,.23,.14,.71,a.trim);m.box(s*w*.43
 const count=a.screens.length,sw=count===3?.46:count===2?.52:.55;
 for(let i=0;i<count;i++){let x=a.screens[i],yy=y+.45,z=.34;let analog=a.kind==='analog'||a.kind==='hybrid'&&i===0;m.box(x,yy,z,sw+.055,.40,.16,'#222b31');m.box(x,yy,z-.09,sw,.34,.018,powered?'#182d38':'#11191e');
 if(!powered)continue;
-if(analog){root.BerlinVisual083.gauge(m,x-.095,yy,z-.106,.12,v/Math.max(1,state.limit075||100),'#f2df9e');root.BerlinVisual083.gauge(m,x+.13,yy-.045,z-.106,.07,Number(state.pressure083??5)/5,'#c9e6d9');letter(m,'KM/H',x-.09,yy-.10,z-.12,.009,'#d7e5df')}
+if(analog){root.BerlinVisual083.gauge(m,x-.095,yy,z-.106,.12,i===0?v/Math.max(1,state.limit075||100):Math.abs(lever),'#f2df9e');root.BerlinVisual083.gauge(m,x+.13,yy-.045,z-.106,.07,Number(state.pressure083??5)/5,'#c9e6d9');letter(m,'KM/H',x-.09,yy-.10,z-.12,.009,'#d7e5df')}
 else if(i===Math.floor(count/2)){root.BerlinVisual083.gauge(m,x-.095,yy+.005,z-.106,.118,v/Math.max(1,state.limit075||100),'#dfefdc');letter(m,String(Math.round(v)).padStart(2,'0'),x+.12,yy+.02,z-.12,.024,'#d8ecd9');letter(m,'KM/H',x+.12,yy-.07,z-.12,.009,'#b4cbd0');letter(m,String(Math.round(state.limit075||0)),x+.12,yy-.115,z-.12,.012,'#e6c46b')}
 else if(i===0){letter(m,'ZUGKRAFT',x,yy+.115,z-.12,.009,'#c4d2d7');for(let j=0;j<8;j++)m.box(x-.17+j*.049,yy-.035,z-.111,.03,.14,.012,j<Math.round(Math.abs(lever)*8)?lever<0?'#d18470':'#71ba92':'#314650');letter(m,lever<0?'BREMSEN':'FAHREN',x,yy-.125,z-.12,.008,'#d7ddc6')}
 else{letter(m,String(state.line075||c.line||'BM').slice(0,7),x,yy+.105,z-.12,.016,'#e9d39b');letter(m,state.doors?'TUER OFFEN':'TUER ZU',x,yy-.005,z-.12,.009,state.doors?'#e7a36f':'#9ed0af');letter(m,state.signal075==='Halt'?'HALT':state.signal075==='Vorsicht'?'VORSICHT':'FAHRT',x,yy-.105,z-.12,.01,state.signal075==='Halt'?'#ff8b79':'#a9d8b8')}
@@ -54,11 +54,12 @@ for(let t of [-1,1]){m.box(x+t*half*scales[0]*.64,base+.30,tip+s*.026,.19,.12,.0
 if(ice)m.box(x,base+.26,tip+s*.035,.35,.075,.04,p.band);return true}
 function formation(type,id,line){if(type==='Fernverkehr')return root.Berlin090.formation(id);if(['Bus','Straßenbahn'].includes(type))return null;let n=type==='S-Bahn'?4:type==='U-Bahn'?(['ubahn-h','ubahn-f','ubahn-j','ubahn-a3'].includes(id)?6:4):4,d=root.Berlin091.dimensions(type,id,line),gap=.38,len=d.length;if(type==='S-Bahn')len=(root.BerlinVisual083?.dimension(id,line)?.formation||36.8)/2-gap/2;return Array.from({length:n},(_,i)=>({offset:-i*(len+gap),len,head:i===0?1:i===n-1?-1:0}))}
 function length(a){return a?.length?-a.at(-1).offset+a.at(-1).len:0}
+function lowerStation(route,p){if(route.type!=='Fernverkehr')return false;let i=route.stops?.findIndex(x=>String(x).replace(/^Berlin /,'')==='Hauptbahnhof');return i>=0&&Number.isFinite(route.dist[i])&&p>=route.dist[i]-350&&p<=route.dist[i]+180}
 function platformLength(type,d){return type==='Fernverkehr'?410:type==='Regionalverkehr'?205:type==='S-Bahn'?160:type==='U-Bahn'?115:Math.min(24,d)}
 function station(m,name,type,z,len,quality,letter){if(quality==='Niedrig'||type==='Bus'||type==='Straßenbahn')return;let a=root.BerlinPlaces074?.station(name,type);if(!a)return;let start=z-len*.85,end=z+len*.12,x=-4.15,step=type==='Fernverkehr'?24:16;
 for(let t=start+4;t<end-3;t+=step){m.box(x,1.35,t,.09,1.10,.09,'#52636d');m.box(x,1.90,t,1.65,.43,.09,'#203c55');letter(m,a.name.toUpperCase().slice(0,22),x,1.9,t-.055,Math.min(.019,1.4/(6*Math.max(1,a.name.length))),'#f1f0e2');m.box(x-.35,1.22,t+3,.52,.11,1.4,'#75868c');m.box(x-.56,1.48,t+3,.09,.48,1.4,'#526b75')}
 for(let t=start;t<end;t+=4){m.box(-1.75,.78,t,.13,.025,.75,'#e6d9b0')}
-if(type==='Fernverkehr'&&a.id==='hbf'){let tunnel=true;for(let t=start;t<end;t+=9){m.box(-5.3,3.0,t,.40,6.0,.40,'#b4b9b8');m.box(7.7,3.0,t,.40,6.0,.40,'#b4b9b8');m.box(1.2,5.90,t,13,.22,.35,'#9aa7ad');m.box(1.2,5.78,t,6,.06,.20,'#e8e4d6')}for(let s of [-1,1])m.box(s*6.4+1.2,5.3,(start+end)/2,.22,.16,end-start,'#c4ced0')}
+if(type==='Fernverkehr'&&a.id==='hbf'){for(let t=start;t<end;t+=9){m.box(-5.3,3.0,t,.40,6.0,.40,'#b4b9b8');m.box(7.7,3.0,t,.40,6.0,.40,'#b4b9b8');m.box(1.2,5.90,t,13,.22,.35,'#9aa7ad');m.box(1.2,5.78,t,6,.06,.20,'#e8e4d6')}for(let s of [-1,1])m.box(s*6.4+1.2,5.3,(start+end)/2,.22,.16,end-start,'#c4ced0')}
 }
-root.Berlin092={cabs,cabProfile,cabin,panel,noseDepth,end,formation,length,platformLength,station};
+root.Berlin092={cabs,cabProfile,cabin,panel,noseDepth,end,formation,length,lowerStation,platformLength,station};
 })(typeof window!=='undefined'?window:globalThis);

@@ -284,3 +284,5 @@ Dreh- und zoombare WebGL-Fahrzeugvorschau (Einzelwagen bei Zügen), Lackierungs-
 
 ## 0.9.2 – Realismus
 20 baureihenabhängige Schienenfahrzeug-Pultgeometrien, analog/hybrid/digital, separate Zugkraft- und Bremsbedienflächen im ICE, neue Frontgeometrie, S-Bahn-Farbflächen, ICE-Seitenband, zusätzliche Zugverbände, starre Wagenkästen auf OSM-Kurven, verlängerte Bahnsteige und vereinfachte untere Hauptbahnhofshalle, bessere Fassadenmaterialien und Dämmerung. Referenzen und Grenzen: REALISMUS-092.md. Keine TSW-Assets und keine Original-Firmware. Physik der Zugkraft/Bremse bleibt gemeinsame Simulation; keine garantierte FPS-Zahl auf dem iPad.
+
+0.9.2a: innere Stirnflächen segmentierter langer Quader entfallen, starre Wagenkästen zusätzlich auf angenäherten Geokurven, Untergeschossszene Hauptbahnhof mit eigener Beleuchtung und Betonwänden, WebGL-Screenshotprüfungen für alle 20 Schienenfahrzeug-Pulte in Chromium und WebKit, Außenansichten und Hauptbahnhof. Die Screenshotdateien werden als GitHub-Actions-Artefakt gespeichert.

@@ -55,6 +55,13 @@ jobs:
           node tests/082-browser.cjs
           node tests/083-browser.cjs
           node tests/084-browser.cjs
+          node tests/092-visual.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: berlin-realism-092-screenshots
+          path: artifacts/realism092/
+          if-no-files-found: warn
       - name: Fetch licensed optional audio package
         if: always()
         run: node scripts/import-media080.cjs

@@ -13,3 +13,5 @@ Ziel: sichtbare und funktionale Annäherung an moderne Führerstandssimulatoren,
 
 ## Modellierungsstatus
 Alle 20 vorhandenen Schienenfahrzeugbaureihen haben explizite Geometrieparameter für Pult, Anzeigen, Hebel, Front und Fenster. Die konkreten Instrumentpositionen, Maße, Funktionalität und Innenverkleidungen sind Annäherungen, auch für die referenzierten Baureihen. U-Bahn, Straßenbahn und Regionalverkehr benötigen weitere frei lizenzierte maßstäbliche Referenzen. Die ICE-Brems-/Zugkraftbedienflächen nutzen das bestehende sichere Fahr-/Bremsmodell, keine nachgebildete Originalsoftware. Zugbildungen außer ICE und den genannten S-Bahn-Abmessungen sind Spielkonfigurationen, keine Echtzeit-Flotten- oder Zugbildungsdaten. Umgebung und Bahnhöfe bleiben prozedural und geografisch angenähert.
+
+0.9.2a: Der unterirdische Abschnitt ist ein vereinfachtes, anhand des Haltepunkts ausgelöstes Szenenmodell. Ausdehnung und Tunnelverlauf sind keine vermessenen Daten. Renderer-Screenshots werden in Chromium erzeugt, beide Browser prüfen alle Pulte.
