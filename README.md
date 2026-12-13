@@ -178,3 +178,5 @@ Die 1:1-Spielwelt, originalgetreue Fahrzeugmodelle, vollständige Fahrpläne, ec
 - Detailliertere prozedurale Außen- und Innenraumteile, korrekte Türseite bei Modellfreigabe, GLB-Validierung; keine neuen photorealistischen 3D-Assets.
 - Fünf lizenzierte Quellen, optionaler browserlokaler Cache öffentlicher Dateien und Import; keine neuen Audiodateien im Repository.
 - Spielstandprüfung eigener Routen, U-Bahn-Profilkorrektur, Rollengrenzen und Rückkehrschutz. Tests: node tests/078.cjs; node tests/079.cjs. Vollständiger Browser-/iPad-Praxistest weiterhin erforderlich.
+
+0.7.9b: Konflikt zwischen regulärem Tastaturhandler und 3D-Erkundung beseitigt; reguläre Fahrsteuerung während Erkundung gesperrt; Innenraumdetails und Pultfarben ergänzt. Tests: node tests/079-roles.cjs (Basis-Migration aller acht Rollen), node tests/079-browser.cjs (Playwright, lokal laufender HTTP-Server erforderlich). Browserprüfung nicht mit den reinen Logiktests gleichzusetzen.
