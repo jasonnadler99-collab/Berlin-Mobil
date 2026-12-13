@@ -156,13 +156,13 @@ function stationCamera063(w){let e=[w.x,2.42,w.z];return {eye:e,target:[e[0]+Mat
 
 function depotScene07(m,state,route,cfg){
  m.reset();m.tint=1;let w=state.depotWorld,road=['Bus','Straßenbahn'].includes(route.type),bus=route.type==='Bus';
- m.box(6,-.25,0,43,.5,68,'#838888');m.box(6,7.8,0,43,.2,68,'#929d9e');
+ m.box(6,-.25,0,43,.5,68,'#838888');m.box(6,-.25,46,43,.5,26,'#767f7c');m.box(6,7.8,0,43,.2,68,'#929d9e');for(let z=35;z<59;z+=5){m.box(-11,.02,z,7,.035,.08,'#9b9d92');m.box(-14,1.9,z,.12,3.8,.12,'#637379');m.box(-13.5,3.8,z,1.0,.10,.24,'#e1ddc6')}
  for(let x of [-15,27]){m.box(x,3.8,0,.2,7.6,68,'#a3aaa7');for(let z=-29;z<33;z+=7){m.box(x+(x<0?.12:-.12),5.6,z,.04,2.1,4.7,'#7294a3');m.box(x+(x<0?.15:-.15),5.6,z,.04,.07,4.7,'#c7cecb')}}
  for(let z of [-33,33]){m.box(-10,3.8,z,10,7.6,.2,'#9aa4a2');for(let i=0;i<5;i++){let x=i*6; m.box(x,6.6,z,5.4,1.9,.2,'#667b83');if(z<0)m.box(x,2.8,z,5.4,5.6,.2,'#56656d');for(let y=1;y<5;y+=.6)if(z<0)m.box(x,y,z+.12,5.25,.04,.04,'#829195')}}
  for(let z=-28;z<=28;z+=8){m.box(6,7.45,z,42,.35,.3,'#536369');for(let x of [-8,3,14,24]){m.box(x,7.2,z,3.2,.09,.19,'#f1ecd9');m.box(x,3.6,z,.18,7.2,.24,'#66767c')}}
  m.box(-10.8,.12,0,6,.22,58,'#b3b0a2');m.box(-7.3,.24,0,.09,.03,58,'#d7bd75');
  let ordered=[w.fleet[w.selected],...w.fleet.filter((a,i)=>i!==w.selected)].filter(Boolean);for(let i=0;i<ordered.length;i++){let x=i*6.0;for(let z=-30;z<30;z+=6)m.box(x,.018,z,4.8,.02,.025,'#707878');if(!bus){for(let d of [-.74,.74])m.box(x+d,.09,0,.09,.13,64,'#bac2c2');for(let z=-30;z<31;z+=1.2)m.box(x,.025,z,2.3,.07,.19,'#63645f')}else{for(let side of [-1,1])m.box(x+side*2.35,.025,0,.08,.025,60,'#d5ca99')}
- let a=ordered[i],detail=i<2;vehicle(m,route.type,x,22,'Aktuell',false,detail,{line:a.id,lights:false,display:true});if(!road&&detail){let len=(palettes[route.type]||palettes['S-Bahn'])[3];vehicle(m,route.type,x,22-len-.65,'Aktuell',false,false)}if(i===0){m.box(x-2.2,.035,0,.14,.035,47,'#e1bd70');m.box(x+2.2,.035,0,.14,.035,47,'#e1bd70')}}
+ if(!bus){for(let d of [-.74,.74])m.box(x+d,.09,46,.09,.13,26,'#bac2c2');for(let z=34;z<59;z+=1.2)m.box(x,.025,z,2.3,.07,.19,'#63645f')}else for(let d of [-2.35,2.35])m.box(x+d,.025,46,.08,.025,26,'#d5ca99');let a=ordered[i],detail=i<2;vehicle(m,route.type,x,22,'Aktuell',false,detail,{line:a.id,lights:false,display:true});if(!road&&detail){let len=(palettes[route.type]||palettes['S-Bahn'])[3];vehicle(m,route.type,x,22-len-.65,'Aktuell',false,false)}if(i===0){m.box(x-2.2,.035,0,.14,.035,47,'#e1bd70');m.box(x+2.2,.035,0,.14,.035,47,'#e1bd70')}}
  for(let t of w.targets){m.box(t.x,.025,t.z,1.1,.035,1.1,'#d6b46b');if(t.id==='desk'){m.box(t.x,.80,t.z,.9,.13,1.5,'#938c7b');m.box(t.x,.42,t.z,.72,.75,1.3,'#657578');m.box(t.x,1.25,t.z+.3,.74,.45,.13,'#324b56');m.box(t.x,1.25,t.z+.23,.62,.34,.03,'#8eacb4')}else{m.box(t.x,1.0,t.z,.45,1.9,.46,'#596c73');m.box(t.x,1.77,t.z-.27,.43,.30,.06,'#91aeb4')}}
  for(let z of [-8,6,16]){m.box(-13.1,.75,z,1.2,1.5,2.4,'#586b73');for(let j=0;j<4;j++)m.box(-12.48,.3+j*.32,z,.04,.055,2.0,'#aab3b3')}
  return {night:false,tunnel:true,range:105};
