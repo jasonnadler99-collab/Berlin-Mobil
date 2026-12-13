@@ -1,6 +1,6 @@
 # Berlin Mobil – Die Simulation
 
-Version 0.6.2 · Eigenständiger Verkehr und 3D-Arbeitswelt
+Version 0.6.3 · Bahnhofsleben
 
 [Browser-Version (GitHub Pages)](https://jasonnadler99-collab.github.io/Berlin-Mobil/)
 
@@ -81,3 +81,11 @@ Die 1:1-Spielwelt, originalgetreue Fahrzeugmodelle, vollständige Fahrpläne, ec
 - Live-Ankunftsprognosen im Bahnhofs- und Leitstellenbereich aus lokalen KI-Positionen. Prognosen sind Schätzungen, keine realen Fahrplandaten. Schematisches Netz gemeinsamer Testhaltestellen; Linien sind noch getrennte Korridore, keine durchgehende geografische Welt.
 - Verkehr und Arbeitsplatzposition werden lokal gespeichert. Alte Spielstände werden ergänzt. Automatisierte Modell-/Integrationsprüfungen und sechs jeweils 600 simulierte Sekunden lange Verkehrstests erfolgreich; kein echter Browser- oder GPU-Test.
 - Reale Datenquelle für künftigen Ausbau: VBB Open Data, https://unternehmen.vbb.de/digitale-services/datensaetze/ (GTFS, CC BY 4.0). Der Datensatz konnte in der Arbeitsumgebung nicht heruntergeladen werden und ist noch nicht integriert. Für geografisch genaue Gleise und Weichen werden zusätzliche Infrastrukturdaten benötigt.
+
+## Änderungen in 0.6.3 – Bahnhofsleben
+- Der Bahnhofsmitarbeiter beginnt im eigenen Dienstbüro. Büro, Halle, Vorplatz und Bahnsteig bilden einen begehbaren, prozeduralen Arbeitsbereich mit Türdurchgängen, Wandkollision und Positionsspeicherung. Keine originalgetreue Nachbildung eines realen Bahnhofs.
+- Eigenständig laufende Fahrgäste, lokale Wegfindung, Wartezeiten, sichtbare Personen, Begleitung zum Bahnsteig und wiederkehrende Anliegen (Anschluss, Verspätung, Ticket, Fundsachen, Mobilität, Orientierung und Beschwerden).
+- Freitextgespräche mit mehreren Gesprächsschritten und regelbasierten Antworten. Gleis und Ankunftsprognose aus dem lokalen Verkehrsmodell werden berücksichtigt; mobiles Dienstgerät zum Nachsehen. Keine frei generierende KI-Unterhaltung. Optionale Browser-Sprachausgabe sowie Diktierfunktion, wenn vom Browser unterstützt; Sprachdienste können browserabhängig sein.
+- Räumliche Dienstanmeldung, Abfahrtsmonitor, Bahnsteigkontrolle, Fundbüro und Dienstabschluss. Keine Multiple-Choice-Dienste. Einige Geräte bleiben über Bedienmasken nutzbar. Andere Berufsrollen behalten ihren bisherigen Umfang.
+- Touchbewegung durch gedrückte Tasten, Blickrichtung durch Wischen, Interaktion mit erreichbaren Personen und Geräten, Tastatursteuerung und schematischer Lageplan.
+- 23 automatisierte Ablaufprüfungen und 9 weitere Prüfungen zu Sicht, Gesprächslogik, Begleitung und Spielständen erfolgreich. WebGL-Rendering nur mit Mock-Schnittstelle geprüft; öffentliche GitHub-Pages-Adresse ließ sich in der Arbeitsumgebung nicht per DNS auflösen, daher kein realer Safari-/iPad-Browsertest. Modelle bleiben stilisiert, vollständige Möbel-/Personenkollision und reale Betriebsabläufe sind nicht umgesetzt.
