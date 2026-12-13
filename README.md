@@ -189,3 +189,5 @@ Die 1:1-Spielwelt, originalgetreue Fahrzeugmodelle, vollständige Fahrpläne, ec
 - Logiktests `node tests/080.cjs`; Browser-Tests `node tests/080-browser.cjs` (Playwright, Chromium/WebKit, HTTP-Server). Workflow prüft bei Push; echte iPad-Hardware bleibt separat.
 
 0.8.0b: CI auf Ubuntu 24.04 festgesetzt (erste Browserinstallation auf Ubuntu 26.04 nicht unterstützt). Separater Medienjob speichert ausschließlich die zwei überprüften Ogg-Originale und CREDITS.json im Hauptzweig; keine erzwungenen Pushes.
+
+0.8.0c: optionale 2K-Fototexturen und Normalmaps (Hoch, Standard-Fallback); verstärkte nasse Asphaltreflexion; historische U-Bahn-Ansage lokal bevorzugt. Medienjob versucht die verifizierten HD-Downloads und übernimmt diese nur bei Erfolg. Kein neues fotorealistisches Fahrzeugmodell.

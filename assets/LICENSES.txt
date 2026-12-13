@@ -84,3 +84,5 @@ Hauptbahnhof – Bahnsteigatmosphäre (2024) — bruno.auzet — CC0 https://cre
 Berliner S-Bahn – Einfahrt, Ansage, Ausfahrt (2017) — Skjor1 — CC0 https://creativecommons.org/publicdomain/zero/1.0/ — https://freesound.org/people/Skjor1/sounds/386480/
 Local media import manifest: ubahn-door-2004.ogg — Nicklas Meyer — CC BY-SA 2.0 DE — https://commons.wikimedia.org/wiki/File:U-Bahn_Berlin_Zurueckbleiben_bitte.ogg; sbahn-485-door.ogg — Mopshase12 — Public domain — https://commons.wikimedia.org/wiki/File:S-Bahn_Berlin_-_T%C3%BCr_schlie%C3%9Fen.ogg
 No original audio bytes are committed by this change; the import script downloads them unchanged when network access permits.
+
+0.8.0c HD texture import: Poly Haven CC0 1.0, https://polyhaven.com/license — asphalt_02, brick_wall_001, concrete_wall_008; 2K JPEG diffuse and OpenGL normal maps. Exact asset URLs and byte sizes written to assets/textures/hd/CREDITS.json if import succeeds. Standard textures remain fallback.

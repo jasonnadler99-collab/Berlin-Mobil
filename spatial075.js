@@ -26,7 +26,7 @@ class Spatial{
  if(this.wind)this.target(this.wind.g.gain,cfg.recordings!==false?Math.min(.10,Math.max(0,state.v-6)*.003)+(state.weather==='Regen'?.018:0):0);
  this.old={key:state.key,v:state.v};
  }
- historicAnnouncement(volume,onError){if(typeof root.Audio!=='function')return false;try{if(this.berlin){this.berlin.pause();this.berlin.currentTime=0}else this.berlin=new root.Audio('https://upload.wikimedia.org/wikipedia/commons/transcoded/5/5d/U-Bahn_Berlin_Zurueckbleiben_bitte.ogg/U-Bahn_Berlin_Zurueckbleiben_bitte.ogg.mp3');this.berlin.volume=clamp(volume,0,1);let p=this.berlin.play();if(p?.catch)p.catch(()=>{this.error.berlin='Historische Ansage nicht abrufbar';if(typeof onError==='function')onError()});return true}catch{return false}}
+ historicAnnouncement(volume,onError){if(typeof root.Audio!=='function')return false;try{if(this.berlin){this.berlin.pause();this.berlin.currentTime=0}else this.berlin=new root.Audio('assets/audio/berlin/ubahn-door-2004.ogg');this.berlin.volume=clamp(volume,0,1);let p=this.berlin.play();if(p?.catch)p.catch(()=>{try{this.berlin=new root.Audio('https://upload.wikimedia.org/wikipedia/commons/transcoded/5/5d/U-Bahn_Berlin_Zurueckbleiben_bitte.ogg/U-Bahn_Berlin_Zurueckbleiben_bitte.ogg.mp3');this.berlin.volume=clamp(volume,0,1);this.berlin.play().catch(()=>{this.error.berlin='Historische Ansage nicht abrufbar';if(typeof onError==='function')onError()})}catch{if(typeof onError==='function')onError()}});return true}catch{return false}}
 }
 root.BerlinSpatial075={Spatial,acoustics,clips};
 })(typeof window!=='undefined'?window:globalThis);
