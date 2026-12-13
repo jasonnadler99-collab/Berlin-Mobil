@@ -269,3 +269,5 @@ Freie Buslenkung im Open-World-Modus mit geografischer XY-Position, Rückwärtsg
 
 ## 0.8.9 – Fahrzeugtechnik
 Gerenderte Rücksicht aus dem aktuellen Straßen-Szenenrenderer (HUD, einzeln wählbar, 4 Hz), animierte Pedale, vereinfachte gedämpfte Federung, Reibkreis, Gelenkbewegung und längsorientierte Kollisionszone. Baureihenabhängige Fahr-/Bremsstufen, zusätzliche Quittiertaste; Tank-/Ladeplatz mit persistentem Werkstattbestand (nicht mit Streckenverbrauch gekoppelt), weiteres Wohnungsmobiliar und Menügestaltung. Neue OSM-Importbereiche Schöneberg, Friedrichshain, Tegel. Zwei neue Aufnahmequellen und zwei Importwiederholungen, nur nach Lizenzprüfung. Keine Original-Fahrerdisplay-Firmware, keine vermessenen Modelle, kein vollwertiger Reifen- oder Mehrkörper-Simulator, keine physische iPad-Prüfung.
+
+0.8.9a: M43-Lizenz auf CC0 laut Dateiseite korrigiert (zusätzliche Attribution), Rücksicht ohne zweimaligen Wechsel der Canvas-Auflösung, zusätzliche Fenstergeometrie in der freien Straßenszene und Browsertest für tatsächlich gerenderte Spiegelpixel.
