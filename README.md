@@ -202,3 +202,11 @@ Die 1:1-Spielwelt, originalgetreue Fahrzeugmodelle, vollständige Fahrpläne, ec
 - Tests/081: 17 Modell-/Grafiktests; Browserregression prüft Intro, HUD, Haltabschluss, zehn Minuten KI-Simulationszeit, Anschlusslogik, lokale Ogg-Dateien, optional Dekodierung, Speichern und Renderer. Keine vollständige Missionsabdeckung oder reale iPad-Messung.
 
 0.8.1b: zusätzliche Browserprüfungen für den Tutorial-Endpunkt, Dienstvorbereitung, blockierten und erlaubten geografischen Übergang, Bahnhofsszene und Rückkehr sowie tatsächlichen generierten 3D-Mesh. Testpositionen werden gezielt gesetzt; kein vollständiger menschlicher Missionsdurchlauf. Zusätzliche Führerstanddetails ohne Änderung der vorhandenen Bedienpunkte. Neue Texturen sind gespeichert; automatischer Import nur bei gezieltem Texturimport-Commit oder manuellem Workflow.
+
+## 0.8.2 – Betrieb & Atmosphäre
+- Acht rollenbezogene Dienstpläne mit Fortschritt aus vorhandenen Bedienfunktionen, Spielstand und einmaliger Vergütung.
+- 12 zusätzliche Modellvarianten aus CC0-BVG-Viewer (Medienimport nur bei validiertem Download); vereinfachte Modelle, keine Hersteller-CAD. U-Bahn-Profilgrenzen angepasst.
+- Optionale typbezogene Fahrzeugüberwachung, Wärme/Defekt und Quittierung; nicht mit realen Zulassungssystemen gleichzusetzen.
+- Freifahrt nutzt vollständiges vorhandenes OSM-Teilnetz; Position beim Speichern und Wiederöffnen wiederherstellbar. Keine vollständige Stadt und keine nahtlosen Innenräume.
+- Personenprofile, Tageszeit und Reiseziele, saisonale Vegetationsfarben, einfache Wolken/Sterne und gerenderte Intro-Kamerafahrten.
+- Weitere lokale Audio-Assets per validiertem Import, sofern verfügbar. Tests/082 ergänzen Rollen-, Technik-, Positions- und Atmosphärenlogik.
