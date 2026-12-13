@@ -16,3 +16,13 @@ leanderriefel/bvg-viewer — CC0 1.0, https://creativecommons.org/publicdomain/z
 ## Horn recording
 assets/audio/train-horn.wav: OpenTTD/OpenSFX osfx_10.wav, Diesel/electric train station departure. Original “Locomotive 1 Distant horn.wav” by patchen, edited by Janis Lukss. Creative Commons Attribution 3.0 Unported https://creativecommons.org/licenses/by/3.0/ . Source https://github.com/OpenTTD/OpenSFX/blob/master/src/opensfx.psfo and https://github.com/OpenTTD/OpenSFX/blob/master/src/wav/osfx_10.wav . Unmodified WAV; volume adjustment at playback. Not a recording of a specific Berlin vehicle.
 Other sounds: synthetic original program code and optional browser speech synthesis.
+
+## 0.7.5: normal maps and recorded sound
+Poly Haven CC0 1.0 normal maps for asphalt_02, brick_wall_001, concrete_wall_008, from the same California Drive texture archive documented above; files renamed *_normal.jpg.
+OpenTTD/OpenSFX individual recording licences (source: https://github.com/OpenTTD/OpenSFX/blob/master/src/opensfx.psfo):
+- bus-departure.wav (osfx_27), “london bus approaches & leaves.wav” by icmusic, edited by Janis Lukss, CC BY 3.0 Unported: https://creativecommons.org/licenses/by/3.0/ .
+- bus-old-departure.wav (osfx_25), “file0375.mp3” by saphix, edited by Wuzzy, CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/ .
+- rail-passby.wav (osfx_71), “Train passby (tape stop).wav” by Metzik, edited by Wuzzy, CC BY 3.0 Unported.
+- wind-recording.wav (osfx_57), “wind1.wav” by Anton, edited by Janis Lukss, CC BY 3.0 Unported.
+Local WAV copies unchanged; volume, position and playback rate vary at runtime. These are general transport recordings, not verified recordings of Berlin vehicle series.
+Optional external historic U-Bahn announcement (2004), “U-Bahn Berlin Zurueckbleiben bitte.ogg” by Nicklas Meyer, CC BY-SA 2.0 DE https://creativecommons.org/licenses/by-sa/2.0/de/ ; https://commons.wikimedia.org/wiki/File:U-Bahn_Berlin_Zurueckbleiben_bitte.ogg . Uses Wikimedia MP3 transcode unchanged, playback volume adjusted; user opt-in only, not a local asset or verified live playback. Browser speech is fallback.
