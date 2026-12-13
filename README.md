@@ -158,3 +158,14 @@ Die 1:1-Spielwelt, originalgetreue Fahrzeugmodelle, vollständige Fahrpläne, ec
 - Anschlussfahrten an gemeinsamen End-/Anfangshalten bei Stillstand und geeignetem Fahrzeug.
 - Optionale generische Sifa, Quittierung mit Q oder Schaltfläche, Zwangsbremsung, modellierter Bremsleitungsdruck und Geschwindigkeitsüberwachung.
 - Grenzen: keine durchgehende physische Welt, keine vermessenen Depotverbindungen, keine echte netzweite Fahrstraßensicherung. Nebenlinien sind laufzeitbezogen, nicht dauerhaft gespeichert. Die Sifa ist kein reales fahrzeugspezifisches System.
+
+
+## 0.7.8 – Betrieb & Erkundung
+
+- Separate 2D-Freifahrt auf vorhandenen OSM-Straßen und Schienen im lokalen Ausschnitt, Verzweigungen und markierte Nebengleise; Open-World-Anschlusswahl an gemeinsamen Halten ohne Fahrgäste.
+- Lokale Reservierung von bis zu drei Blöcken, Weichensperre und automatische Freigabe nach Zugschluss bzw. Fahrtende.
+- Lokale Ereignislimits und Dauer, Sonderfahrtversuch und Alternativverbindung ohne betroffene Linie.
+- Optionale modellierte Türseitenwahl, adaptive Qualitätsstufen, größere Touchziele, Pausieren bei App-Wechsel, vereinfachte Nässe-Lichtflächen.
+- Zwei externe CC BY-SA 4.0 Berliner Straßenaufnahmen. Kein bestätigter Originaldownload oder Playback.
+- Grenzen: keine durchgängige 3D-Stadt, keine bestätigten realen Depotanschlüsse, kein netzweites Stellwerk, keine neuen fotorealistischen Fahrzeugmodelle oder neuen begehbaren Gebäude. Straßenabdeckung City West, Gleise lokal; 2D-Erkundung ist ein separater Modus.
+- Test: node tests/078.cjs.
