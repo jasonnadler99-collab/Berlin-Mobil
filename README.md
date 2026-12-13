@@ -187,3 +187,5 @@ Die 1:1-Spielwelt, originalgetreue Fahrzeugmodelle, vollständige Fahrpläne, ec
 - Graphbereich erweitert; Pfadgeometrie je Abzweig gecacht, sichtbare Gleisäste, adaptive Auflösung mit Pixelbudget, anisotrope Filterung vorhandener Texturen. Keine neuen fotorealistischen Modelle oder höher aufgelösten Fotoassets.
 - Fünf neue CC0 Quellenlinks, zwei bestehende Commons-Originale im optionalen Downloadskript mit lokal bevorzugter Wiedergabe. Medienbytes nicht im Commit. `node scripts/import-media080.cjs`.
 - Logiktests `node tests/080.cjs`; Browser-Tests `node tests/080-browser.cjs` (Playwright, Chromium/WebKit, HTTP-Server). Workflow prüft bei Push; echte iPad-Hardware bleibt separat.
+
+0.8.0b: CI auf Ubuntu 24.04 festgesetzt (erste Browserinstallation auf Ubuntu 26.04 nicht unterstützt). Separater Medienjob speichert ausschließlich die zwei überprüften Ogg-Originale und CREDITS.json im Hauptzweig; keine erzwungenen Pushes.

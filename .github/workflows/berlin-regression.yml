@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   checks:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
@@ -36,3 +36,26 @@ jobs:
           name: berlin-original-audio
           path: assets/audio/berlin/
           if-no-files-found: warn
+
+  publish-audio:
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Download two licensed original recordings
+        run: node scripts/import-media080.cjs
+      - name: Commit only validated media and attribution
+        run: |
+          git add assets/audio/berlin/ubahn-door-2004.ogg assets/audio/berlin/sbahn-485-door.ogg assets/audio/berlin/CREDITS.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "Berlin Mobil media bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Add two licensed original Berlin audio recordings"
+          git push origin HEAD:main
