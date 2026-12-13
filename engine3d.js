@@ -372,5 +372,5 @@ class Renderer{
  }
  let now=Date.now();if(!this.lastFps)this.lastFps=now;this.frames++;if(now-this.lastFps>=1000){this.fps=Math.round(this.frames*1000/(now-this.lastFps));this.frames=0;this.lastFps=now;if(root.Berlin086){let m=this.mesh,cap=root.Berlin086.trimTarget(m.data.length,m.n);cap=Math.ceil(cap/6)*6;if(cap<m.data.length){m.data=m.data.slice(0,cap);m.matData=m.matData.slice(0,cap/6);this.batch=null;this.matBatch073=null;this.shadowBatch075=null}}}return true}catch(e){this.ready=false;this.error=String(e.message||e);return false}}
 }
-root.Berlin3D={Renderer,Mesh,buildScene,walkScene084,walkCamera084,perspective,lookAt,multiply,cameraFor,palettes,trackOffset,workplaceScene,workplaceCamera,stationScene063,stationCamera063,depotScene07,depotCamera07,deformOSM073,stationDetails074,yardDetails074,yardCamera074,person063,panel075,tree075};
+root.Berlin3D={Renderer,Mesh,buildScene,roadScene088,walkScene084,walkCamera084,perspective,lookAt,multiply,cameraFor,palettes,trackOffset,workplaceScene,workplaceCamera,stationScene063,stationCamera063,depotScene07,depotCamera07,deformOSM073,stationDetails074,yardDetails074,yardCamera074,person063,panel075,tree075};
 })(typeof window!=='undefined'?window:globalThis);

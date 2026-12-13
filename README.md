@@ -264,3 +264,5 @@ Freie Buslenkung im Open-World-Modus mit geografischer XY-Position, Rückwärtsg
 0.8.8a: Lenkrad-Tastaturkonflikt korrigiert, Halt und Fokusverlust sichern freie Busfahrt, Startposition rechts versetzt, vorhandene lizenzierte M100-Aufnahme über das freie HUD abrufbar, zusätzliches Wohnungsmobiliar mit Kollisionszone und Browserprüfung der Rückwärtsbewegung.
 
 0.8.8b: sichtbare Blinker in der freien Außenansicht, schematische Rücksicht im HUD, weitere Werkstatt- und Fahrzeuginnendetails; drei lizenzgeprüfte optionale Aufnahmequellen (Berlin U5, Berliner Haltestelle, generischer Stadtbus mit Druckluft-/Türgeräuschen). Originaldateien erst nach erfolgreichem Import. Kein live gerenderter Spiegel.
+
+0.8.8c: erweiterte Chromium-/WebKit-Prüfung für tatsächliches Bus-HUD, Tastatur-Lenkwinkel, Rückwärtsfahrstufe, Türschalter, Blinker, Halt und endliche Geometrie in zwei Perspektiven.
