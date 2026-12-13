@@ -31,12 +31,12 @@ function advance(sim,r,dt,player=null,weather='Klar',event=null){
  let sorted=sim.vehicles.filter(a=>!a.done).sort((a,b)=>a.dir===b.dir?a.dir*(b.pos-a.pos):a.dir-b.dir);
  for(let a of sorted){
    if(a.dwell>0){if(a.hold===true){a.v=0;a.state='Angehalten';continue}a.dwell=Math.max(0,a.dwell-dt);tickExchange075(a,dt);a.v=0;a.state='Halt';continue}
-   let isCar=a.type==='car',max=(isCar?carLimit(r,a.pos):limitAt(r,a.pos))/3.6;
+   let isCar=a.type==='car',max=(isCar?carLimit(r,a.pos):limitAt(r,a.pos))/3.6;if(r.event084&&root.Berlin084)max=Math.min(max,root.Berlin084.eventLimit(r.event084,sim.key,a.pos)/3.6);
    let dec=(isCar?2.4:rail(a.type)?.85:1.5)*grip,acc=isCar?1.6:rail(a.type)?.75:1.0;
    let g=leader(a,list),safe=isCar?4:rail(a.type)?55:10;
    let target=Math.min(max,Math.sqrt(Math.max(0,2*dec*(g-safe))));for(let i=1;i<r.dist.length-1;i++){let p=r.dist[i],d=a.dir*(p-a.pos);if(d<=0||d>1200)continue;let lim=(isCar?carLimit(r,p+a.dir*.01):limitAt(r,p+a.dir*.01))/3.6;target=Math.min(target,Math.sqrt(lim*lim+2*dec*Math.max(0,d-2)))}if(Number.isFinite(a.dispatchLimit))target=Math.min(target,Math.max(0,a.dispatchLimit)/3.6);if(a.hold===true)target=0;
    if(a.serves)while(a.stop>=0&&a.stop<r.dist.length&&a.dir*(r.dist[a.stop]-a.pos)<-.5)a.stop+=a.dir;let valid=a.serves&&a.stop>=0&&a.stop<r.dist.length,sd=valid?Math.max(0,a.dir*(r.dist[a.stop]-a.pos)):Infinity;
-   let light=road(r.type)?redAhead(r,a.pos,a.dir,sim.elapsed):Infinity;if(root.BerlinOps074&&rail(r.type))light=Math.min(light,root.BerlinOps074.ahead(sim,r,a,player));if(Number.isFinite(a.networkStop083))light=Math.min(light,Math.max(0,a.dir*(a.networkStop083-a.pos)));if(Number.isFinite(light))target=Math.min(target,Math.sqrt(Math.max(0,2*dec*light)));
+   let light=road(r.type)?redAhead(r,a.pos,a.dir,sim.elapsed):Infinity;if(root.BerlinOps074&&rail(r.type))light=Math.min(light,root.BerlinOps074.ahead(sim,r,a,player));if(Number.isFinite(a.networkStop083))light=Math.min(light,Math.max(0,a.dir*(a.networkStop083-a.pos)));if(r.event084?.left>0&&r.event084.limit===0){let e=r.event084,d=a.dir*( (a.dir===1?e.lo:e.hi)-a.pos);if(d>=0)light=Math.min(light,d)}if(Number.isFinite(light))target=Math.min(target,Math.sqrt(Math.max(0,2*dec*light)));
    if(valid)target=Math.min(target,Math.sqrt(Math.max(0,2*dec*sd)));
    if(event==='Signalstörung'&&a.lane===0&&rail(a.type))target=0;
    let old=a.v;a.v=clamp(target,Math.max(0,old-dec*dt),old+acc*dt);a.v=Math.min(a.v,max);

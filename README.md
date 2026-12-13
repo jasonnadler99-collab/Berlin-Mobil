@@ -238,3 +238,5 @@ Datengrundlage: 1853 zusätzliche Fuß-/Radweg-Geometrien und 2246 OSM-Ampel-/Qu
 0.8.4 integration: interaktive Canvas-Karte, Standort/Typfilter, Fahrzeugmarkierungen, Fußweg-Erkundung, generische Raum-Modelle und Depotstandorte, Projektion von OSM-Signalen auf bestehende Bus-/Tram-Linien, manuelle Sonderlagen. Karte ist eine Momentaufnahme bei geöffnetem Menü; keine echten Signalphasen, keine vermessenen Innenräume oder lückenlose Welt.
 
 0.8.4b: 1008 zusätzliche OSM-Gebäudeeinträge (öffentliche Einrichtungen, Gastronomie, BER), Höhen teilweise geschätzt. Geografischer Gebäudeindex, sieben reale Depotanker, modellierte zusätzliche Abstell- und Servicebereiche, animierte Querungsfiguren und automatische Spiel-Sonderlagen. Keine reale Ampelschaltung oder vermessene Innenräume.
+
+0.8.4c: Instrumentenlicht und Lüftung als bedienbare 3D-Pultschalter (Spielmodell), Zugkraft-/Bremsanzeige, lokale Nachtlicht- und Nassreflex-Annäherung, KI-Sonderlagen, Hofanfahrt auf vorhandenen Netzknoten, zusätzliche lizenzierte Aufnahmequellen. Neue Medien nur bei erfolgreichem Import.
