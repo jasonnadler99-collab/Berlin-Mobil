@@ -11,7 +11,7 @@ const defaults={'S-Bahn':'sbahn-483','U-Bahn':'ubahn-ik','Straßenbahn':'tram-fl
 function profile(type,id){let key=profiles[id]?id:defaults[type]||defaults['S-Bahn'],p=profiles[key];return {id:key,nose:p[0],doors:p[1],body:p[2],band:p[3],panel:p[4],seat:p[5],double:key.includes('double-deck')||['db-regio-dosto','odeg-desiro-hc'].includes(key),long:key==='tram-flexity-long'}}
 function leaf(m,x,y,z,w,h,d,c,mat=0){let a=m.mat;m.mat=mat;m.box(x,y,z,w,h,d,c);m.mat=a}
 function model(m,type,id,x,z,w,len,h,doors,cab={},detail=true){
-let p=profile(type,id),base=.55,top=base+h,wa=w*.5,amount=Math.max(0,Math.min(1,Number(cab.doorAmount075??(doors?1:0))||0)),sideOpen=cab.doorSide079==='rechts'?1:-1,low=base+h*.39,high=base+h*.79,front=z,back=z-len,trim='#3d464a';
+let p=profile(type,id);if(root.Berlin091)p=root.Berlin091.livery(p,cab.livery091);let base=.55,top=base+h,wa=w*.5,amount=Math.max(0,Math.min(1,Number(cab.doorAmount075??(doors?1:0))||0)),sideOpen=cab.doorSide079==='rechts'?1:-1,low=base+h*.39,high=base+h*.79,front=z,back=z-len,trim='#3d464a';
 let roof=[[-wa*.92,top-.12],[-wa*.76,top+.035],[wa*.76,top+.035],[wa*.92,top-.12]];
 for(let j=0;j<roof.length-1;j++){let a=roof[j],b=roof[j+1];m.quad([x+a[0],a[1],front-.25],[x+b[0],b[1],front-.25],[x+b[0],b[1],back+.25],[x+a[0],a[1],back+.25],'#707b80')}
 leaf(m,x,base+.04,z-len/2,w*.94,.18,len-.4,p.band);leaf(m,x,base-.17,z-len/2,w*.78,.26,len-.8,trim,4);
@@ -20,7 +20,7 @@ for(let side of [-1,1]){let xx=x+side*wa;
 for(let i=0;i<bays;i++){let zz=z-(i+.5)*step,isDoor=i%2===1&&i<=p.doors*2-1,open=isDoor&&side===sideOpen?amount:0,leafWidth=step*.5*(1-open);leaf(m,xx,(high+top)/2,zz,.07,top-high,step-.015,p.body);
 if(isDoor){let doorH=high-base;for(let d of [-1,1])if(leafWidth>.02){let dz=zz+d*(step*.5-leafWidth*.5);leaf(m,xx,(base+low)/2,dz,.085,low-base,leafWidth-.008,p.body);m.glassQuad([xx,low,dz-leafWidth*.45],[xx,low,dz+leafWidth*.45],[xx,high-.09,dz+leafWidth*.45],[xx,high-.09,dz-leafWidth*.45],'#829fae');leaf(m,xx,high-.035,dz,.09,.07,leafWidth,trim,4)}if(detail){leaf(m,xx+side*.025,base+h*.26,zz-step*.43,.035,.075,.09,'#cfd7ce',4);leaf(m,x+side*wa*.76,base-.025,zz,w*.23,.09,step-.08,'#7c8484',4)}}else{leaf(m,xx,(base+low)/2,zz,.07,low-base,step-.015,p.body);m.glassQuad([xx,low+.025,zz-step*.43],[xx,low+.025,zz+step*.43],[xx,high-.055,zz+step*.43],[xx,high-.055,zz-step*.43],'#87a6b0');if(detail){leaf(m,x+side*wa*.64,base+.49,zz,.53,.12,.58,p.seat);leaf(m,x+side*wa*.64,base+.81,zz-.24,.53,.59,.12,p.seat);leaf(m,x+side*wa*.43,base+1.15,zz,.04,1.8,.04,'#b7b9b3',4)}}
 leaf(m,xx,(low+high)/2,zz+step*.49,.085,high-low,.075,trim,4)}
-for(let zz of [z-1.6,z-len+1.6]){leaf(m,x+side*w*.28,.43,zz,.42,.3,1.25,trim,4);m.wheel(x+side*w*.38,.44,zz,.42,.26,'#24292c');if(type!=='Bus')m.wheel(x+side*w*.38,.44,zz-.75,.42,.26,'#343c40')}
+for(let zz of [z-1.6,z-len+1.6]){leaf(m,x+side*w*.28,.43,zz,.42,.3,1.25,trim,4);m.wheel(x+side*w*.38,.44,zz,.42,.26,'#24292c');if(type!=='Bus'){m.wheel(x+side*w*.38,.44,zz-.75,.42,.26,'#343c40');if(detail){leaf(m,x+side*w*.37,.55,zz-.37,.19,.16,1.35,'#454e52');for(let k of [-.28,.28])leaf(m,x+side*w*.40,.65,zz+k,.14,.12,.20,'#979d9c',4)}}}
 }
 for(let s of [1,-1]){let zz=s===1?front:back;if(type==='Fernverkehr'&&cab.head090!==undefined&&cab.head090!==s){leaf(m,x,base+h*.48,zz,w*.90,h*.91,.15,p.body);leaf(m,x,base+h*.48,zz+s*.11,w*.42,h*.74,.13,'#343c40');continue}let bevel=Math.min(w*p.nose,.55),inset=wa*(1-p.nose*.7),zf=zz-s*bevel;
 leaf(m,x,(base+low)/2,zf,w-2*bevel*.35,low-base,.10,p.body);leaf(m,x,(high+top)/2,zf,w-2*bevel*.35,top-high,.10,p.body);

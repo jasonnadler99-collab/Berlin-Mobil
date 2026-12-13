@@ -2,6 +2,10 @@
 (function(root){
 'use strict';
 const sources=[
+{"id":"sDoorOpen091","name":"Berliner S-Bahn – Tür öffnet","author":"iamaviolin","license":"CC0","page":"https://freesound.org/people/iamaviolin/sounds/439499/","type":"S-Bahn","file":"sbahn-door-open091.mp3","soundId":439499,"local080":"assets/audio/berlin/sbahn-door-open091.mp3"},
+{"id":"sDoorClose091","name":"Berliner S-Bahn – Tür schließt","author":"iamaviolin","license":"CC0","page":"https://freesound.org/people/iamaviolin/sounds/439494/","type":"S-Bahn","file":"sbahn-door-close091.mp3","soundId":439494,"local080":"assets/audio/berlin/sbahn-door-close091.mp3"},
+{"id":"sDeparture091","name":"Berliner S-Bahn – Abfahrt","author":"iamaviolin","license":"CC0","page":"https://freesound.org/people/iamaviolin/sounds/439495/","type":"S-Bahn","file":"sbahn-departure091.mp3","soundId":439495,"local080":"assets/audio/berlin/sbahn-departure091.mp3"},
+{"id":"busIdle091","name":"MAN/Solaris Bus – Leerlauf im Innenraum (Ort nicht belegt)","author":"Mihacappy","license":"CC0","page":"https://freesound.org/people/Mihacappy/sounds/803762/","type":"Bus","file":"bus-idle091.mp3","soundId":803762,"local080":"assets/audio/berlin/bus-idle091.mp3"},
 {"id":"sArrival090","name":"Berlin – einfahrende S-Bahn","author":"qubodup","license":"CC0","page":"https://freesound.org/people/qubodup/sounds/185124/","type":"S-Bahn","file":"sbahn-arrival090.mp3","soundId":185124,"local080":"assets/audio/berlin/sbahn-arrival090.mp3"},
 {"id":"uRide090","name":"Berliner U-Bahn – Umgebung","author":"Breviceps","license":"CC0","page":"https://freesound.org/people/Breviceps/sounds/535777/","type":"U-Bahn","file":"ubahn-ambient090.mp3","soundId":535777,"local080":"assets/audio/berlin/ubahn-ambient090.mp3"},
 {"id":"sArrivalStation089","name":"Berlin S-Bahn – Einfahrt, Türen, Ansagen und Abfahrt","author":"Pfannkuchn","license":"CC BY 4.0","page":"https://freesound.org/people/Pfannkuchn/sounds/560907/","type":"S-Bahn","file":"sbahn-station089.mp3","soundId":560907,"local080":"assets/audio/berlin/sbahn-station089.mp3"},
