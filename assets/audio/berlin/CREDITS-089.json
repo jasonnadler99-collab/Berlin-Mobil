@@ -1,0 +1,22 @@
+[
+  {
+    "file": "sbahn-station089.mp3",
+    "source": "https://freesound.org/people/Pfannkuchn/sounds/560907/",
+    "author": "Pfannkuchn",
+    "license": "CC BY 4.0",
+    "url": "https://cdn.freesound.org/previews/560/560907_627541-hq.mp3",
+    "format": "Public MP3 preview",
+    "bytes": 2206464,
+    "sha256": "9116b9f659d60ecfa66d47e89f0812c8f3d1f94c77ba61f1a32d557e2eb66ea4"
+  },
+  {
+    "file": "citybus-brakes088.mp3",
+    "source": "https://freesound.org/people/HenKonen/sounds/797662/",
+    "author": "HenKonen",
+    "license": "CC0",
+    "url": "https://cdn.freesound.org/previews/797/797662_10938187-hq.mp3",
+    "format": "Public MP3 preview",
+    "bytes": 2900397,
+    "sha256": "619b13611e568846dbeff71791d0409ac0bc04dcdc431962d7efce672e644812"
+  }
+]
