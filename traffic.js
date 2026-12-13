@@ -3,7 +3,7 @@
 'use strict';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const rail=t=>!['Bus','Straßenbahn'].includes(t);
-const length=t=>({car:4.5,Bus:12,'Straßenbahn':16,'S-Bahn':40,'U-Bahn':30,Regionalverkehr:46,Fernverkehr:52}[t]||20);
+const length=t=>({car:4.5,Bus:12,'Straßenbahn':40,'S-Bahn':40,'U-Bahn':30,Regionalverkehr:46,Fernverkehr:52}[t]||20);
 const road=t=>!rail(t);
 function limitAt(r,p){let i=0;while(i<r.dist.length-2&&p>=r.dist[i+1])i++;return Math.min(r.limit,r.sectionLimits?.[i]||r.limit)}
 function carLimit(r,p){return Math.min(50,limitAt(r,p))}
