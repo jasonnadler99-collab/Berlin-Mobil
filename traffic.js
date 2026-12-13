@@ -23,11 +23,12 @@ function advance(sim,r,dt,player=null,weather='Klar',event=null){
  // Order front to rear separately in each direction; prevents stepping through leaders.
  let sorted=sim.vehicles.filter(a=>!a.done).sort((a,b)=>a.dir===b.dir?a.dir*(b.pos-a.pos):a.dir-b.dir);
  for(let a of sorted){
+   if(a.hold===true){let old=a.v;a.v=Math.max(0,old-dt*1.1);a.pos+=a.dir*(old+a.v)*.5*dt;a.state=a.v>.05?'Bremst':'Angehalten';continue}
    if(a.dwell>0){a.dwell=Math.max(0,a.dwell-dt);a.v=0;a.state='Halt';continue}
    let isCar=a.type==='car',max=(isCar?carLimit(r,a.pos):limitAt(r,a.pos))/3.6;
    let dec=(isCar?2.4:rail(a.type)?.85:1.5)*grip,acc=isCar?1.6:rail(a.type)?.75:1.0;
    let g=leader(a,list),safe=isCar?4:rail(a.type)?55:10;
-   let target=Math.min(max,Math.sqrt(Math.max(0,2*dec*(g-safe))));
+   let target=Math.min(max,Math.sqrt(Math.max(0,2*dec*(g-safe))));if(Number.isFinite(a.dispatchLimit))target=Math.min(target,Math.max(0,a.dispatchLimit)/3.6);
    let valid=a.serves&&a.stop>=0&&a.stop<r.dist.length,sd=valid?a.dir*(r.dist[a.stop]-a.pos):Infinity;
    let light=road(r.type)?redAhead(r,a.pos,a.dir,sim.elapsed):Infinity;if(Number.isFinite(light))target=Math.min(target,Math.sqrt(Math.max(0,2*dec*light)));
    if(valid)target=Math.min(target,Math.sqrt(Math.max(0,2*dec*sd)));
@@ -39,7 +40,7 @@ function advance(sim,r,dt,player=null,weather='Klar',event=null){
    if(a.pos<0||a.pos>r.dist.at(-1)){a.done=true;a.v=0;sim.completed++}
  }
  // Spawn new services only at physical endpoints, not around the player.
- if(sim.elapsed-sim.lastSpawn>=40){sim.lastSpawn=sim.elapsed;let L=r.dist.at(-1),isRoad=road(r.type);for(let d of [1,-1]){let lane=isRoad?(d===1?1:2):(d===1?0:1),pos=d===1?0:L,t=isRoad?'car':r.type;let blocked=list.some(a=>a.lane===lane&&a.dir===d&&Math.abs(a.pos-pos)<(isRoad?35:160));if(!blocked){let a=make(r,'N'+(++sim.serial),t,lane,d,pos,!isRoad);if(!isRoad)a.dwell=15;sim.vehicles.push(a)}}}
+ if(sim.elapsed-sim.lastSpawn>=(road(r.type)?40:100)){sim.lastSpawn=sim.elapsed;let L=r.dist.at(-1),isRoad=road(r.type);for(let d of [1,-1]){let lane=isRoad?(d===1?1:2):(d===1?0:1),pos=d===1?0:L,t=isRoad?'car':r.type;let blocked=list.some(a=>a.lane===lane&&a.dir===d&&Math.abs(a.pos-pos)<(isRoad?35:160));if(!blocked&&sim.vehicles.length<56){let a=make(r,'N'+(++sim.serial),t,lane,d,pos,!isRoad);if(!isRoad){a.dwell=20;a.stop=d===1?1:r.dist.length-2}sim.vehicles.push(a)}}}
  sim.vehicles=sim.vehicles.filter(a=>!a.done);
 }
 function junctions(r){if(!road(r.type))return [];return r.dist.slice(1).map((b,i)=>Math.round((r.dist[i]+b)/2)).filter((v,i)=>v>30&&v<r.dist.at(-1)-30)}
@@ -48,5 +49,7 @@ function redAhead(r,p,dir,elapsed){let best=Infinity;for(let j of junctions(r)){
 function playerGap(sim,route,pos){if(!sim)return Infinity;let g=Infinity;for(let a of sim.vehicles){if(a.lane!==0||a.dir!==1||a.done)continue;let d=a.pos-a.length-pos;if(d>=-a.length&&a.pos>pos)g=Math.min(g,d)}return g}
 function visible(sim,pos,range=600){return (sim?.vehicles||[]).filter(a=>!a.done&&Math.abs(a.pos-pos)<range+100).map(a=>({...a,z:a.pos-pos}))}
 function normalize(raw,r,key,pos){if(!raw||raw.key!==key||!Array.isArray(raw.vehicles))return create(r,key,pos);let v=raw.vehicles.filter(a=>a&&typeof a.id==='string'&&['car','Bus','Straßenbahn','S-Bahn','U-Bahn','Regionalverkehr','Fernverkehr'].includes(a.type)&&[0,1,2].includes(a.lane)&&[-1,1].includes(a.dir)&&Number.isFinite(a.pos)&&a.pos>=0&&a.pos<=r.dist.at(-1)&&Number.isFinite(a.v)&&Number.isInteger(a.stop)).slice(0,64).map(a=>({...a,length:length(a.type),v:clamp(a.v,0,(a.type==='car'?carLimit(r,a.pos):limitAt(r,a.pos))/3.6),dwell:clamp(Number(a.dwell)||0,0,60),arrivals:clamp(Number(a.arrivals)||0,0,1e6),done:false}));return {key,elapsed:Math.max(0,Number(raw.elapsed)||0),vehicles:v,serial:Math.max(v.length,Number(raw.serial)||0),completed:Math.max(0,Number(raw.completed)||0),lastSpawn:Math.max(0,Number(raw.lastSpawn)||0)}}
-root.BerlinTraffic={create,advance,visible,playerGap,limitAt,normalize,length,junctions,isRed,redAhead};
+function atStation(sim,r,index,dir=1){let p=r.dist[index];return sim.vehicles.filter(a=>a.serves&&a.dir===dir&&Math.abs(a.pos-p)<1&&a.v<.1&&a.dwell>0)}
+function seedService(sim,r,index,dir=1){let p=r.dist[index],lane=dir===1?0:1;if(!Number.isFinite(p)||index+dir<0||index+dir>=r.dist.length||sim.vehicles.some(a=>a.lane===lane&&a.dir===dir&&Math.abs(a.pos-p)<Math.max(90,length(r.type)*2)))return null;let a=make(r,'D'+(++sim.serial),r.type,lane,dir,p,true);a.stop=index+dir;a.dwell=32;a.state='Halt';sim.vehicles.push(a);return a}
+root.BerlinTraffic={create,advance,visible,playerGap,limitAt,normalize,length,junctions,isRed,redAhead,atStation,seedService};
 })(typeof window!=='undefined'?window:globalThis);
