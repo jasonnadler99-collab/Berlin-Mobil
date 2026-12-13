@@ -43,11 +43,11 @@ const joy071=$('joystick071');
 function joyEvent071(e){let r=joy071.getBoundingClientRect();setJoy071((e.clientX-r.left-r.width/2)/(r.width*.34),(e.clientY-r.top-r.height/2)/(r.height*.34))}
 joy071.addEventListener('pointerdown',e=>{if(!inputAllowed071()||input071.joy!==null)return;e.preventDefault();input071.joy=e.pointerId;try{joy071.setPointerCapture(e.pointerId)}catch{}joyEvent071(e)});
 joy071.addEventListener('pointermove',e=>{if(e.pointerId===input071.joy){e.preventDefault();joyEvent071(e)}});
-function endPointer071(e){if(e.pointerId===input071.joy){input071.joy=null;setJoy071(0,0)}if(input071.look?.id===e.pointerId)input071.look=null}
+function endPointer071(e){if(typeof cabTapEnd075==='function')cabTapEnd075(e);if(e.pointerId===input071.joy){input071.joy=null;setJoy071(0,0)}if(input071.look?.id===e.pointerId)input071.look=null}
 for(let t of ['pointerup','pointercancel','lostpointercapture']){joy071.addEventListener(t,endPointer071);document.addEventListener(t,endPointer071,true)}
 const canvas071=$('scene3d');
-canvas071.addEventListener('pointerdown',e=>{if(!playing)return;e.stopImmediatePropagation();if(!inputAllowed071())return;e.preventDefault();if(input071.look)return;input071.look={id:e.pointerId,x:e.clientX,y:e.clientY};try{canvas071.setPointerCapture(e.pointerId)}catch{}},capture071);
-canvas071.addEventListener('pointermove',e=>{if(!playing)return;e.stopImmediatePropagation();let l=input071.look;if(l?.id!==e.pointerId)return;e.preventDefault();look071(e.clientX-l.x,e.clientY-l.y);l.x=e.clientX;l.y=e.clientY},capture071);
+canvas071.addEventListener('pointerdown',e=>{if(!playing)return;e.stopImmediatePropagation();if(!inputAllowed071())return;e.preventDefault();if(input071.look)return;input071.look={id:e.pointerId,x:e.clientX,y:e.clientY};if(typeof cabTapStart075==='function')cabTapStart075(e);try{canvas071.setPointerCapture(e.pointerId)}catch{}},capture071);
+canvas071.addEventListener('pointermove',e=>{if(!playing)return;e.stopImmediatePropagation();let l=input071.look;if(l?.id!==e.pointerId)return;e.preventDefault();if(typeof cabTapMove075==='function')cabTapMove075(e);look071(e.clientX-l.x,e.clientY-l.y);l.x=e.clientX;l.y=e.clientY},capture071);
 for(let t of ['pointerup','pointercancel','lostpointercapture'])canvas071.addEventListener(t,e=>{if(playing)e.stopImmediatePropagation();endPointer071(e)},capture071);
 window.addEventListener('blur',resetInput071);document.addEventListener('visibilitychange',()=>{if(document.hidden)resetInput071()});
 const refreshInput071=refreshRole;refreshRole=function(){resetInput071();refreshInput071();syncControls071()};
