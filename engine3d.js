@@ -67,7 +67,17 @@ function buildScene(m,state,route,cfg,view){m.reset();let p=Number(state.pos)||0
  if(view!==0||!state.driving){vehicle(m,type,0,0,state.vehicle,state.doors,true,state.cab);if(type!=='Bus'&&type!=='Straßenbahn'&&view!==0){let len=(palettes[type]||palettes['S-Bahn'])[3];vehicle(m,type,0,-len-.65,state.vehicle,false,false)}}
  else {let w=(palettes[type]||palettes['S-Bahn'])[2];m.tint=night?.68:1;m.box(0,1.4,-.25,w*.95,.48,1.3,'#26343e');m.box(0,1.62,.27,w*.90,.10,.46,'#3e4a51');m.box(-w*.26,1.77,.25,.48,.20,.18,'#1b252c');m.box(w*.23,1.71,.19,.38,.12,.30,'#171e24');for(let j=0;j<6;j++){m.box(-w*.35+j*.115,1.69,.42,.065,.045,.065,j===0?'#b13c39':j===1?'#e8c15d':'#67767b')}m.box(w*.32,1.83,.13,.07,.29,.07,'#21272b');m.box(w*.32,1.97,.13,.19,.08,.12,'#454e54');m.box(0,1.72,.1,.76,.13,.28,'#101820');m.box(-.25,1.8,.05,.22,.04,.16,state.cab?.display===false?'#141c22':'#70a7bd');for(let k of [-1,1])m.box(k*w*.49,2.7,-.15,.12,1.85,.22,'#283039');m.box(0,3.55,-.16,w,.12,.4,'#283039');if(state.cab?.wipers){let a=Math.sin(state.clock*60*3.1)*.65,x=-w*.25,y=2.04,z=.60,ex=x+Math.sin(a)*.95,ey=y+Math.cos(a)*.95;m.quad([x-.018,y,z],[x+.018,y,z],[ex+.018,ey,z],[ex-.018,ey,z],'#283039')}}
  if(cfg.weather==='Regen'||cfg.weather==='Schnee'){m.tint=1;for(let j=0;j<(cfg.quality==='Niedrig'?32:80);j++){let z=2+hash(j+1)*65,x=(hash(j+89)-.5)*30,y=(hash(j+48+Math.floor(state.clock*180))*9)+.2;m.box(x,y,z,.025,cfg.weather==='Regen'?.45:.07,.025,'#c5d6e0')}}
- if(!tunnel&&route.profile){deformTrack(m,p,route.profile)}return {night,tunnel,range}
+ if(route.geo&&route.expanded){deformGeo07(m,p,route,range)}else if(!tunnel&&route.profile){deformTrack(m,p,route.profile)}return {night,tunnel,range}
+}
+
+
+/* Build a smoothed centerline from approximate geographic station bearings.
+   Uses real route distances, not exact surveyed curves. */
+function deformGeo07(m,p,r,range){let N=root.BerlinNetwork;if(!N?.heading)return;let h=N.heading(r,p),lo=-140,hi=range+150,step=4,table=[],center=Math.round(-lo/step);let entries=Math.ceil((hi-lo)/step)+1;
+ for(let i=0;i<entries;i++){let z=lo+i*step,hh=N.heading(r,clamp(p+z,0,r.dist.at(-1)))-h;hh=Math.atan2(Math.sin(hh),Math.cos(hh));table.push({a:clamp(hh,-1.2,1.2),x:0,z:0})}
+ for(let i=center+1;i<entries;i++){let a=(table[i].a+table[i-1].a)/2;table[i].x=table[i-1].x+Math.sin(a)*step;table[i].z=table[i-1].z+Math.cos(a)*step}
+ for(let i=center-1;i>=0;i--){let a=(table[i].a+table[i+1].a)/2;table[i].x=table[i+1].x-Math.sin(a)*step;table[i].z=table[i+1].z-Math.cos(a)*step}
+ for(let i=0;i<m.n;i+=6){let x=m.data[i],z=m.data[i+2],f=clamp((z-lo)/step,0,entries-1.001),k=Math.floor(f),t=f-k,a=table[k],b=table[k+1],angle=a.a+(b.a-a.a)*t;m.data[i]=a.x+(b.x-a.x)*t+Math.cos(angle)*x;m.data[i+2]=a.z+(b.z-a.z)*t-Math.sin(angle)*x}
 }
 
 function trackOffset(p,z,profile){let a=Number(profile?.curve)||0,b=Number(profile?.grade)||0,period=Number(profile?.period)||650;period=clamp(period,300,2000);let k=2*Math.PI/period,phase=p*k;let x=a*(Math.sin(phase+z*k)-Math.sin(phase)-z*k*Math.cos(phase));let y=b*(Math.sin((p+z)*k*.5)-Math.sin(p*k*.5)-z*k*.5*Math.cos(p*k*.5));return [x,y]}
@@ -96,6 +106,7 @@ function workplaceScene(m,state,route,cfg){
  if(train){for(let z=-8;z<=8;z+=2){for(let x of [-.98,.98]){m.box(x,.47,z,.70,.18,.65,'#536e7b');m.box(x,.87,z-.27,.7,.85,.13,'#526d7a');m.box(x,.22,z,.07,.35,.08,'#a3afb0')}}m.box(0,.02,0,.85,.03,20,'#9b9e99')}
  if(!train&&!workshop){for(let z of [-8,-2,4,10]){m.box(-4,.88,z,2.3,.13,1.3,'#9ca8a9');m.box(-4,1.45,z+.3,1.6,.65,.13,'#253841');m.box(-4,1.45,z+.22,1.44,.48,.04,'#648794');m.box(-4,.4,z,.14,.7,.14,'#525e63');m.box(-2.2,.55,z,.65,.1,.65,'#465961')}}
  }
+ if(train)for(const a of w.people||[])person063(m,{...a,base:0,phase:'waiting',helped:true,age:0,yaw:a.x<0?Math.PI/2:-Math.PI/2},state.clock);
  for(const t of w.targets||[]){let active=t.id===w.target;let x=t.x,z=t.z;if(platform){m.box(x,.97,z,.75,.35,.62,'#576d76');m.box(x,1.55,z,.72,.72,.43,'#3b535d');m.box(x,1.65,z-.24,.55,.31,.06,active?'#e7c879':'#83a6ac')}else if(!train){m.box(x,.52,z,.65,1.04,.65,'#4e646e');m.box(x,1.08,z,.74,.15,.74,active?'#e0c47d':'#7f969c')}m.box(x,platform?.81:.035,z,1.02,.022,1.02,active?'#d8b15c':'#627f87')}
  return {night:false,tunnel:!platform,range:105};
 }
@@ -104,7 +115,7 @@ function workplaceCamera(w){let eye=[w.x,w.role==='Bahnhofsmitarbeiter'?2.37:1.6
 
 /* Station environment, world-space furniture and walking people. */
 function ellipsoid063(m,x,y,z,rx,ry,rz,col){for(let j=0;j<5;j++){let a=-Math.PI/2+j*Math.PI/5,b=a+Math.PI/5;for(let i=0;i<8;i++){let p=i*Math.PI/4,q=p+Math.PI/4;let v=(u,t)=>[x+rx*Math.cos(u)*Math.cos(t),y+ry*Math.sin(u),z+rz*Math.cos(u)*Math.sin(t)];m.quad(v(a,p),v(a,q),v(b,q),v(b,p),col,.78+.20*Math.sin((a+b)/2+1.1))}}}
-function person063(m,a,clock){let x=a.x,z=a.z,b=.78,walking=['walking','leaving','escort'].includes(a.phase),swing=walking?Math.sin(a.age*8+a.id)*.16:0,idx=m.n,col=a.coat||'#607888',skin=['#d4ae91','#b98b6f','#876451','#e3bda1'][a.id%4];m.box(x,b+.95,z,.38,.55,.23,col);ellipsoid063(m,x,b+1.40,z,.13,.17,.13,skin);ellipsoid063(m,x,b+1.48,z-.035,.137,.10,.135,['#483a30','#b49a72','#302d29','#685346'][a.id%4]);for(let sign of [-1,1]){m.box(x+sign*.095,b+.37,z+sign*swing,.14,.67,.15,'#343c43');m.box(x+sign*.095,b+.065,z+sign*swing+.055,.16,.12,.27,'#24292b');m.box(x+sign*.24,b+.91,z-sign*swing*.65,.12,.54,.15,col);ellipsoid063(m,x+sign*.24,b+.64,z-sign*swing*.65,.065,.09,.07,skin)}if(a.id%3===0)m.box(x,b+1.00,z-.18,.31,.38,.17,'#41494d');if(a.id%4===0)m.box(x+.32,b+.25,z,.21,.38,.34,'#61574c');let yaw=a.yaw||0,cs=Math.cos(yaw),sn=Math.sin(yaw);for(let i=idx;i<m.n;i+=6){let dx=m.data[i]-x,dz=m.data[i+2]-z;m.data[i]=x+dx*cs+dz*sn;m.data[i+2]=z-dx*sn+dz*cs}if(a.phase==='waiting'&&!a.helped){m.tint=1;m.box(x,b+1.82,z,.09,.09,.09,'#f3c96b')}}
+function person063(m,a,clock){let x=a.x,z=a.z,b=a.base??.78,walking=['walking','leaving','escort'].includes(a.phase),swing=walking?Math.sin(a.age*8+a.id)*.16:0,idx=m.n,col=a.coat||'#607888',skin=['#d4ae91','#b98b6f','#876451','#e3bda1'][a.id%4];m.box(x,b+.95,z,.38,.55,.23,col);ellipsoid063(m,x,b+1.40,z,.13,.17,.13,skin);ellipsoid063(m,x,b+1.48,z-.035,.137,.10,.135,['#483a30','#b49a72','#302d29','#685346'][a.id%4]);for(let sign of [-1,1]){m.box(x+sign*.095,b+.37,z+sign*swing,.14,.67,.15,'#343c43');m.box(x+sign*.095,b+.065,z+sign*swing+.055,.16,.12,.27,'#24292b');m.box(x+sign*.24,b+.91,z-sign*swing*.65,.12,.54,.15,col);ellipsoid063(m,x+sign*.24,b+.64,z-sign*swing*.65,.065,.09,.07,skin)}if(a.id%3===0)m.box(x,b+1.00,z-.18,.31,.38,.17,'#41494d');if(a.id%4===0)m.box(x+.32,b+.25,z,.21,.38,.34,'#61574c');let yaw=a.yaw||0,cs=Math.cos(yaw),sn=Math.sin(yaw);for(let i=idx;i<m.n;i+=6){let dx=m.data[i]-x,dz=m.data[i+2]-z;m.data[i]=x+dx*cs+dz*sn;m.data[i+2]=z-dx*sn+dz*cs}if(a.phase==='waiting'&&!a.helped){m.tint=1;m.box(x,b+1.82,z,.09,.09,.09,'#f3c96b')}}
 function stationScene063(m,state,route,cfg){
  m.reset();let w=state.stationWorld;let sun=Math.max(.68,Math.min(1,.68+(Math.sin((state.clock%1440-360)/720*Math.PI)+.3)*.25));m.tint=sun;
  m.box(-15,-.30,0,65,.60,100,'#777c74');
@@ -158,8 +169,8 @@ function depotScene07(m,state,route,cfg){
 }
 function depotCamera07(w){let e=[w.x,1.68,w.z];return {eye:e,target:[e[0]+Math.sin(w.yaw)*12,e[1]-.12,e[2]+Math.cos(w.yaw)*12]}}
 
-const vertex='attribute vec3 aPos;attribute vec3 aCol;uniform mat4 uMatrix;uniform vec3 uEye;varying vec3 vCol;varying float vDist;void main(){gl_Position=uMatrix*vec4(aPos,1.0);vCol=aCol;vDist=distance(aPos,uEye);}';
-const fragment='precision mediump float;varying vec3 vCol;varying float vDist;uniform vec3 uFog;uniform vec2 uFogRange;void main(){float f=smoothstep(uFogRange.x,uFogRange.y,vDist);gl_FragColor=vec4(mix(vCol,uFog,f),1.0);}';
+const vertex='attribute vec3 aPos;attribute vec3 aCol;uniform mat4 uMatrix;uniform vec3 uEye;varying vec3 vCol;varying vec3 vPos;varying float vDist;void main(){gl_Position=uMatrix*vec4(aPos,1.0);vCol=aCol;vPos=aPos;vDist=distance(aPos,uEye);}';
+const fragment='precision mediump float;varying vec3 vCol;varying vec3 vPos;varying float vDist;uniform vec3 uFog;uniform vec2 uFogRange;void main(){float f=smoothstep(uFogRange.x,uFogRange.y,vDist);vec3 p=floor(vPos*12.0);float n=fract(sin(dot(mod(p,127.0),vec3(12.9898,78.233,39.425)))*4375.13);float detail=(1.0-smoothstep(12.0,65.0,vDist))*(n-0.5)*0.065;vec3 material=clamp(vCol+detail,0.0,1.0);gl_FragColor=vec4(mix(material,uFog,f),1.0);}';
 function shader(gl,t,src){let s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){let e=gl.getShaderInfoLog(s);gl.deleteShader(s);throw Error(e)}return s}
 function cameraFor(view,type,yaw=0,pitch=0,zoom=1){let h=(palettes[type]||palettes['S-Bahn'])[4];let eye,target;if(view===0){eye=[type==='Bus'?-0.63:0,Math.min(2.65,h*.76),-1.0];target=[Math.sin(yaw)*50,eye[1]+Math.sin(pitch)*50,eye[2]+Math.cos(yaw)*50]}else{let a=(view===1?.18:.45)+yaw,d=(view===1?25:42)*zoom,up=(view===1?6:23)*zoom+pitch*12;eye=[Math.sin(a)*d,Math.max(3,up),-Math.cos(a)*d];target=[0,1.5,-4]}return {eye,target}}
 class Renderer{
