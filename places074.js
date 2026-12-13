@@ -2,7 +2,7 @@
 (function(root){
 'use strict';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const shops=[{id:'kiosk074',name:'Kiosk',x:-16.5,z:17.2},{id:'bakery074',name:'Bäckerei',x:-11.8,z:17.2},{id:'lift074',name:'Aufzug',x:-13.5,z:30},{id:'stairs074',name:'Treppe',x:-23.5,z:14.2}];
+const shops=[{id:'kiosk074',name:'Kiosk',x:-27.8,z:20},{id:'bakery074',name:'Bäckerei',x:-11.8,z:17.2},{id:'lift074',name:'Aufzug',x:-13.5,z:30},{id:'stairs074',name:'Treppe',x:-23.5,z:14.2}];
 function station(name,type){name=String(name).replace(/^Berlin /,'');if(name==='Hauptbahnhof')return {id:'hbf',name,roof:'arch',levels:2,span:21,facade:'#9daeb5',trim:'#536b75',tile:'#a6afb1',cross:true};if(name==='Ostkreuz')return {id:'ostkreuz',name,roof:'shed',levels:2,span:17,facade:'#a9b5b8',trim:'#4a626b',tile:'#9ba6a5',cross:true};if(name==='Alexanderplatz'&&type==='U-Bahn')return {id:'alex-u',name,roof:'metro',levels:2,span:14,facade:'#6ca89b',trim:'#355c59',tile:'#7cb0a0',cross:false};if(name==='Alexanderplatz')return {id:'alex-s',name,roof:'arch',levels:2,span:16,facade:'#a38f79',trim:'#65564b',tile:'#b9a894',cross:false};if(type==='U-Bahn')return {id:'metro',name,roof:'metro',levels:2,span:14,facade:'#b1aaa0',trim:'#55666c',tile:'#b7ab93',cross:false};if(type==='Bus'||type==='Straßenbahn')return {id:'street',name,roof:'street',levels:1,span:8,facade:'#aeb5b0',trim:'#637078',tile:'#b8b4a9',cross:false};if(['Friedrichstraße','Hackescher Markt','Charlottenburg','Bellevue'].includes(name))return {id:'historic',name,roof:'brick',levels:2,span:15,facade:'#a78775',trim:'#754d3e',tile:'#a49785',cross:false};return {id:'surface',name,roof:'surface',levels:1,span:11,facade:'#aeb5ad',trim:'#677879',tile:'#b3b0a7',cross:false}}
 function onStair(x,z){return x>=-25.7&&x<=-21.3&&z>=14&&z<=24}
 function onUpper(x,z){return x>=-26&&x<=-11&&z>=24&&z<=35}
@@ -15,6 +15,6 @@ function shuntStep(q,dt,clear){dt=clamp(dt,0,.1);let old=q.v,limit=q.z>=45&&q.z<
 if(q.washing){q.v=0;q.wash=Math.min(12,q.wash+dt);if(q.wash>=11.999){q.wash=12;q.washed=true;q.washing=false;q.notice='Waschvorgang abgeschlossen. Ausfahrt anfordern.'}}
 return q.z>=150&&q.v<.05&&q.exitGranted&&clear&&q.washed}
 function washStart(q){if(q.v>.05||q.z<57||q.z>77||q.washing)return false;q.washing=true;q.lever=-100;q.wash=0;q.washed=false;q.notice='Waschanlage läuft. Fahrzeug steht fest.';return true}
-function routeYard(q,clear){if(q.v>.05||q.z<85||q.z>96||!q.washed||q.washing||!clear)return false;q.setting='exit';q.exitGranted=true;q.notice='Ausfahrt freigegeben. Bis zum Übergabepunkt fahren.';return true}
+function routeYard(q,clear){if(q.v>.05||q.z<85||q.z>96||!q.washed||q.washing||!clear)return false;q.setting='exit';q.exitGranted=true;q.lever=-100;q.notice='Ausfahrt freigegeben. Bis zum Übergabepunkt fahren.';return true}
 root.BerlinPlaces074={station,shops,onStair,onUpper,height,moveStation,yardX,yardHeading,shuntNew,shuntStep,washStart,routeYard};
 })(typeof window!=='undefined'?window:globalThis);
