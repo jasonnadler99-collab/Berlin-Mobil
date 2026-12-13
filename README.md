@@ -255,3 +255,5 @@ Geodatenimport über drei begrenzte OSM-Regionen (Pankow, Spandau, Köpenick), v
 Eigene Bus-Pedalphysik, Automatik D/N, Feststellbremse, separate Diesel-/Elektroverbrauchsrechnung, sechs angenäherte Busmaße, unterschiedliche Schienenbremsprofile, Stop-/Vorfahrt-Spielregeln, Abzweigrichtung in Busfreifahrt, zusätzliche Pultschalter, Funk-Audioslot, Importbereiche Charlottenburg, Tempelhof, Weißensee. Bus bleibt auf Linie streckengeführt; freie Fahrt folgt Straßenkanten, kein freies Lenkrad/Spurwechsel/Rückwärtsgang. Keine vermessenen Modelle oder Hersteller-Fahrphysik. Neue Medien abhängig vom erfolgreichen Import. 36.000 simulierte Bus-Zeitschritte, kein physischer iPad-Test.
 
 0.8.7a: alter Schienenfahrhebel und alte Pultregler im Bus ausgeblendet, Anhalte-Abstand bei Straßenverkehr korrigiert, Gebäude-Farbvarianten und Materialkorn in der Shaderdarstellung. Zusätzlicher Browsertest für Bus-Pultschalter.
+
+0.8.7b: Straßen-Freifahrt mit separaten Haltepedalen, Ausrollen, eigener Beschleunigung/Bremsung, Wetterhaftung und Tastatur-Abzweigwahl im Stand. Keine freie Spur- oder Lenkradphysik.
