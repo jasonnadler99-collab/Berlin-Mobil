@@ -1,6 +1,6 @@
 # Berlin Mobil – Die Simulation
 
-Version 0.6.1 · Interaktive Arbeitsplätze
+Version 0.6.2 · Eigenständiger Verkehr und 3D-Arbeitswelt
 
 [Browser-Version (GitHub Pages)](https://jasonnadler99-collab.github.io/Berlin-Mobil/)
 
@@ -72,3 +72,12 @@ Die 1:1-Spielwelt, originalgetreue Fahrzeugmodelle, vollständige Fahrpläne, ec
 - Leitstelle: Lage dokumentieren, Maßnahmen disponieren, Prognosen und Schichtübergaben speichern.
 - Berufsspezifische Arbeitsoberflächen statt Quiz im Dienst, Tablet-Aufgaben zuerst, unnötige Fahrzeuganzeigen ausgeblendet. Alte Bus-Spielstände in Bahnhofs-/Zugservice wechseln auf S41-Testlinie. Neue Aufgabenstände lokal gespeichert.
 - 23 simulierte Funktionstests erfolgreich; Syntax und DOM-Zielbereiche geprüft. Kein realer Browsertest dieser Änderung. Schematische Arbeitsplatzansichten, keine frei begehbaren 3D-Innenräume. Abfahrten und Meldungen bleiben Spieldaten.
+
+## Änderungen in 0.6.2 – Verkehr und Arbeitswelt
+- Entfernt: vom Spieler abhängige, sich wiederholende Dekofahrzeuge. KI besitzt eigene absolute Streckenpositionen, Geschwindigkeiten, Fahrtrichtungen und Haltezeiten. Fahrzeuge starten am Streckenende neu, nicht am Kamerabildrand.
+- Lokale Verkehrssimulation für alle sechs Verkehrsmittel: Gegenverkehr, geschwindigkeitsabhängige Abstände, Abschnittslimits, Pkw maximal 50 km/h auf den aktuellen Straßenteststrecken, Ampelphasen und Halte. Spielerfahrzeuge erhalten eine vereinfachte Abstandsbremse und Ampelsicherung. Keine validierte reale Sicherungslogik, kein vollständiges Stellwerk, kein allgemeines Kollisions- oder Kreuzungsmodell.
+- 3D-Darstellung nutzt die simulierten Fahrzeugpositionen. Verfeinerte Schienenprofile, Fahrbahnmarkierungen, Ampeln, Oberleitungen und Kameraperspektiven.
+- Vier prozedurale, begehbare 3D-Arbeitsbereiche mit Bewegungssteuerung, markierten Auftragspunkten, direktem Zugang zum Auftrag und Interaktionen. Aufgaben bleiben teilweise menügestützt; kein vollständiger Nachbau realer Innenräume.
+- Live-Ankunftsprognosen im Bahnhofs- und Leitstellenbereich aus lokalen KI-Positionen. Prognosen sind Schätzungen, keine realen Fahrplandaten. Schematisches Netz gemeinsamer Testhaltestellen; Linien sind noch getrennte Korridore, keine durchgehende geografische Welt.
+- Verkehr und Arbeitsplatzposition werden lokal gespeichert. Alte Spielstände werden ergänzt. Automatisierte Modell-/Integrationsprüfungen und sechs jeweils 600 simulierte Sekunden lange Verkehrstests erfolgreich; kein echter Browser- oder GPU-Test.
+- Reale Datenquelle für künftigen Ausbau: VBB Open Data, https://unternehmen.vbb.de/digitale-services/datensaetze/ (GTFS, CC BY 4.0). Der Datensatz konnte in der Arbeitsumgebung nicht heruntergeladen werden und ist noch nicht integriert. Für geografisch genaue Gleise und Weichen werden zusätzliche Infrastrukturdaten benötigt.
