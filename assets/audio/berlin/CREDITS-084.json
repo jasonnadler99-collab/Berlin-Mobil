@@ -1,0 +1,32 @@
+[
+  {
+    "file": "tram-crossing-preview.mp3",
+    "url": "https://cdn.freesound.org/previews/543/543826_6667441-hq.mp3",
+    "source": "https://freesound.org/people/Profispiesser/sounds/543826/",
+    "author": "Profispiesser",
+    "license": "CC0",
+    "format": "Public MP3 preview; not lossless source",
+    "bytes": 483552,
+    "sha256": "6ba65586c8e339f295e6f0a3c513a7a9cc623d78998a505bad3ff7b87151ccc8"
+  },
+  {
+    "file": "tram-passing-preview.mp3",
+    "url": "https://cdn.freesound.org/previews/543/543823_6667441-hq.mp3",
+    "source": "https://freesound.org/people/Profispiesser/sounds/543823/",
+    "author": "Profispiesser",
+    "license": "CC0",
+    "format": "Public MP3 preview; not lossless source",
+    "bytes": 1080144,
+    "sha256": "4aeb3b69cff69d091f6139746e47797fa1a2cc15d292dd5ce4d00c34221e23d8"
+  },
+  {
+    "file": "sbahn-bridge-preview.mp3",
+    "url": "https://cdn.freesound.org/previews/560/560908_627541-hq.mp3",
+    "source": "https://freesound.org/people/Pfannkuchn/sounds/560908/",
+    "author": "Pfannkuchn",
+    "license": "CC BY 4.0",
+    "format": "Public MP3 preview; not lossless source",
+    "bytes": 2358144,
+    "sha256": "838b2c65ee4ba4c8dde7e677af0e6f213da60ab578e5597f87ec34258cf0a775"
+  }
+]
