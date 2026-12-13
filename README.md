@@ -231,3 +231,6 @@ Die 1:1-Spielwelt, originalgetreue Fahrzeugmodelle, vollständige Fahrpläne, ec
 0.8.3f: Einfahrtreservierung bleibt bei wartender Linie erhalten, statt zwischen Annäherungen zu wechseln. Auch gerichtete Straßen-Endknoten sind als Ziel wählbar. Disponierte Zusatzbusse erhalten einen gespeicherten Fahrzeugzustand; Wiederherstellung nur an freiem Startbereich, bereits abgeschlossene Fahrten werden nicht erneut eingesetzt. Zwei zusätzliche Logiktests. Die Wiederherstellung ist noch nicht durch einen eigenen Browser-Test bestätigt.
 
 0.8.3g: Wiederherstellung disponierter Busse wird bei belegtem Abschnitt erneut versucht; erst tatsächlich eingesetzte und verschwundene Fahrzeuge gelten als beendet. Browser-Test für belegte Stelle, einmalige Wiederherstellung und Vermeidung doppelter Fahrten ergänzt.
+
+## 0.8.4 – Stadtleben
+Datengrundlage: 1853 zusätzliche Fuß-/Radweg-Geometrien und 2246 OSM-Ampel-/Querungspunkte. Vier real verortete Betriebshofanker. 12 Logiktests für Kartenkoordinaten, Fußwege, Räume, Straßenampeln und Ereignisse.
