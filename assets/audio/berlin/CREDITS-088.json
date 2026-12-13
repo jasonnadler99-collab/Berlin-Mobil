@@ -1,0 +1,22 @@
+[
+  {
+    "file": "ubahn-u5-088.mp3",
+    "source": "https://freesound.org/people/qubodup/sounds/122182/",
+    "author": "qubodup",
+    "license": "CC0",
+    "url": "https://cdn.freesound.org/previews/122/122182_71257-hq.mp3",
+    "format": "Public MP3 preview",
+    "bytes": 813408,
+    "sha256": "ecd285f0fcc30374315f74f16f5bb7d5a6f0972f251e887b748fa34cf1ffba7d"
+  },
+  {
+    "file": "tram-night088.mp3",
+    "source": "https://freesound.org/people/qubodup/sounds/170609/",
+    "author": "qubodup",
+    "license": "CC0",
+    "url": "https://cdn.freesound.org/previews/170/170609_71257-hq.mp3",
+    "format": "Public MP3 preview",
+    "bytes": 1077264,
+    "sha256": "eba96095aa1889ec48e425dfb2bcc2c39dcf28022fc4995edd338e283781baa7"
+  }
+]
