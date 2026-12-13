@@ -193,3 +193,10 @@ Die 1:1-Spielwelt, originalgetreue Fahrzeugmodelle, vollständige Fahrpläne, ec
 0.8.0c: optionale 2K-Fototexturen und Normalmaps (Hoch, Standard-Fallback); verstärkte nasse Asphaltreflexion; historische U-Bahn-Ansage lokal bevorzugt. Medienjob versucht die verifizierten HD-Downloads und übernimmt diese nur bei Erfolg. Kein neues fotorealistisches Fahrzeugmodell.
 
 0.8.0d: HD-Import unterstützt offizielle direkte Poly-Haven-Downloadpfade als Rückfall, überprüft JPEG-Signatur und vorhandene Prüfsumme. Fehlende HD-Dateien werden nie als erfolgreich installiert gemeldet.
+
+
+## 0.8.1 – Design & Detailmodelle
+- 14 baureihenspezifische prozedurale Profile, gerundete Dach- und Frontpartien, animierte Türen, Fahrgastraum- und Dachdetails. Kein fotorealistisches Hersteller-CAD. Schaltbar; vorhandene GLB und einfache Modelle bleiben Fallback.
+- Neues Hauptmenü, dreiteiliges animiertes Intro, Ladeanzeige, Fahrzeuggalerie und kompakter Live-HUD.
+- Optionale 4K-Fototexturen (nur Hoch, GPU-Grenze 4096), weichere Schattenabtastung, animierte Wetterpartikel und zusätzliche Vegetation. Neue Dateien werden nur bei erfolgreichem validiertem Import übernommen.
+- Tests/081: 17 Modell-/Grafiktests; Browserregression prüft Intro, HUD, Haltabschluss, zehn Minuten KI-Simulationszeit, Anschlusslogik, lokale Ogg-Dateien, optional Dekodierung, Speichern und Renderer. Keine vollständige Missionsabdeckung oder reale iPad-Messung.
