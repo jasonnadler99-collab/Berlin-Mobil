@@ -266,3 +266,6 @@ Freie Buslenkung im Open-World-Modus mit geografischer XY-Position, Rückwärtsg
 0.8.8b: sichtbare Blinker in der freien Außenansicht, schematische Rücksicht im HUD, weitere Werkstatt- und Fahrzeuginnendetails; drei lizenzgeprüfte optionale Aufnahmequellen (Berlin U5, Berliner Haltestelle, generischer Stadtbus mit Druckluft-/Türgeräuschen). Originaldateien erst nach erfolgreichem Import. Kein live gerenderter Spiegel.
 
 0.8.8c: erweiterte Chromium-/WebKit-Prüfung für tatsächliches Bus-HUD, Tastatur-Lenkwinkel, Rückwärtsfahrstufe, Türschalter, Blinker, Halt und endliche Geometrie in zwei Perspektiven.
+
+## 0.8.9 – Fahrzeugtechnik
+Gerenderte Rücksicht aus dem aktuellen Straßen-Szenenrenderer (HUD, einzeln wählbar, 4 Hz), animierte Pedale, vereinfachte gedämpfte Federung, Reibkreis, Gelenkbewegung und längsorientierte Kollisionszone. Baureihenabhängige Fahr-/Bremsstufen, zusätzliche Quittiertaste; Tank-/Ladeplatz mit persistentem Werkstattbestand (nicht mit Streckenverbrauch gekoppelt), weiteres Wohnungsmobiliar und Menügestaltung. Neue OSM-Importbereiche Schöneberg, Friedrichshain, Tegel. Zwei neue Aufnahmequellen und zwei Importwiederholungen, nur nach Lizenzprüfung. Keine Original-Fahrerdisplay-Firmware, keine vermessenen Modelle, kein vollwertiger Reifen- oder Mehrkörper-Simulator, keine physische iPad-Prüfung.

@@ -2,6 +2,8 @@
 (function(root){
 'use strict';
 const sources=[
+{"id":"sArrivalStation089","name":"Berlin S-Bahn – Einfahrt, Türen, Ansagen und Abfahrt","author":"Pfannkuchn","license":"CC BY 4.0","page":"https://freesound.org/people/Pfannkuchn/sounds/560907/","type":"S-Bahn","file":"sbahn-station089.mp3","soundId":560907,"local080":"assets/audio/berlin/sbahn-station089.mp3"},
+{"id":"berlinBus089","name":"Berlin – Busfahrt (2026)","author":"qubodup","license":"CC BY 4.0","page":"https://freesound.org/people/qubodup/sounds/856548/","type":"Bus","file":"berlin-bus089.mp3","soundId":856548,"local080":"assets/audio/berlin/berlin-bus089.mp3"},
 {"id":"u5088","name":"Berlin U5 – Innenraumfahrt (2011)","author":"qubodup","license":"CC0","page":"https://freesound.org/people/qubodup/sounds/122182/","type":"U-Bahn","file":"ubahn-u5-088.mp3","soundId":122182,"local080":"assets/audio/berlin/ubahn-u5-088.mp3"},
 {"id":"tramNight088","name":"Berlin – nächtliche Haltestellenatmosphäre (2012)","author":"qubodup","license":"CC0","page":"https://freesound.org/people/qubodup/sounds/170609/","type":"Umgebung","file":"tram-night088.mp3","soundId":170609,"local080":"assets/audio/berlin/tram-night088.mp3"},
 {"id":"busRide088","name":"Stadtbus – Türen, Druckluftbremsen, Blinker (Ort nicht belegt)","author":"HenKonen","license":"CC0","page":"https://freesound.org/people/HenKonen/sounds/797662/","type":"Bus","file":"citybus-brakes088.mp3","soundId":797662,"local080":"assets/audio/berlin/citybus-brakes088.mp3"},
