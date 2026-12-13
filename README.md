@@ -210,3 +210,5 @@ Die 1:1-Spielwelt, originalgetreue Fahrzeugmodelle, vollständige Fahrpläne, ec
 - Freifahrt nutzt vollständiges vorhandenes OSM-Teilnetz; Position beim Speichern und Wiederöffnen wiederherstellbar. Keine vollständige Stadt und keine nahtlosen Innenräume.
 - Personenprofile, Tageszeit und Reiseziele, saisonale Vegetationsfarben, einfache Wolken/Sterne und gerenderte Intro-Kamerafahrten.
 - Weitere lokale Audio-Assets per validiertem Import, sofern verfügbar. Tests/082 ergänzen Rollen-, Technik-, Positions- und Atmosphärenlogik.
+
+0.8.2b: 12 unveränderte GLBs per GitHub-Dateischnittstelle übernommen (identische Blob-SHA zur CC0-Quelle). Drei weitere Commons-Originalaufnahmen lokal vorhanden. BR-H-Türsignal-Download nicht erfolgreich. Kompatibilitätstests um BR J ergänzt. Dienstplanabschluss und doppelte Vergütung, Modell-Decoder, Audio und Tablet-Touchtests als Browserregression ergänzt. Intro-Sound ist eine eigene synthetische Tonfolge, kein Originalfahrzeugton.

@@ -13,7 +13,7 @@ test('stops at branch',()=>{for(let j=0;j<500;j++)C.tick(B,g,state,.1);assert.eq
 test('branch choice keeps history',()=>{assert.equal(state.history.length,2);assert(B.choose(g,v,B.options(g,v)[0].to));let q=C.route(g,state.history,v,'Bus');assert(q.pos>60)});
 test('invalid route type removed',()=>{assert.deepEqual(C.repairRaw({customRoutes:{A:{type:'bad'}}},Object.keys(V.fleet)).customRoutes,{})});
 test('bad geometry discarded',()=>{let q=C.repairRaw({customRoutes:{A:{type:'Bus',stops:['A','B'],geo:[[NaN,0],[0,0]],osm073:{}}}},Object.keys(V.fleet));assert(!('geo'in q.customRoutes.A)&&!('osm073'in q.customRoutes.A))});
-for(let [type,rows] of Object.entries(V.fleet))for(let row of rows)test('series '+row[0],()=>{assert.equal(C.series(type,type==='U-Bahn'&&['ubahn-h','ubahn-f'].includes(row[0])?'U5':'U2',row[0],V),row[0])});
+for(let [type,rows] of Object.entries(V.fleet))for(let row of rows)test('series '+row[0],()=>{assert.equal(C.series(type,type==='U-Bahn'&&['ubahn-h','ubahn-f','ubahn-j'].includes(row[0])?'U5':'U2',row[0],V),row[0])});
 test('large profile rejects A3',()=>assert.notEqual(C.series('U-Bahn','U5','ubahn-a3',V),'ubahn-a3'));
 test('small profile rejects H',()=>assert.notEqual(C.series('U-Bahn','U2','ubahn-h',V),'ubahn-h'));
 test('model geometry finite',()=>{let boxes=[];C.details({box:(...a)=>boxes.push(a)},'S-Bahn',0,0,3,20,.55,4,true);assert(boxes.length>20&&boxes.every(a=>a.slice(0,6).every(Number.isFinite)))});

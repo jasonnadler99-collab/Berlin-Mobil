@@ -22,5 +22,101 @@
     "license": "CC BY-SA 4.0",
     "source": "https://commons.wikimedia.org/wiki/File:Ambient_sound_city_street_Berlin_2026-05-17.oga",
     "bytes": 221556
+  },
+  {
+    "file": "assets/models/bus-bvg-articulated.glb",
+    "sha": "66266dc588e57843ecf16ddf6b4cdb06d205d869",
+    "bytes": 113000,
+    "author": "leanderriefel",
+    "license": "CC0 1.0",
+    "source": "https://github.com/leanderriefel/bvg-viewer/blob/main/public/models/vehicles/bus-bvg-articulated.glb"
+  },
+  {
+    "file": "assets/models/bus-bvg-electric.glb",
+    "sha": "9ccbd27b0f37478110222a1ea178ffeebd007755",
+    "bytes": 76656,
+    "author": "leanderriefel",
+    "license": "CC0 1.0",
+    "source": "https://github.com/leanderriefel/bvg-viewer/blob/main/public/models/vehicles/bus-bvg-electric.glb"
+  },
+  {
+    "file": "assets/models/bus-bvg-electric-articulated.glb",
+    "sha": "1cdbbe4547dd89338211726db3d9a729fa7195e6",
+    "bytes": 122468,
+    "author": "leanderriefel",
+    "license": "CC0 1.0",
+    "source": "https://github.com/leanderriefel/bvg-viewer/blob/main/public/models/vehicles/bus-bvg-electric-articulated.glb"
+  },
+  {
+    "file": "assets/models/tram-flexity-short.glb",
+    "sha": "e335e3248b68e26fb4cfffac312d1a45c971cf85",
+    "bytes": 191368,
+    "author": "leanderriefel",
+    "license": "CC0 1.0",
+    "source": "https://github.com/leanderriefel/bvg-viewer/blob/main/public/models/vehicles/tram-flexity-short.glb"
+  },
+  {
+    "file": "assets/models/tram-gt6z.glb",
+    "sha": "0414d7be7270586911c6e633680a3674be4af6f0",
+    "bytes": 162500,
+    "author": "leanderriefel",
+    "license": "CC0 1.0",
+    "source": "https://github.com/leanderriefel/bvg-viewer/blob/main/public/models/vehicles/tram-gt6z.glb"
+  },
+  {
+    "file": "assets/models/odeg-desiro-hc.glb",
+    "sha": "be6d4e8da2b5cc4c866b12d0d767bf0378797d09",
+    "bytes": 310628,
+    "author": "leanderriefel",
+    "license": "CC0 1.0",
+    "source": "https://github.com/leanderriefel/bvg-viewer/blob/main/public/models/vehicles/odeg-desiro-hc.glb"
+  },
+  {
+    "file": "assets/models/db-regio-dosto.glb",
+    "sha": "829ba8a2acc3c8ea651e352514158e92e9266fb8",
+    "bytes": 396876,
+    "author": "leanderriefel",
+    "license": "CC0 1.0",
+    "source": "https://github.com/leanderriefel/bvg-viewer/blob/main/public/models/vehicles/db-regio-dosto.glb"
+  },
+  {
+    "file": "assets/models/ice-4.glb",
+    "sha": "f19d0d95e45408666fcd78021b99edadf24d60af",
+    "bytes": 807116,
+    "author": "leanderriefel",
+    "license": "CC0 1.0",
+    "source": "https://github.com/leanderriefel/bvg-viewer/blob/main/public/models/vehicles/ice-4.glb"
+  },
+  {
+    "file": "assets/models/ubahn-gi.glb",
+    "sha": "b5b139c9b05ebe1c892d7117fefb77a0b065e84b",
+    "bytes": 272956,
+    "author": "leanderriefel",
+    "license": "CC0 1.0",
+    "source": "https://github.com/leanderriefel/bvg-viewer/blob/main/public/models/vehicles/ubahn-gi.glb"
+  },
+  {
+    "file": "assets/models/ubahn-hk.glb",
+    "sha": "df31d77d54c3fed00fe7fe05435158a1d0272fcb",
+    "bytes": 274460,
+    "author": "leanderriefel",
+    "license": "CC0 1.0",
+    "source": "https://github.com/leanderriefel/bvg-viewer/blob/main/public/models/vehicles/ubahn-hk.glb"
+  },
+  {
+    "file": "assets/models/ubahn-j.glb",
+    "sha": "931a32b615eba54f0f8277334a0bf3ed2a0cf33e",
+    "bytes": 279244,
+    "author": "leanderriefel",
+    "license": "CC0 1.0",
+    "source": "https://github.com/leanderriefel/bvg-viewer/blob/main/public/models/vehicles/ubahn-j.glb"
+  },
+  {
+    "file": "assets/models/ubahn-jk.glb",
+    "sha": "c571407b574cad1d7359501094891d4abf0933e2",
+    "bytes": 274460,
+    "author": "leanderriefel",
+    "license": "CC0 1.0",
+    "source": "https://github.com/leanderriefel/bvg-viewer/blob/main/public/models/vehicles/ubahn-jk.glb"
   }
 ]
