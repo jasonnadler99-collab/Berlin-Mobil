@@ -149,3 +149,12 @@ Die 1:1-Spielwelt, originalgetreue Fahrzeugmodelle, vollständige Fahrpläne, ec
 - Stadtkarte mit echten Gebäudeumrissen, fünf OSM-Ortsteilpolygonen, zehn amtlichen Lampen und 93 Ortsmarken. Gebäudedaten auf ausgewählte Gebiete begrenzt; 1928 Stelen des separaten Gedenkstätten-Teildatensatzes aus Performancegründen nicht übernommen, kein vollständiges Modell der Gedenkstätte. Gebäude vereinfachte Extrusionen, Dächer/Höfe unvollständig, keine Vermessung der Spielstrecken. Geografische Namen außerhalb der fünf Polygone sind Näherungen anhand der verfügbaren Gebäudegebiete.
 - Originaltonquellen: historische BR-485-Türwarnung, U-Bahn-Ansage 2004 und RE1-Ansage Berlin Hbf 2007 als optionale externe Vorschau; zwei frei lizenzierte Freesound-Aufnahmen als Quellenlinks, offizieller S-Bahn-Türton nur als Downloadhinweis (keine freie Weiterverwendung bestätigt). Kein weiterer Originalton lokal gebündelt. Baureihen-Slots bis 40 MB für eigene rechtmäßig nutzbare Aufnahmen; Speichern in IndexedDB vorgesehen, echter Browser-Speichertest ausstehend. Die BR 485 selbst ist nicht als Fahrzeugmodell enthalten.
 - Zwischenstände auf main wurden anhand der aktuellen Blob-SHAs zusammengeführt, eine doppelte Ortsteil-Datensatz-Einbindung entfernt. Betrieb076.js ist das einzige neue Laufzeit-Integrationsmodul. Letzte Cache-Versionen der geänderten Module aktualisiert.
+
+
+## 0.7.7 – Vernetzter Betrieb
+
+- Aktive Linie plus bis zu zwölf gleichzeitig fortgeschriebene Nebenlinien; Monitor über Streckendetails und Verkehrsmonitor.
+- Gemeinsame Korridore anhand Verkehrsart, Haltestellenfolge und naher Stationskoordinaten angenähert; zusätzliche Fahrzeuge in Fahransicht und Abstandssicherung.
+- Anschlussfahrten an gemeinsamen End-/Anfangshalten bei Stillstand und geeignetem Fahrzeug.
+- Optionale generische Sifa, Quittierung mit Q oder Schaltfläche, Zwangsbremsung, modellierter Bremsleitungsdruck und Geschwindigkeitsüberwachung.
+- Grenzen: keine durchgehende physische Welt, keine vermessenen Depotverbindungen, keine echte netzweite Fahrstraßensicherung. Nebenlinien sind laufzeitbezogen, nicht dauerhaft gespeichert. Die Sifa ist kein reales fahrzeugspezifisches System.
