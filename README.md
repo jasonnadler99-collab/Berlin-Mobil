@@ -219,3 +219,5 @@ Die 1:1-Spielwelt, originalgetreue Fahrzeugmodelle, vollständige Fahrpläne, ec
 - 6280 zusätzliche OSM-Straßenwege aus Alt-Mitte/Boulevard, insgesamt 6461 Wege im lokalen Straßenbestand. Wege werden über gemeinsame Knoten und Ebenen verbunden; keine vollständige Berlin-Abdeckung, keine Abbiegerelationen.
 - Gemeinsame, angenäherte richtungsgetrennte Haltestellenkorridore mit Belegungs-/Einfahrtsteuerung für aktive und parallel simulierte Linien; bestehende Belegungen dürfen räumen. Kein vermessenes Gleisregister oder vollständiges Stellwerk. Zusatzbusse nur auf vorhandenen Buslinien bei übereinstimmenden Halten und freiem Startplatz.
 - 12 Netzlogiktests; CI führt sämtliche bestehenden Tests aus.
+
+0.8.3b: 26 Pultprofile, zusätzliche bedienbare Quittierung/Türseite, dynamische Rundinstrumente, echte veröffentlichte Breiten/Höhen für S-Bahn und U-Bahn-Profile; Zuglängen bleiben im Simulationsmodell repräsentativ. Dämmerungsfarben, feinere Reflexionen und zusätzliche Blattgeometrie auf Hoch. Fünf lizenzierte Aufnahmequellen mit optionalem Import öffentlicher MP3-Vorschauen; die Original-WAV/FLAC-Dateien benötigen ggf. Anbieteranmeldung. 19 neue Logikprüfungen.

@@ -23,7 +23,7 @@ function cab(type,series){let base=profiles[type]||profiles['S-Bahn'],p={...base
  {id:'neutral',label:'Neutral',short:'0',x:p.leverX,y:low+.08,z:-.32},
  {id:'emergency',label:'Notbremse',short:'NOT',x:.88+shift,y:low+.14,z:.03},
  {id:'cabLight',label:'Pultlicht',short:'PULT',x:-.89+shift,y:low+.18,z:.03}
- ];return {...p,eye,low,controls}
+ ];let base083={...p,eye,low,controls};return root.BerlinVisual083?root.BerlinVisual083.cabin(base083,type,series,arguments[2]):base083
 }
 function project(matrix,p){let [x,y,z]=p,m=matrix,q=m[3]*x+m[7]*y+m[11]*z+m[15];if(q<=.05)return null;let a=(m[0]*x+m[4]*y+m[8]*z+m[12])/q,b=(m[1]*x+m[5]*y+m[9]*z+m[13])/q;if(Math.abs(a)>1.05||Math.abs(b)>1.05)return null;return {x:(a+1)*.5,y:(1-b)*.5}}
 function hit(points,x,y,width,height){let best=null;for(let p of points||[]){let d=Math.hypot((p.x-x)*width,(p.y-y)*height);if(d<=Math.max(14,Math.min(34,p.radius||21))&&(!best||d<best.d))best={...p,d}}return best}

@@ -84,3 +84,26 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Add validated CC0 vehicle models and licensed Berlin recordings"
           git push origin HEAD:main
+
+  publish-083-audio:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '0.8.3 Tonimport')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/import-audio083.cjs
+      - name: Commit only validated licensed MP3 files
+        run: |
+          git add assets/audio/berlin/
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "Berlin Mobil media bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Add validated Berlin audio recordings and credits"
+          git push origin HEAD:main

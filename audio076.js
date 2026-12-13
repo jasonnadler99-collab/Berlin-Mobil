@@ -2,6 +2,11 @@
 (function(root){
 'use strict';
 const sources=[
+{"id":"uRide083","name":"Berliner U-Bahn – Fahrt (2020) · MP3-Vorschau falls verfügbar","author":"Breviceps","license":"CC0","page":"https://freesound.org/people/Breviceps/sounds/535777/","type":"U-Bahn","file":"ubahn-ride-preview.mp3","soundId":535777,"local080":"assets/audio/berlin/ubahn-ride-preview.mp3"},
+{"id":"sLoop083","name":"Berliner S-Bahn – Innenraum-Fahrgeräusch (2025) · MP3-Vorschau falls verfügbar","author":"lugga22","license":"CC0","page":"https://freesound.org/people/lugga22/sounds/793479/","type":"S-Bahn","file":"sbahn-ride-preview.mp3","soundId":793479,"local080":"assets/audio/berlin/sbahn-ride-preview.mp3"},
+{"id":"tramDoor083","name":"Berlin Tram – Einfahrt, Türen, Abfahrt (2020) · MP3-Vorschau falls verfügbar","author":"Profispiesser","license":"CC0","page":"https://freesound.org/people/Profispiesser/sounds/543822/","type":"Straßenbahn","file":"tram-door-preview.mp3","soundId":543822,"local080":"assets/audio/berlin/tram-door-preview.mp3"},
+{"id":"sBridge083","name":"Berlin S-Bahn – Brückenüberfahrt (2021) · MP3-Vorschau falls verfügbar","author":"Pfannkuchn","license":"CC BY 4.0","page":"https://freesound.org/people/Pfannkuchn/sounds/560908/","type":"S-Bahn","file":"sbahn-bridge-preview.mp3","soundId":560908,"local080":"assets/audio/berlin/sbahn-bridge-preview.mp3"},
+{"id":"sArrival083","name":"Berlin S-Bahn – Einfahrt (2013) · MP3-Vorschau falls verfügbar","author":"qubodup","license":"CC0","page":"https://freesound.org/people/qubodup/sounds/185124/","type":"S-Bahn","file":"sbahn-arrival-preview.mp3","soundId":185124,"local080":"assets/audio/berlin/sbahn-arrival-preview.mp3"},
 {"id":"sbRide080","name":"Berliner S-Bahn – Fahrt und Stationsansagen (2025)","author":"hearmyear","license":"CC0","page":"https://freesound.org/people/hearmyear/sounds/786129/","type":"S-Bahn"},
 {"id":"greif080","name":"Greifswalder Straße – Abendatmosphäre (2026)","author":"Valerej.aif","license":"CC0","page":"https://freesound.org/people/Valerej.aif/sounds/850234/","type":"S-Bahn"},
 {"id":"rudow080","name":"U7 Richtung Rudow – Fahrt (2026)","author":"SMKoski02","license":"CC0","page":"https://freesound.org/people/SMKoski02/sounds/855018/","type":"U-Bahn"},
