@@ -23,12 +23,11 @@ function advance(sim,r,dt,player=null,weather='Klar',event=null){
  // Order front to rear separately in each direction; prevents stepping through leaders.
  let sorted=sim.vehicles.filter(a=>!a.done).sort((a,b)=>a.dir===b.dir?a.dir*(b.pos-a.pos):a.dir-b.dir);
  for(let a of sorted){
-   if(a.hold===true){let old=a.v;a.v=Math.max(0,old-dt*1.1);a.pos+=a.dir*(old+a.v)*.5*dt;a.state=a.v>.05?'Bremst':'Angehalten';continue}
-   if(a.dwell>0){a.dwell=Math.max(0,a.dwell-dt);a.v=0;a.state='Halt';continue}
+   if(a.dwell>0){if(a.hold===true){a.v=0;a.state='Angehalten';continue}a.dwell=Math.max(0,a.dwell-dt);a.v=0;a.state='Halt';continue}
    let isCar=a.type==='car',max=(isCar?carLimit(r,a.pos):limitAt(r,a.pos))/3.6;
    let dec=(isCar?2.4:rail(a.type)?.85:1.5)*grip,acc=isCar?1.6:rail(a.type)?.75:1.0;
    let g=leader(a,list),safe=isCar?4:rail(a.type)?55:10;
-   let target=Math.min(max,Math.sqrt(Math.max(0,2*dec*(g-safe))));if(Number.isFinite(a.dispatchLimit))target=Math.min(target,Math.max(0,a.dispatchLimit)/3.6);
+   let target=Math.min(max,Math.sqrt(Math.max(0,2*dec*(g-safe))));if(Number.isFinite(a.dispatchLimit))target=Math.min(target,Math.max(0,a.dispatchLimit)/3.6);if(a.hold===true)target=0;
    let valid=a.serves&&a.stop>=0&&a.stop<r.dist.length,sd=valid?a.dir*(r.dist[a.stop]-a.pos):Infinity;
    let light=road(r.type)?redAhead(r,a.pos,a.dir,sim.elapsed):Infinity;if(Number.isFinite(light))target=Math.min(target,Math.sqrt(Math.max(0,2*dec*light)));
    if(valid)target=Math.min(target,Math.sqrt(Math.max(0,2*dec*sd)));
