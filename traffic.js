@@ -10,7 +10,7 @@ function carLimit(r,p){return Math.min(50,limitAt(r,p))}
 function make(r,id,type,lane,dir,pos,serves){return {id,type,lane,dir,pos,v:0,serves,stop:dir===1?r.dist.findIndex(x=>x>pos+1):r.dist.findLastIndex(x=>x<pos-1),dwell:0,state:'Fahrt',length:length(type),done:false,arrivals:0}}
 function create(r,key,playerPos=0){let a=[],L=r.dist.at(-1),isRoad=road(r.type),spawn=(id,t,l,d,p,serves)=>{if(p>=0&&p<=L)a.push(make(r,id,t,l,d,p,serves))};
 if(isRoad){ // player runs in own lane at x=0, passing lane and opposite lane
- for(let i=0;i<5;i++){spawn('C+'+i,'car',1,1,100+i*190,false);spawn('C-'+i,'car',2,-1,Math.min(L-30,playerPos+230+i*330),false)}
+ for(let i=0;i<5;i++){spawn('C+'+i,'car',1,1,100+i*190,false);spawn('C-'+i,'car',2,-1,Math.max(30,Math.min(L-30-4*330,playerPos+230))+i*330,false)}
  for(let i=0;i<3;i++)spawn('T+'+i,r.type,0,1,Math.max(180,playerPos+300)+i*620,true);
 }else{for(let i=0;i<4;i++){spawn('R+'+i,r.type,0,1,Math.max(240,playerPos+460)+i*1250,true);spawn('R-'+i,r.type,1,-1,Math.min(L-120,playerPos+320)+i*1300,true)}}
 return {key,elapsed:0,vehicles:a,serial:a.length,completed:0,lastSpawn:0,hold:0}}
@@ -35,7 +35,7 @@ function advance(sim,r,dt,player=null,weather='Klar',event=null){
    let old=a.v;a.v=clamp(target,Math.max(0,old-dec*dt),old+acc*dt);a.v=Math.min(a.v,max);
    let move=(old+a.v)*.5*dt;if(Number.isFinite(g))move=Math.min(move,Math.max(0,g-safe));if(Number.isFinite(light)){move=Math.min(move,Math.max(0,light));if(light<=.03)a.v=0}
    if(valid&&sd<=move+.08){a.pos=r.dist[a.stop];a.v=0;a.dwell=rail(a.type)?24:15;a.stop+=a.dir;a.arrivals++;a.state='Halt';continue}
-   a.pos+=a.dir*move;if(move===0&&g<=safe){a.v=0}a.state=a.v<.1?'Wartet':target<old?'Bremst':'Fahrt';
+   a.pos+=a.dir*move;a.v=Math.min(a.v,(isCar?carLimit(r,a.pos):limitAt(r,a.pos))/3.6);if(move===0&&g<=safe){a.v=0}a.state=a.v<.1?'Wartet':target<old?'Bremst':'Fahrt';
    if(a.pos<0||a.pos>r.dist.at(-1)){a.done=true;a.v=0;sim.completed++}
  }
  // Spawn new services only at physical endpoints, not around the player.
@@ -43,7 +43,7 @@ function advance(sim,r,dt,player=null,weather='Klar',event=null){
  sim.vehicles=sim.vehicles.filter(a=>!a.done);
 }
 function junctions(r){if(!road(r.type))return [];return r.dist.slice(1).map((b,i)=>Math.round((r.dist[i]+b)/2)).filter((v,i)=>v>30&&v<r.dist.at(-1)-30)}
-function isRed(at,elapsed,dir=1){let phase=((elapsed+at*.071+(dir<0?8:0))%58+58)%58;return phase>=34}
+function isRed(at,elapsed,dir=1){let phase=((elapsed+at*.071)%58+58)%58;return phase>=34}
 function redAhead(r,p,dir,elapsed){let best=Infinity;for(let j of junctions(r)){let stop=j-dir*5,d=dir*(stop-p);if(d>=-.02&&isRed(j,elapsed,dir))best=Math.min(best,Math.max(0,d))}return best}
 function playerGap(sim,route,pos){if(!sim)return Infinity;let g=Infinity;for(let a of sim.vehicles){if(a.lane!==0||a.dir!==1||a.done)continue;let d=a.pos-a.length-pos;if(d>=-a.length&&a.pos>pos)g=Math.min(g,d)}return g}
 function visible(sim,pos,range=600){return (sim?.vehicles||[]).filter(a=>!a.done&&Math.abs(a.pos-pos)<range+100).map(a=>({...a,z:a.pos-pos}))}
