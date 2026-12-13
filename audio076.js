@@ -2,6 +2,7 @@
 (function(root){
 'use strict';
 const sources=[
+{id:'bus100085',name:'Berlin M100 – historische Busfahrt (2011)',author:'qubodup',license:'CC0',page:'https://freesound.org/people/qubodup/sounds/122181/',type:'Bus'},
 {"id":"tramCross084","name":"Berliner Tram – Straßenkreuzung · MP3-Vorschau","author":"Profispiesser","license":"CC0","page":"https://freesound.org/people/Profispiesser/sounds/543826/","type":"Straßenbahn","file":"tram-crossing-preview.mp3","soundId":543826,"local080":"assets/audio/berlin/tram-crossing-preview.mp3"},
 {"id":"tramPass084","name":"Berliner Tram – Einfahrt und Abfahrt (Außen) · MP3-Vorschau","author":"Profispiesser","license":"CC0","page":"https://freesound.org/people/Profispiesser/sounds/543823/","type":"Straßenbahn","file":"tram-passing-preview.mp3","soundId":543823,"local080":"assets/audio/berlin/tram-passing-preview.mp3"},
 {"id":"tramHbf084","name":"Berlin Hauptbahnhof – Tram-Innenraum · MP3-Vorschau","author":"Profispiesser","license":"CC0","page":"https://freesound.org/people/Profispiesser/sounds/520164/","type":"Straßenbahn","file":"tram-hbf-preview.mp3","soundId":520164,"local080":"assets/audio/berlin/tram-hbf-preview.mp3"},
@@ -30,6 +31,7 @@ const sources=[
 {id:'ufield',name:'U-Bahn Innenraum (Berlin, 2023)',author:'vinyldistortion',license:'CC0',page:'https://freesound.org/people/vinyldistortion/sounds/688110/',type:'U-Bahn'}
 ];
 const local080={"u2004":"assets/audio/berlin/ubahn-door-2004.ogg","s485door":"assets/audio/berlin/sbahn-485-door.ogg","re2007":"assets/audio/berlin/re1-hbf-2007.ogg","street0780":"assets/audio/berlin/street-traffic-2026.oga","street0781":"assets/audio/berlin/street-city-2026.oga","hDoor079":"assets/audio/berlin/ubahn-h-door.mp3"};for(let s of sources)if(local080[s.id])s.local080=local080[s.id];
+for(const r of [{"id":"ostkreuz079","file":"ostkreuz-platform085.mp3","soundId":645697},{"id":"u7079","file":"u7-journey085.mp3","soundId":658653},{"id":"tram079","file":"tram-interior085.mp3","soundId":380149},{"id":"bus100085","file":"bus-m100-085.mp3","soundId":122181}]){let a=sources.find(x=>x.id===r.id);if(a){a.local080='assets/audio/berlin/'+r.file;a.soundId=r.soundId}}
 const slots=['departure','door','motor','announcement','brake'];
 class Library{
  constructor(){this.db=null;this.records=new Map();this.active=new Map();this.error='';this.ready=false;this.loading=null}

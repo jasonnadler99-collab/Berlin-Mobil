@@ -23,6 +23,9 @@ jobs:
           node tests/082.cjs
           node tests/083.cjs
           node tests/084.cjs
+          node tests/085.cjs
+          node --check scripts/import-world085.cjs
+          node --check scripts/import-audio085.cjs
           find . -maxdepth 1 -name '*.js' -exec node --check {} \;
       - run: npm install --no-save playwright@1.58.0
       - run: npx playwright install --with-deps chromium webkit
@@ -132,4 +135,30 @@ jobs:
           git config user.name "Berlin Mobil media bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Add validated Berlin tram and S-Bahn audio"
+          git push origin HEAD:main
+
+  publish-085-media:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '0.8.5 Datenimport')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/import-world085.cjs
+        continue-on-error: true
+      - run: node scripts/import-audio085.cjs
+        continue-on-error: true
+      - name: Publish validated data only
+        run: |
+          git add assets/osm/ assets/audio/berlin/
+          if git diff --cached --quiet; then echo 'No validated new data imported'; exit 0; fi
+          git config user.name "Berlin Mobil media bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Add validated 0.8.5 OSM and licensed media assets"
           git push origin HEAD:main
