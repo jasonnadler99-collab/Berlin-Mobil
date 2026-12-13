@@ -8,7 +8,7 @@ function selectLines077(all){let a=currentRoute();return Object.keys(all).filter
 function tech077(){return s.tech077||(s.tech077=N077.createTech(null))}
 function updateNet077(dt){if(netOwner077!==s)resetNetwork077();let all=routes077(),a=currentRoute(),active=traffic062();if(!active)return;net077.set(s.line,active);if(!netLines077.length||!routeCache077.has(s.line)){netLines077=[...new Set([...selectLines077(all),...(s.net083?.replacement||[]).filter(x=>!x.finished).map(x=>x.line).filter(k=>all[k]&&k!==s.line)])].slice(0,24);routeCache077.clear();routeCache077.set(s.line,true)}
 elapsed077+=dt;if(elapsed077<.3)return;let step=Math.min(.5,elapsed077);elapsed077=0;projected077=[];
-for(let line of netLines077){let r=all[line];if(!r)continue;let sim=net077.get(line);if(!sim){sim=window.BerlinTraffic.create(r,line,0);if(typeof restoreReplacement083==='function')restoreReplacement083(line,sim,r);net077.set(line,sim)}
+for(let line of netLines077){let r=all[line];if(!r)continue;let sim=net077.get(line);if(!sim){sim=window.BerlinTraffic.create(r,line,0);net077.set(line,sim)}if(typeof restoreReplacement083==='function')restoreReplacement083(line,sim,r);
 for(let left=step;left>1e-6;left-=.1)window.BerlinTraffic.advance(sim,r,Math.min(.1,left),null,cfg.weather,null);
 let cacheKey=s.line+'|'+line;let seg=routeCache077.get(cacheKey);if(!seg){seg=N077.corridor(a,r);routeCache077.set(cacheKey,seg)}for(let v of sim.vehicles){let p=N077.project(a,r,v,seg);if(p&&p.dir===1){p.id='net:'+line+':'+p.id;p.line077=line;p.lane=0;projected077.push(p)}}}
 }

@@ -229,3 +229,5 @@ Die 1:1-Spielwelt, originalgetreue Fahrzeugmodelle, vollständige Fahrpläne, ec
 0.8.3e: Browser-Fahrreglertest isoliert das Eingabeereignis von automatischer Verkehrs-/Signalsicherung zwischen zwei Browserabfragen. Zwei weitere Tests für Freifahrt-Abstand und Zielhalt. Keine automatische Sicherung für die Prüfung ausgeschaltet.
 
 0.8.3f: Einfahrtreservierung bleibt bei wartender Linie erhalten, statt zwischen Annäherungen zu wechseln. Auch gerichtete Straßen-Endknoten sind als Ziel wählbar. Disponierte Zusatzbusse erhalten einen gespeicherten Fahrzeugzustand; Wiederherstellung nur an freiem Startbereich, bereits abgeschlossene Fahrten werden nicht erneut eingesetzt. Zwei zusätzliche Logiktests. Die Wiederherstellung ist noch nicht durch einen eigenen Browser-Test bestätigt.
+
+0.8.3g: Wiederherstellung disponierter Busse wird bei belegtem Abschnitt erneut versucht; erst tatsächlich eingesetzte und verschwundene Fahrzeuge gelten als beendet. Browser-Test für belegte Stelle, einmalige Wiederherstellung und Vermeidung doppelter Fahrten ergänzt.
