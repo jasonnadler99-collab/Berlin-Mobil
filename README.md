@@ -274,3 +274,5 @@ Gerenderte Rücksicht aus dem aktuellen Straßen-Szenenrenderer (HUD, einzeln w�
 
 ## 0.9.0 – Fahrzeugauswahl
 Baureihe im Spielstart nach Linie und Rolle filterbar; ICE 3 (8 Wagen, ca. 200 m) und ICE 4 (12 Wagen, 346 m) als vereinfachte Zugverbände mit zwei Endwagen und Mittelwagen. Referenz: https://www.deutschebahn.com/de/technische_innovationen_ice4-6876798 und https://www.deutschebahn.com/de/ice4_technische_daten-6876756. Außenkamera angepasst, Gebäude nach gematchter Streckenposition und ergänzende fiktive Bebauung in Datenlücken. Touch-Navigation ohne überlagernden Fußbereich, adaptive Geometrie- und Schattenbudgets. Zwei wechselweise gerenderte Spiegel in der freien Busfahrt und baureihenabhängige Displaytitel. Zwei CC0-Audioquellen optional. Keine vermessenen Modelle, keine zusätzlichen Fototexturen oder vollständige Spiegelreflexion, kein physischer iPad-Test.
+
+0.9.0a: verlängertes Gleisbett, Oberleitung und Boden unter dem gesamten ICE-Zugverband, Fernkamera-Sichtweite und Renderer-Wiederherstellung bei Spiegelproblemen.
