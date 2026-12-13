@@ -105,6 +105,7 @@ function cockpit072(m,type,state,night){
  m.box(w*.30,low+.22,-.01,.075,.32,.075,'#30363a');
  m.box(w*.30,low+.39,-.01,.20,.08,.13,'#777f82');
  for(let j=0;j<7;j++)m.box(-w*.31+j*.105,low+.05,.40,.065,.04,.075,['#c44b40','#d7bb65','#75818a'][j%3]);}else panel075(m,type,state);
+ if(root.Berlin081){let pp=root.Berlin081.profile(type,state.cab?.series076);m.box(-side*.91,low-.14,-.65,.095,.16,.9,pp.panel);m.box(side*.91,low-.14,-.65,.095,.16,.9,pp.panel);m.box(0,high+.025,-.55,w*.55,.035,.68,'#b8c2bb');for(let i=0;i<5;i++)m.box(-w*.26+i*w*.13,low-.17,-.37,w*.08,.025,.02,'#9babae');m.box(-w*.31,low-.43,-.88,.45,.10,.46,pp.seat);m.box(-w*.31,low-.17,-1.13,.45,.52,.11,pp.seat)}
  for(let sign of [-1,1]){
   let xx=sign*side;
   m.box(xx,(low+high)/2,front,.10,high-low,.13,'#333d42');

@@ -200,3 +200,5 @@ Die 1:1-Spielwelt, originalgetreue Fahrzeugmodelle, vollständige Fahrpläne, ec
 - Neues Hauptmenü, dreiteiliges animiertes Intro, Ladeanzeige, Fahrzeuggalerie und kompakter Live-HUD.
 - Optionale 4K-Fototexturen (nur Hoch, GPU-Grenze 4096), weichere Schattenabtastung, animierte Wetterpartikel und zusätzliche Vegetation. Neue Dateien werden nur bei erfolgreichem validiertem Import übernommen.
 - Tests/081: 17 Modell-/Grafiktests; Browserregression prüft Intro, HUD, Haltabschluss, zehn Minuten KI-Simulationszeit, Anschlusslogik, lokale Ogg-Dateien, optional Dekodierung, Speichern und Renderer. Keine vollständige Missionsabdeckung oder reale iPad-Messung.
+
+0.8.1b: zusätzliche Browserprüfungen für den Tutorial-Endpunkt, Dienstvorbereitung, blockierten und erlaubten geografischen Übergang, Bahnhofsszene und Rückkehr sowie tatsächlichen generierten 3D-Mesh. Testpositionen werden gezielt gesetzt; kein vollständiger menschlicher Missionsdurchlauf. Zusätzliche Führerstanddetails ohne Änderung der vorhandenen Bedienpunkte. Neue Texturen sind gespeichert; automatischer Import nur bei gezieltem Texturimport-Commit oder manuellem Workflow.
