@@ -1,4 +1,4 @@
-# Berlin Mobil 0.7.3 – Data and asset licenses
+# Berlin Mobil 0.7.5 – Data and asset licenses
 
 ## Geodata (ODbL 1.0)
 © OpenStreetMap contributors — https://www.openstreetmap.org/copyright ; ODbL 1.0 https://opendatacommons.org/licenses/odbl/1-0/
@@ -26,3 +26,14 @@ OpenTTD/OpenSFX individual recording licences (source: https://github.com/OpenTT
 - wind-recording.wav (osfx_57), “wind1.wav” by Anton, edited by Janis Lukss, CC BY 3.0 Unported.
 Local WAV copies unchanged; volume, position and playback rate vary at runtime. These are general transport recordings, not verified recordings of Berlin vehicle series.
 Optional external historic U-Bahn announcement (2004), “U-Bahn Berlin Zurueckbleiben bitte.ogg” by Nicklas Meyer, CC BY-SA 2.0 DE https://creativecommons.org/licenses/by-sa/2.0/de/ ; https://commons.wikimedia.org/wiki/File:U-Bahn_Berlin_Zurueckbleiben_bitte.ogg . Uses Wikimedia MP3 transcode unchanged, playback volume adjusted; user opt-in only, not a local asset or verified live playback. Browser speech is fallback.
+
+## Additional normal textures (0.7.5)
+Poly Haven, CC0 1.0, https://polyhaven.com/license — assets/textures/{asphalt_02,brick_wall_001,concrete_wall_008}_normal.jpg. Re-encoded copies from https://github.com/roszhan2684/california-drive/tree/main/public/media/tex (source filenames *_nor.jpg); evidence https://github.com/roszhan2684/california-drive/blob/main/ASSET_LICENSES.md .
+
+## Additional recorded sound clips (0.7.5)
+All WAV files copied without modification from OpenTTD/OpenSFX; gain, panning and playback rate can vary at runtime. Source credits: https://github.com/OpenTTD/OpenSFX/blob/master/src/opensfx.psfo .
+- bus-departure.wav (osfx_27.wav): “london bus approaches & leaves.wav”, icmusic, edited by Janis Lukss. CC BY 3.0 Unported, https://creativecommons.org/licenses/by/3.0/ .
+- bus-old-departure.wav (osfx_25.wav): “file0375.mp3”, saphix, edited by Wuzzy. CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/ .
+- rail-passby.wav (osfx_71.wav): “Train passby (tape stop).wav”, Metzik, edited by Wuzzy. CC BY 3.0 Unported, https://creativecommons.org/licenses/by/3.0/ . Edited for OpenSFX, not specific to a Berlin train.
+- wind-recording.wav (osfx_57.wav): “wind1.wav”, Anton, edited by Janis Lukss. CC BY 3.0 Unported, https://creativecommons.org/licenses/by/3.0/ .
+Optional historical announcement (external playback only, off by default): “U-Bahn Berlin Zurueckbleiben bitte.ogg” (2004), Nicklas Meyer, CC BY-SA 2.0 DE, https://creativecommons.org/licenses/by-sa/2.0/de/ ; https://commons.wikimedia.org/wiki/File:U-Bahn_Berlin_Zurueckbleiben_bitte.ogg . Uses Wikimedia's MP3 transcode unchanged, not bundled locally. Internet availability and playback not confirmed. No affiliation or endorsement implied. Other announcements use browser speech synthesis and are not official voices.
