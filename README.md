@@ -1,6 +1,6 @@
 # Berlin Mobil – Die Simulation
 
-Version 0.7 · Betrieb, Netz und Berufsalltag
+Version 0.7.1 · Steuerung und Betriebsfunk
 
 [Browser-Version (GitHub Pages)](https://jasonnadler99-collab.github.io/Berlin-Mobil/)
 
@@ -97,3 +97,10 @@ Die 1:1-Spielwelt, originalgetreue Fahrzeugmodelle, vollständige Fahrpläne, ec
 - Zugbegleitung und Fahrgastrolle steigen in tatsächlich simulierte KI-Fahrzeuge ein, folgen deren Bewegung und steigen am Halt aus. Zugbegleitung mit begehbarem Wagen und sechs einzelnen Fahrgästen, Ticketkontrollen und regelbasierten Freitextauskünften. Leitstelle verfügt vorübergehende Limits, Halt und Freigabe auf konkrete lokale KI-Fahrten. Bahnhofsservice: wählbare Dienststellen, Architekturprofile und Namensschilder. Die Fahrberufe erhalten Depotübernahme als zusätzlichen Ablauf; die ursprüngliche Fahrphysik bleibt erhalten.
 - Abgerundete Fahrzeugkörper, Verglasung, Drehgestell-Details, Zielanzeigen, zusätzliche Stationsarchitektur und prozedurale Materialstruktur. Keine lizenzierten Originalmodelle oder Fototexturen. KI-Fahrzeuge verteilen sich auf längere Korridore; wiederkehrende Bus-/Tramdienste.
 - 30 Ablaufprüfungen für Netz/Depot und neue Berufsrollen, abschließend 19 gemeinsame Start-/Speicher-/Mock-Render-Prüfungen, plus separate Geometrie- und Verkehrsmodelltests. Öffentliche Pages-Adresse aus der Arbeitsumgebung weiterhin nicht per DNS erreichbar. Kein echter End-to-End-Browser-, Safari- oder GPU-Test. Dies ist ein Ausbauprototyp, keine fertige Vollversion; Online-Multiplayer, reale Infrastruktur, vollständige Fahrzeug-/Personenphysik und originalgetreue Bahnhöfe/Betriebshöfe fehlen weiterhin.
+
+## 0.7.1 – Steuerung und Betriebsfunk
+- Einheitliche Eingabelogik: analoger Touch-Joystick, seitliche und diagonale Bewegung, unabhängige Blicksteuerung per Wischen/Maus, WASD, Pfeiltasten zum Umsehen. Vertikaler Blick auch in begehbaren Bereichen. Konfigurierbare Empfindlichkeit, Gehgeschwindigkeit und Blickumkehr. Eingaben werden bei Pause, Dialog, Fokusverlust und Rollenwechsel zurückgesetzt.
+- Kombinierter Fahr-/Bremshebel mit 5-%-Schritten, Neutralstellung, unmittelbarer Anzeige von Geschwindigkeit, Limit und nächstem Halt; wichtige Bedientasten neben der Spielansicht. Große Spielansicht ohne die Verwaltungsbereiche. Optionaler Standard-Gamepad-Support (nicht mit echter Hardware geprüft).
+- FDL/Leitstelle öffnet sichtbaren Funkdialog und antwortet auf die lokale Betriebslage. Weiterfahrt, Verspätung, Fahrzeugstörung und Betriebslage als Funkmeldungen; Funkverlauf gespeichert. Freigabe einer simulierten Signalstörung nur im Stillstand und bei ausreichendem Abstand. Kein echter Betriebsfunk, keine validierte Stellwerkslogik. Dialog pausiert die Simulation.
+- Sichtbare Rückmeldungen zu Türsperren, Fahrgastwechsel, Horn, Notbremse, Ansage, Kamera und Meldungsbestätigung.
+- 32 automatisierte Ablaufprüfungen mit DOM-Mocks erfolgreich. Drei Kamerafunktionen separat geprüft. Kein realer iPad-/Safari-, Touch-Multitouch- oder Hardware-Gamepad-Test; Bediengefühl und Framerate sind daher noch nicht praktisch bestätigt.
