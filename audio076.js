@@ -2,6 +2,7 @@
 (function(root){
 'use strict';
 const sources=[
+{id:'official-sbahn',name:'S-Bahn: Türton älterer Baureihen (offizieller Downloadhinweis)',author:'S-Bahn Berlin',license:'Keine freie Weiterverwendung bestätigt; nur Quellenlink',page:'https://sbahn.berlin/das-unternehmen/fahrzeugpark/#der-unverwechselbare-klang-der-s-bahn',type:'S-Bahn'},
 {id:'s485door',name:'S-Bahn BR 485: Türschließsignal (2008)',author:'Mopshase12',license:'Public domain (Freigabe durch Urheber)',page:'https://commons.wikimedia.org/wiki/File:S-Bahn_Berlin_-_T%C3%BCr_schlie%C3%9Fen.ogg',url:'https://upload.wikimedia.org/wikipedia/commons/transcoded/5/53/S-Bahn_Berlin_-_T%C3%BCr_schlie%C3%9Fen.ogg/S-Bahn_Berlin_-_T%C3%BCr_schlie%C3%9Fen.ogg.mp3',type:'S-Bahn',series:'BR 485 (historische Aufnahme; nicht 480/481/483)'},
 {id:'u2004',name:'U-Bahn: historische Türansage (2004)',author:'Nicklas Meyer',license:'CC BY-SA 2.0 DE',page:'https://commons.wikimedia.org/wiki/File:U-Bahn_Berlin_Zurueckbleiben_bitte.ogg',url:'https://upload.wikimedia.org/wikipedia/commons/transcoded/5/5d/U-Bahn_Berlin_Zurueckbleiben_bitte.ogg/U-Bahn_Berlin_Zurueckbleiben_bitte.ogg.mp3',type:'U-Bahn'},
 {id:'re2007',name:'RE1: Berlin Hauptbahnhof (2007)',author:'Patrick Dankwart',license:'Public domain laut Commons',page:'https://commons.wikimedia.org/wiki/File:Berlin_Hbf.ogg',url:'https://commons.wikimedia.org/wiki/Special:FilePath/Berlin_Hbf.ogg',type:'Regionalverkehr'},
