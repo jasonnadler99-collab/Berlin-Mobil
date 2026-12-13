@@ -58,3 +58,12 @@ Official S-Bahn Berlin legacy door tone: source link only, no redistribution per
 0.7.8 Berliner Straßenaufnahmen (externe Originale, keine lokale Kopie):
 Berlin: vorbeifahrende Autos (17.05.2026) — SchlurcherBot (Commons-Angabe; Upload Panjamo) — https://commons.wikimedia.org/wiki/File:Ambient_sound_street_traffic_Berlin_2026-05-17.oga — https://creativecommons.org/licenses/by-sa/4.0/
 Berlin: Straßenatmosphäre (17.05.2026) — SchlurcherBot (Commons-Angabe; Upload Panjamo) — https://commons.wikimedia.org/wiki/File:Ambient_sound_city_street_Berlin_2026-05-17.oga — https://creativecommons.org/licenses/by-sa/4.0/
+
+Wikidata, Koordinaten (CC0):
+Berliner Fernsehturm — https://www.wikidata.org/wiki/Q151356
+Rotes Rathaus — https://www.wikidata.org/wiki/Q155210
+Nikolaikirche — https://www.wikidata.org/wiki/Q679052
+Berliner Dom — https://www.wikidata.org/wiki/Q154563
+Oberbaumbrücke — https://www.wikidata.org/wiki/Q695082
+Kaiser-Wilhelm-Gedächtniskirche — https://www.wikidata.org/wiki/Q153951
+Tempelhofer Feld — https://www.wikidata.org/wiki/Q2402748

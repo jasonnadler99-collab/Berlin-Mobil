@@ -169,3 +169,5 @@ Die 1:1-Spielwelt, originalgetreue Fahrzeugmodelle, vollständige Fahrpläne, ec
 - Zwei externe CC BY-SA 4.0 Berliner Straßenaufnahmen. Kein bestätigter Originaldownload oder Playback.
 - Grenzen: keine durchgängige 3D-Stadt, keine bestätigten realen Depotanschlüsse, kein netzweites Stellwerk, keine neuen fotorealistischen Fahrzeugmodelle oder neuen begehbaren Gebäude. Straßenabdeckung City West, Gleise lokal; 2D-Erkundung ist ein separater Modus.
 - Test: node tests/078.cjs.
+
+0.7.8 Ergänzung: sieben zusätzliche geografische Orientierungspunkte aus Wikidata (CC0), insgesamt 100; drei zusätzliche vereinfachte Bahnhofsgestaltungen (Zoo, Gesundbrunnen, Pankow U-Bahn). Die bestehenden begehbaren Bahnhofsszenen verwenden diese Profile; keine neuen real vermessenen Innenräume oder Grundrisse.
