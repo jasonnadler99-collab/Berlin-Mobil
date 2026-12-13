@@ -275,6 +275,13 @@ function stationCamera063(w){let e=[w.x,2.42+(root.BerlinPlaces074&&w.multi074!=
 
 function yardDetails074(m,w,route,state,cfg){
  let P=root.BerlinPlaces074;if(!P)return;let q=w.shunt074,bus=route.type==='Bus',setting=q?.setting||'hold';
+  
+ // Workshop inspection lane, tool carts, diagnostic bench and warning markings.
+ if(route.type!=='Bus'){m.box(0,.026,10,1.22,.025,20,'#343c40');for(let z=1;z<20;z+=.55)m.box(0,.049,z,1.12,.025,.085,'#697579')}
+ for(let side of [-1,1]){m.box(side*1.95,.031,10,.12,.028,21,'#e1bd70');m.box(side*2.35,.95,-2,.42,1.9,.45,'#657780');m.box(side*2.35,1.8,-2,.62,.18,.62,'#d4ad58')}
+ m.box(-5.4,.62,11,.83,1.24,1.8,'#586e79');for(let i=0;i<4;i++)m.box(-4.97,.28+i*.23,11,.045,.06,1.55,'#acb8b9');m.box(-5.4,1.29,11,.94,.13,1.9,'#35454d');m.box(-5.4,1.68,11.45,.82,.59,.13,'#273b46');m.box(-5.4,1.68,11.36,.74,.50,.035,w.work?.kind==='repair'?'#d8bd66':'#7fa6a9');
+ for(let z of [4,16]){m.box(-7.3,.5,z,1.0,1.0,1.35,'#994b40');m.box(-7.3,1.04,z,1.08,.12,1.44,'#36444b');for(let y=.20;y<.95;y+=.17)m.box(-6.78,y,z,.04,.055,1.18,'#c7c9c4')}
+
  m.box(6,-.26,107,43,.5,106,'#838888');
  for(let z=59;z<164;z+=2){let x=P.yardX(z,'exit');if(!bus){for(let side of [-.74,.74]){let xa=P.yardX(z-1,'exit')+side,xb=P.yardX(z+1,'exit')+side; m.quad([xa-.046,.165,z-1],[xa+.046,.165,z-1],[xb+.046,.165,z+1],[xb-.046,.165,z+1],'#c4c8ca');m.quad([xa-.035,.055,z-1],[xa-.035,.165,z-1],[xb-.035,.165,z+1],[xb-.035,.055,z+1],'#787e80');if(z>=100)m.box(side,.10,z,.08,.11,2.03,'#8b9596')}m.box(x,.035,z,2.4,.07,.22,'#615a53');if(z>=100)m.box(0,.035,z,2.4,.07,.22,'#615a53')}else{m.box(x,.015,z,4.7,.035,2.05,'#51565a');for(let d of [-2.2,2.2])m.box(x+d,.045,z,.07,.02,2,'#d8d1b3')}}
  for(let x of [-3.1,3.1]){m.box(x,2.7,66,.3,5.4,6.8,'#748487');m.box(x,2.7,66,.45,4.5,.45,'#4e727b')}
@@ -282,6 +289,7 @@ function yardDetails074(m,w,route,state,cfg){
  for(let z of [64,68])for(let side of [-1,1]){let x=side*2.35;for(let i=0;i<12;i++){let yy=.3+i*.33;let swing=q?.washing?Math.sin(q.wash*8+i)*.15:0;m.box(x+swing,yy,z,1.05,.18,1.04,'#47798c')}}
  if(q?.washing){for(let i=0;i<55;i++){let z=62+hash(i+10)*8,x=(hash(i+500)-.5)*5,y=hash(i+Math.floor(q.wash*10))*4.8;m.box(x,y,z,.025,.22,.025,'#a6d2e0')}}
  m.box(-8,.12,70,6,.24,20,'#a8a39b');m.box(-9.8,1.1,70,.85,1.8,3.0,'#67767b');m.box(-9.26,1.45,70,.06,.34,1.2,'#8eafb9');
+ m.box(-1.35,.34,100,.42,.55,.68,setting==='exit'?'#5c9b73':'#d7a45d');
  for(let z of [98,150]){let x=P.yardX(z,'exit')+2.2;m.box(x,1.55,z,.14,3.1,.14,'#737e80');m.box(x,2.86,z,.45,.62,.34,'#253038');m.box(x,2.96,z-.19,.25,.25,.04,q?.exitGranted&&q?.clear074?'#61e38c':'#f4493e')}
  for(let z=65;z<155;z+=15){m.box(-5.3,2.7,z,.14,5.4,.14,'#667579');m.box(-3.9,5.4,z,2.8,.12,.12,'#667579');if(!bus)m.box(P.yardX(z,'exit'),5.3,z,.028,.028,15,'#737f7f')}
  if(q){let x=P.yardX(q.z,setting),z=q.z;if(q.view===1||q.dir===-1)vehicle(m,route.type,x,z,'Aktuell',false,true,{line:w.fleet[w.selected]?.id,lights:true,display:true});else{let start=m.n;cockpit072(m,route.type,state,false);let h=P.yardHeading(z,setting),co=Math.cos(h),si=Math.sin(h);for(let i=start;i<m.n;i+=6){let a=m.data[i],b=m.data[i+2];m.data[i]=x+a*co+b*si;m.data[i+2]=z+b*co-a*si}}}
