@@ -1,6 +1,6 @@
 # Berlin Mobil – Die Simulation
 
-Version 0.3 · WebGL-3D-Prototyp
+Version 0.5 · Strecken, Fahrzeuge und Berufsrollen
 
 [Browser-Version (GitHub Pages)](https://jasonnadler99-collab.github.io/Berlin-Mobil/)
 
@@ -38,3 +38,20 @@ Modulare 3D-Welt im Maßstab 1:1, vollständige Berliner und Brandenburger Netze
 - Umschaltbarer 2D-Modus und automatischer Fallback, wenn WebGL fehlt oder der Kontext verloren geht. Grafikstufen beeinflussen Sichtweite und Renderauflösung.
 - Bestehende Spielstände und Grundmechaniken bleiben erhalten.
 - 14 Engine-Prüfungen (Geometrie, Matrizen, Mock-WebGL, Kontextwechsel) und 8 Integrationstests mit simulierten Browserobjekten bestanden. Kein realer GPU-/Safari-/iPad-Browsertest; visuelle Qualität und Leistung müssen noch praktisch geprüft werden.
+
+## Änderungen in 0.4
+- 14 vereinfachte Testlinien, inklusive S7-, S8-, U8-, U5-, M1- und M29-Testabschnitten.
+- Prozedurale Kurven und Höhenprofile, Abschnittslimits und angepasste Spielfahrpläne.
+- Detailliertere 3D-Fahrzeuge und Bahnsteigausstattung; keine Originalmodelle.
+- Führerstand-Bedienpanel mit Fahr-/Bremshebel, Licht, Wischer, Zielanzeige und Haltestellenansagen.
+
+## Änderungen in 0.5
+- Dienstvorbereitung und Fahrtdienststatistik für die drei Fahrberufe.
+- Interaktive Aufgabenrunden mit Folgen für Ruf, XP, Geld, Fahrzeugzustand und Störungen; Fundbuch, Ersatzteile und Betriebsmeldungen.
+- Fahrgastrolle mit Ticketkauf und sichtbarer Mitfahrt über die Teststrecken.
+- Karrierepfad mit Bewerbung, Gespräch, Theorie- und vereinfachter praktischer Entscheidungsprüfung, optional überspringbar.
+- Sichtbare einfache Zustände für Licht, Wischer und Zielanzeige im 3D-Modell.
+- Lokale Speicherung neuer Fortschritte und Migration älterer Spielstände.
+- 48 zusätzliche automatisierte Prüfungen (Geometrie, simulierte Browserobjekte und Spielzustand) bestanden. Keine reale GPU-, Safari- oder iPad-Prüfung.
+
+Die 1:1-Spielwelt, originalgetreue Fahrzeugmodelle, vollständige Fahrpläne, echte begehbare Innenräume und Multiplayer bleiben Ausbauziele. Alle Prüfungen und Betriebsverfahren sind fiktive Spielmechaniken.
