@@ -30,7 +30,7 @@ const sources=[
 {id:'ufield',name:'U-Bahn Innenraum (Berlin, 2023)',author:'vinyldistortion',license:'CC0',page:'https://freesound.org/people/vinyldistortion/sounds/688110/',type:'U-Bahn'}
 ];
 const local080={"u2004":"assets/audio/berlin/ubahn-door-2004.ogg","s485door":"assets/audio/berlin/sbahn-485-door.ogg","re2007":"assets/audio/berlin/re1-hbf-2007.ogg","street0780":"assets/audio/berlin/street-traffic-2026.oga","street0781":"assets/audio/berlin/street-city-2026.oga","hDoor079":"assets/audio/berlin/ubahn-h-door.mp3"};for(let s of sources)if(local080[s.id])s.local080=local080[s.id];
-const slots=['departure','door','motor','announcement'];
+const slots=['departure','door','motor','announcement','brake'];
 class Library{
  constructor(){this.db=null;this.records=new Map();this.active=new Map();this.error='';this.ready=false;this.loading=null}
  init(){if(this.ready)return Promise.resolve(true);if(this.loading)return this.loading;if(!root.indexedDB){this.ready=true;return Promise.resolve(false)}this.loading=new Promise(resolve=>{let q=root.indexedDB.open('berlin-mobil-audio076',1);q.onupgradeneeded=()=>{if(!q.result.objectStoreNames.contains('samples'))q.result.createObjectStore('samples',{keyPath:'key'})};q.onerror=()=>{this.ready=true;resolve(false)};q.onsuccess=()=>{this.db=q.result;let t=this.db.transaction('samples','readonly').objectStore('samples').getAll();t.onsuccess=()=>{for(let a of t.result)this.records.set(a.key,a);this.ready=true;resolve(true)};t.onerror=()=>{this.ready=true;resolve(false)}}});return this.loading}
