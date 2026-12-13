@@ -1,0 +1,26 @@
+[
+  {
+    "file": "assets/audio/berlin/re1-hbf-2007.ogg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/9/98/Berlin_Hbf.ogg",
+    "author": "Patrick Dankwart",
+    "license": "Public domain (Commons)",
+    "source": "https://commons.wikimedia.org/wiki/File:Berlin_Hbf.ogg",
+    "bytes": 142955
+  },
+  {
+    "file": "assets/audio/berlin/street-traffic-2026.oga",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/6/6a/Ambient_sound_street_traffic_Berlin_2026-05-17.oga",
+    "author": "SchlurcherBot",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Ambient_sound_street_traffic_Berlin_2026-05-17.oga",
+    "bytes": 223536
+  },
+  {
+    "file": "assets/audio/berlin/street-city-2026.oga",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/1/19/Ambient_sound_city_street_Berlin_2026-05-17.oga",
+    "author": "SchlurcherBot",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Ambient_sound_city_street_Berlin_2026-05-17.oga",
+    "bytes": 221556
+  }
+]
