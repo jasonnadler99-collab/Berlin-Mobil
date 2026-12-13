@@ -10,7 +10,7 @@ const profiles={
  Regionalverkehr:{name:'Talent 2',width:3,height:4,panel:'#56636b',trim:'#8b979b',displayX:-.35,leverX:.5,round:false},
  Fernverkehr:{name:'ICE 3',width:3,height:3.8,panel:'#5e6770',trim:'#9fa9ae',displayX:-.35,leverX:.55,round:false}
 };
-function cab(type){let p=profiles[type]||profiles['S-Bahn'],eye=Math.min(2.65,p.height*.76),low=eye-.65,shift=type==='Bus'?-.45:0;
+function cab(type,series){let base=profiles[type]||profiles['S-Bahn'],p={...base},model=root.BerlinCity076?.vehicle(type,series);if(model){p.name=model.name;p.panel=model.panel;p.analog076=model.factor<.9;if(p.analog076&&type!=='Bus'){p.leverX=.53;p.displayX=-.48;p.trim='#8d8a79'}}let eye=Math.min(2.65,p.height*.76),low=eye-.65,shift=type==='Bus'?-.45:0;
  let controls=[
  {id:'lights',label:'Licht',short:'LICHT',x:-.64+shift,y:low+.18,z:.03},
  {id:'wipers',label:'Wischer',short:'WISCH',x:-.39+shift,y:low+.18,z:.03},
