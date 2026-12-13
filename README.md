@@ -191,3 +191,5 @@ Die 1:1-Spielwelt, originalgetreue Fahrzeugmodelle, vollständige Fahrpläne, ec
 0.8.0b: CI auf Ubuntu 24.04 festgesetzt (erste Browserinstallation auf Ubuntu 26.04 nicht unterstützt). Separater Medienjob speichert ausschließlich die zwei überprüften Ogg-Originale und CREDITS.json im Hauptzweig; keine erzwungenen Pushes.
 
 0.8.0c: optionale 2K-Fototexturen und Normalmaps (Hoch, Standard-Fallback); verstärkte nasse Asphaltreflexion; historische U-Bahn-Ansage lokal bevorzugt. Medienjob versucht die verifizierten HD-Downloads und übernimmt diese nur bei Erfolg. Kein neues fotorealistisches Fahrzeugmodell.
+
+0.8.0d: HD-Import unterstützt offizielle direkte Poly-Haven-Downloadpfade als Rückfall, überprüft JPEG-Signatur und vorhandene Prüfsumme. Fehlende HD-Dateien werden nie als erfolgreich installiert gemeldet.
