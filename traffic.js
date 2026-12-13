@@ -27,8 +27,8 @@ function advance(sim,r,dt,player=null,weather='Klar',event=null){
    let isCar=a.type==='car',max=(isCar?carLimit(r,a.pos):limitAt(r,a.pos))/3.6;
    let dec=(isCar?2.4:rail(a.type)?.85:1.5)*grip,acc=isCar?1.6:rail(a.type)?.75:1.0;
    let g=leader(a,list),safe=isCar?4:rail(a.type)?55:10;
-   let target=Math.min(max,Math.sqrt(Math.max(0,2*dec*(g-safe))));if(Number.isFinite(a.dispatchLimit))target=Math.min(target,Math.max(0,a.dispatchLimit)/3.6);if(a.hold===true)target=0;
-   let valid=a.serves&&a.stop>=0&&a.stop<r.dist.length,sd=valid?a.dir*(r.dist[a.stop]-a.pos):Infinity;
+   let target=Math.min(max,Math.sqrt(Math.max(0,2*dec*(g-safe))));for(let i=1;i<r.dist.length-1;i++){let p=r.dist[i],d=a.dir*(p-a.pos);if(d<=0||d>1200)continue;let lim=(isCar?carLimit(r,p+a.dir*.01):limitAt(r,p+a.dir*.01))/3.6;target=Math.min(target,Math.sqrt(lim*lim+2*dec*Math.max(0,d-2)))}if(Number.isFinite(a.dispatchLimit))target=Math.min(target,Math.max(0,a.dispatchLimit)/3.6);if(a.hold===true)target=0;
+   if(a.serves)while(a.stop>=0&&a.stop<r.dist.length&&a.dir*(r.dist[a.stop]-a.pos)<-.5)a.stop+=a.dir;let valid=a.serves&&a.stop>=0&&a.stop<r.dist.length,sd=valid?Math.max(0,a.dir*(r.dist[a.stop]-a.pos)):Infinity;
    let light=road(r.type)?redAhead(r,a.pos,a.dir,sim.elapsed):Infinity;if(root.BerlinOps074&&rail(r.type))light=Math.min(light,root.BerlinOps074.ahead(sim,r,a,player));if(Number.isFinite(light))target=Math.min(target,Math.sqrt(Math.max(0,2*dec*light)));
    if(valid)target=Math.min(target,Math.sqrt(Math.max(0,2*dec*sd)));
    if(event==='Signalstörung'&&a.lane===0&&rail(a.type))target=0;
