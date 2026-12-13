@@ -1,0 +1,42 @@
+[
+  {
+    "file": "hd/brick_wall_001.jpg",
+    "source": "https://polyhaven.com/a/stone_brick_wall_001",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/stone_brick_wall_001/stone_brick_wall_001_diff_2k.jpg",
+    "license": "CC0",
+    "bytes": 1066112,
+    "sha256": "2374d49b7de8046226f67ff97eecc4f558ebe3372ec5b854f0211816af87c050"
+  },
+  {
+    "file": "hd/brick_wall_001_normal.jpg",
+    "source": "https://polyhaven.com/a/stone_brick_wall_001",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/stone_brick_wall_001/stone_brick_wall_001_nor_gl_2k.jpg",
+    "license": "CC0",
+    "bytes": 1409900,
+    "sha256": "daa4abd418cc0bf1144c32e588fecbbd5f573e380a125a910f6c67b9725f20ab"
+  },
+  {
+    "file": "ultra/asphalt_02.jpg",
+    "source": "https://polyhaven.com/a/asphalt_02",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/asphalt_02/asphalt_02_diff_4k.jpg",
+    "license": "CC0",
+    "bytes": 11654128,
+    "sha256": "d1601354507b6c4a46aa741b9134f9f23f738596a2bdcd20792e50ca554018e0"
+  },
+  {
+    "file": "ultra/concrete_wall_008.jpg",
+    "source": "https://polyhaven.com/a/concrete_wall_008",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/concrete_wall_008/concrete_wall_008_diff_4k.jpg",
+    "license": "CC0",
+    "bytes": 11173378,
+    "sha256": "9452c58ce2256afe9e96f04952712a1c22c012b61dc048ad10a18e62f6c26c63"
+  },
+  {
+    "file": "ultra/brick_wall_001.jpg",
+    "source": "https://polyhaven.com/a/stone_brick_wall_001",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/stone_brick_wall_001/stone_brick_wall_001_diff_4k.jpg",
+    "license": "CC0",
+    "bytes": 4044491,
+    "sha256": "f23937888d7352d4c749766220ccd4edc56ede580382547f0196b3411a73f355"
+  }
+]
