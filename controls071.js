@@ -48,7 +48,7 @@ for(let t of ['pointerup','pointercancel','lostpointercapture']){joy071.addEvent
 const canvas071=$('scene3d');
 canvas071.addEventListener('pointerdown',e=>{if(!playing)return;e.stopImmediatePropagation();if(!inputAllowed071())return;e.preventDefault();if(input071.look)return;input071.look={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,moved:false};if(typeof cabTapStart075==='function')cabTapStart075(e);try{canvas071.setPointerCapture(e.pointerId)}catch{}},capture071);
 canvas071.addEventListener('pointermove',e=>{if(!playing)return;e.stopImmediatePropagation();let l=input071.look;if(l?.id!==e.pointerId)return;e.preventDefault();if(typeof cabTapMove075==='function')cabTapMove075(e);if(Math.hypot(e.clientX-l.startX,e.clientY-l.startY)>8)l.moved=true;if(l.moved)look071(e.clientX-l.x,e.clientY-l.y);l.x=e.clientX;l.y=e.clientY},capture071);
-for(let t of ['pointerup','pointercancel','lostpointercapture'])canvas071.addEventListener(t,e=>{if(playing)e.stopImmediatePropagation();let l=input071.look;if(t==='pointerup'&&l?.id===e.pointerId&&!l.moved&&typeof cabTap075==='function')cabTap075(e.clientX,e.clientY);endPointer071(e)},capture071);
+for(let t of ['pointerup','pointercancel','lostpointercapture'])canvas071.addEventListener(t,e=>{if(playing)e.stopImmediatePropagation();endPointer071(e)},capture071);
 window.addEventListener('blur',resetInput071);document.addEventListener('visibilitychange',()=>{if(document.hidden)resetInput071()});
 const refreshInput071=refreshRole;refreshRole=function(){resetInput071();refreshInput071();syncControls071()};
 const uiInput071=updateUI;updateUI=function(){uiInput071();syncControls071()};
