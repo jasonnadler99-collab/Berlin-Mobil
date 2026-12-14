@@ -24,3 +24,5 @@ export function buildingTone(id){let h=2166136261;for(const c of String(id))h=Ma
  const stored=Number(b.h);
  return Math.max(2,Math.min(150,Number.isFinite(stored)&&stored>0&&stored!==9?stored:estimated));
  }
+
+export function buildingVertical(b){const t=b.tags||{},kind=t.building||b.n||'',h=buildingHeight(b),min=parseFloat(t.min_height);if(kind==='roof'||kind==='carport'){const base=Number.isFinite(min)&&min>=0?min:4.5;return {base,top:Math.max(base+.3,Number.isFinite(parseFloat(t.height))?h:base+.3)};}const base=Number.isFinite(min)&&min>=0?Math.min(min,h-.2):0;return {base,top:h};}
