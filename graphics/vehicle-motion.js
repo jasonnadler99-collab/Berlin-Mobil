@@ -32,11 +32,12 @@ export function makeVehicleMotion(root,type){
  if(road){root.updateMatrixWorld(true);root.traverse(o=>{if(o.name!=='Road axle')return;for(const sign of [-1,1]){const children=o.children.filter(q=>q.isMesh&&Math.sign(q.position.x)===sign&&Math.abs(q.position.x)>.4);const steering=new THREE.Group(),roll=new THREE.Group();steering.position.set(sign*1.04,.49,0);o.add(steering);steering.add(roll);for(const q of children){q.position.sub(steering.position);roll.add(q)}roadWheels.push({steering,roll,front:o.userData.axle===1})}})}
  root.updateMatrixWorld(true);
  const jointFor=z=>joints.find(j=>Math.abs(z-j.z)<=j.span/2+.001);
- function frame(z){const j=jointFor(z);if(!j)return nearest(z).delta;const w=clamp((z-j.z)/j.span+.5,0,1),p=v(0,0,z).applyMatrix4(j.a.delta).lerp(v(0,0,z).applyMatrix4(j.b.delta),w),a=j.a.yaw+angleDelta(j.b.yaw,j.a.yaw)*w;return mul(trans(p.x,p.y,p.z),rotation(a),trans(0,0,-z))}
+ function bodyFor(z){for(let i=0;i<parts.length-1;i++){const a=parts[i],b=parts[i+1],boundary=joints.find(j=>j.a===a&&j.b===b)?.z??(a.z+b.z)/2;if(z<boundary)return a}return parts.at(-1)}
+ function frame(z){const j=jointFor(z);if(!j)return bodyFor(z).delta;const w=clamp((z-j.z)/j.span+.5,0,1),p=v(0,0,z).applyMatrix4(j.a.delta).lerp(v(0,0,z).applyMatrix4(j.b.delta),w),a=j.a.yaw+angleDelta(j.b.yaw,j.a.yaw)*w;return mul(trans(p.x,p.y,p.z),rotation(a),trans(0,0,-z))}
  function updateJoints(){
   for(const j of joints){j.angle=angleDelta(j.b.yaw,j.a.yaw);
    for(const e of j.meshes){const f=frame(clamp(e.p.z,j.z-j.span/2,j.z+j.span/2));setWorld(e.o,mul(f,e.m));
-    if(e.base){const inv=e.o.matrixWorld.clone().invert(),p=e.o.geometry.attributes.position;for(let i=0;i<p.count;i++){const q=v(e.base[i*3],e.base[i*3+1],e.base[i*3+2]).applyMatrix4(e.m);const u=clamp((q.z-j.z)/j.span+.5,0,1);const a=q.clone().applyMatrix4(j.a.delta),b=q.applyMatrix4(j.b.delta);a.lerp(b,u).applyMatrix4(inv);p.setXYZ(i,a.x,a.y,a.z)}p.needsUpdate=true;e.o.geometry.computeVertexNormals();e.o.geometry.computeBoundingSphere()}
+    if(e.base){const inv=e.o.matrixWorld.clone().invert(),p=e.o.geometry.attributes.position,q=v(),a=v(),b=v(),ma=mul(inv,j.a.delta),mb=mul(inv,j.b.delta);for(let i=0;i<p.count;i++){q.set(e.base[i*3],e.base[i*3+1],e.base[i*3+2]).applyMatrix4(e.m);const u=clamp((q.z-j.z)/j.span+.5,0,1);a.copy(q).applyMatrix4(ma);b.copy(q).applyMatrix4(mb);a.lerp(b,u);p.setXYZ(i,a.x,a.y,a.z)}p.needsUpdate=true;e.o.geometry.computeVertexNormals();e.o.geometry.computeBoundingSphere()}
    }
   }
  }
@@ -70,7 +71,8 @@ export function makeVehicleMotion(root,type){
  }
  function attach(o){root.updateMatrixWorld(true);const p=v().setFromMatrixPosition(rest(root,o));nearest(p.z).o.attach(o)}
  function point(p){return p.clone().applyMatrix4(frame(p.z))}
+ function orientation(p){return new THREE.Quaternion().setFromRotationMatrix(frame(p.z))}
  function direction(p,dir){return dir.clone().transformDirection(frame(p.z))}
  function stats(){return {sections:parts.length,bogies:parts.reduce((n,p)=>n+p.bogies.length,0),joints:joints.length,wheels:allWheels.length+roadWheels.length,bodyAngles:parts.map(p=>p.yaw),bogieAngles:parts.flatMap(p=>p.bogies.map(b=>b.angle||0)),jointAngles:joints.map(j=>j.angle),pivotError:Math.max(...parts.map(p=>p.error))}}
- return {straight,rail,attach,point,direction,stats}
+ return {straight,rail,attach,point,direction,orientation,stats}
 }
