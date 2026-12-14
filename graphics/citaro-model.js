@@ -32,10 +32,13 @@ export function createCitaro(){
  function door(p,z,index){const d=new THREE.Group();d.name='Passenger doorway';d.position.z=z;d.userData={side:right,index};p.add(d);
   for(const k of [-1,1]){const w=.636,q=k*.325;side(d,right,hole(rect(w,2.00,.035),w-.13,1.70,.065,0,.055),m.black,1.263,1.34,q,false,'Door exterior leaf');side(d,right,hole(rect(w,2.00,.035),w-.13,1.70,.065,0,.055),m.frame,1.219,1.34,q,true,'Door interior leaf');side(d,right,rect(w-.13,1.70,.065),m.glass,1.243,1.395,q,false,'Door glazing');}
   box(d,.02,2,.022,m.rubber,-1.265,1.34,0);box(d,.22,.035,1.30,m.steel,-1.145,.3025,0,.006,'Entry sill');
-  for(const k of [-1,1])bar(d,[-.94,.39,k*.77],[-.94,2.54,k*.77],.023,m.pole);
+  for(const k of [-1,1]){bar(d,[-.94,.39,k*.77],[-.94,2.54,k*.77],.023,m.pole);for(let n=0;n<9;n++)cyl(d,.027,.014,m.pole,-.94,1.05+n*.027,k*.77).name='Tactile grip rib'}
+  box(d,.032,.035,1.29,m.red,-1.218,2.38,0,.005,'Door closing warning LED');
+  const keepClear=label(d,'TÜRRAUM FREIHALTEN',.74,.19,-.84,.375,0,0,null,'#f3d54b','Door clearance floor marking');keepClear.rotation.x=-Math.PI/2;keepClear.rotation.z=Math.PI/2;
+  if(index===2){box(d,.38,.018,1.16,m.frame,-1.015,.376,0,.006,'Folded wheelchair ramp');box(d,.025,.02,1.12,m.pole,-.84,.388,0,.003,'Ramp edge');}
   // Passenger controls separated from the driver. Front entrance request stays driver-operated.
   if(index!==1){const ex=cyl(d,.035,.02,m.green,-1.283,1.23,.57,'x');ex.name='Exterior door request';ex.userData.control='entry-request'}
-  const stop=new THREE.Group();stop.name='Passenger stop request';stop.userData.control='stop-request';stop.position.set(-.94,1.25,-.78);d.add(stop);box(stop,.08,.105,.09,m.red,0,0,0,.015);cyl(stop,.029,.016,m.red,.046,0,0,'x');label(stop,'STOP',.056,.024,.057,0,0,Math.PI/2,null,'#fff');
+  const stop=new THREE.Group();stop.name='Passenger stop request';stop.userData.control=index===1?'stop-request':'stop-and-door-request';stop.position.set(-.94,1.25,-.78);d.add(stop);box(stop,.08,.105,.09,m.green,0,0,0,.015);cyl(stop,.029,.016,m.green,.046,0,0,'x');label(stop,'STOP',.056,.024,.057,0,0,Math.PI/2,null,'#fff');
   if(index===2){const q=new THREE.Group();q.name='Accessibility request';q.userData.control='accessibility-request';q.position.set(-.94,1.03,.78);d.add(q);box(q,.08,.11,.09,m.blue,0,0,0,.015);label(q,'♿',.065,.07,.046,0,0,Math.PI/2,null,'#fff');const ex=cyl(d,.033,.02,m.blue,-1.282,1.05,.57,'x');ex.name='Exterior accessibility request';ex.userData.control='accessibility-request';}
   box(d,.036,.16,.12,m.red,-1.18,2.19,-.78,.01,'Door emergency release visual');label(d,'NOT',.09,.043,-1.155,2.20,-.78,Math.PI/2,null,'#fff');
  }
@@ -56,16 +59,19 @@ export function createCitaro(){
   }
   box(p,2.29,.055,b-a-.08,m.wall,0,2.68,(a+b)/2,.02,'Ceiling');
   for(const s of [-1,1])box(p,.14,.025,b-a-.2,m.light,s*.67,2.64,(a+b)/2,.01,'Interior light strip');
-  const rows=isFront?[5.55,4.52,1.62,.55,-.55]:[-3.14,-4.18,-5.24,-6.32,-8.56];
-  for(const z of rows)for(const s of [-1,1])for(const x of [.55,.99]){
-   if(s===right&&doorZ.some(d=>Math.abs(d-z)<.96))continue;
-   if(isFront&&s===right&&z>=1.55&&z<=4.6)continue;
-   seat(p,s*x,z,isFront&&z>1.3?.89:1.01,0,false);
+  // 48 seat opportunities per Berlin 2018 press release; individual positions estimated.
+  const layout=isFront?[[1,[6.45,5.50,4.55,3.60,2.65,1.70,.75,-.25]],[-1,[5.50,.55,-.45]]]:[[1,[-3.13,-4.08,-5.03,-5.98,-6.93,-7.88]],[-1,[-3.13,-4.08,-5.03,-5.98]]];
+  for(const [s,rows] of layout)for(const z of rows)for(const x of [.55,.99]){
+   const overWheel=axles.some(a=>Math.abs(a-z)<.88);
+   seat(p,s*x,z,overWheel?1.26:isFront?.89:1.01,0,false);
   }
+  if(!isFront)for(const x of [-.78,-.26,.26,.78])seat(p,x,-8.60,1.16,0,false);
+  for(const z of axles.filter(z=>z>a&&z<b))for(const s of [-1,1])box(p,.64,.65,1.18,m.wall,s*.90,.695,z,.12,'Interior wheel housing');
   if(!isFront){const stepFront=doorZ[2]-.65-.08,stepRear=rear+.05;box(p,1.99,.15,stepFront-stepRear,m.floor,0,.415,(stepFront+stepRear)/2,.025,'Rear raised floor');box(p,1.99,.035,.045,m.pole,0,.49,stepFront-.025,.005,'Rear step edge')}
-  if(isFront){for(const z of [1.50,.99])seat(p,-.88,z,.84,Math.PI/2,true);const mark=label(p,'♿',.57,.57,-.61,.345,3.80,0,null,'#f3d54b','Accessible bay marking');mark.rotation.x=-Math.PI/2;bar(p,[-1.11,.75,3.7],[-1.11,.75,4.45],.027,m.pole);box(p,.14,.59,.78,m.wall,-1.11,.69,4.15,.06,'Wheelchair backrest');}
+  if(isFront){for(const z of [1.60,1.08])seat(p,-.91,z,.84,-Math.PI/2,true);const mark=label(p,'♿',.57,.57,-.61,.375,3.80,0,null,'#f3d54b','Accessible bay marking');mark.rotation.x=-Math.PI/2;const direction=label(p,'↑',.20,.32,-.61,.376,4.25,0,null,'#f3d54b','Wheelchair direction marking');direction.rotation.x=-Math.PI/2;bar(p,[-1.11,.75,3.7],[-1.11,.75,4.45],.027,m.pole);box(p,.14,.59,.78,m.wall,-1.11,.69,4.15,.06,'Wheelchair backrest');box(p,.72,.18,.075,m.black,-.42,2.39,3.30,.025,'Accessible passenger monitor');label(p,'M27  Pankow',.66,.14,-.42,2.39,3.345,0,'#10181d','#e9d694','Accessible passenger information');}
   for(const z of (isFront?[5.9,1.7,-.8]:[-3.3,-5.5,-8.4]))for(const s of [-1,1]){bar(p,[s*.68,.36,z],[s*.68,2.55,z],.022,m.pole);const q=new THREE.Group();q.name='Saloon stop request';q.position.set(s*.68,1.27,z);q.userData.control='stop-request';p.add(q);box(q,.065,.105,.085,m.green,0,0,0,.012);cyl(q,.028,.018,m.green,-s*.038,0,0,'x');label(q,'STOP',.055,.028,-s*.05,0,0,-s*Math.PI/2,null,'#fff');}
   for(const s of [-1,1])box(p,.32,.18,b-a-.1,m.wall,s*.98,2.56,(a+b)/2,.065,'Ceiling air duct');
+  for(const z of (isFront?[5.5,.55]:[-4.08,-5.98]))for(const s of [-1,1]){box(p,.033,.075,.09,m.frame,s*1.14,1.09,z,.01,'USB charging socket');box(p,.009,.012,.046,m.black,s*1.119,1.09,z,.003);}
   for(const z of (isFront?[5.2,.3]:[-3.8,-7.0])){box(p,.83,.20,.09,m.black,0,2.49,z,.016);label(p,'M 27  Pankow',.77,.15,0,2.49,z-.05,Math.PI,'#10181d','#e9d694','Passenger information display')}
   return p;
  }
@@ -147,7 +153,7 @@ export function createCitaro(){
  const driver=seat(cab,.66,7.65,.91,0);driver.name='Driver seat';box(driver,.29,.16,.13,fabric,0,1.53,-.21,.04);
  box(cab,.045,1.42,.85,m.frame,.12,1.04,7.57,.02,'Driver protective partition');box(cab,.025,.66,.85,m.glass,.12,2.04,7.57,.015,'Driver protective glazing');
  box(cab,.81,1.22,.075,m.wall,.65,.96,7.13,.015,'Rear driver partition');box(cab,.81,.81,.045,m.glass,.65,1.98,7.13,.015,'Rear driver glazing');
- box(cab,.30,.14,.28,m.frame,.20,1.12,8.05,.025,'Ticket terminal');label(cab,'BVG',.23,.12,.20,1.24,7.92,Math.PI,'#162226','#d9e7db','Driver terminal');
+ box(cab,.30,.14,.28,m.frame,.20,1.12,8.05,.025,'Ticket terminal');box(cab,.29,.19,.075,m.frame,.98,1.72,8.37,.024,'Door surveillance monitor');label(cab,'TÜR 2 | TÜR 3',.25,.14,.98,1.72,8.326,Math.PI,'#182529','#c9dad6','Driver door camera display');label(cab,'BVG',.23,.12,.20,1.24,7.92,Math.PI,'#162226','#d9e7db','Driver terminal');
  for(const z of [3.7,-5.0]){box(root,1.64,.10,2.22,m.white,0,3.063,z,.045,'Roof air conditioning');for(let j=0;j<10;j++)box(root,.94,.012,.025,m.frame,0,3.114,z-.90+j*.20);for(const s of [-1,1])box(root,.02,.065,1.61,m.frame,s*.82,3.06,z,.005,'HVAC side grille');}
- root.userData={finish,revision:3,prototype:true,dimensions:CITARO_DIMENSIONS,doorZ,axles};root.updateMatrixWorld(true);return root;
+ root.userData={finish,revision:4,prototype:true,dimensions:CITARO_DIMENSIONS,doorZ,axles};root.updateMatrixWorld(true);return root;
 }
