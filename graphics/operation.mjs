@@ -36,7 +36,7 @@ function doorStep(s,dt){for(const d of s.doors){d.blocked=Math.max(0,d.blocked-d
  if(d.state==='released'&&s.release!==d.side)d.state='locked';
 }}
 function peopleStep(s,dt){
- for(const p of s.passengers)if(p.state==='transfer'&&s.time>=p.transferReady){p.state='arrived';p.connectionCompleted=true}
+ for(const p of s.passengers)if(p.state==='transfer'&&s.time>=p.transferReady)p.connectionAvailable=true; // No fictitious arrival without an actual connecting service.
 
  for(const p of s.passengers){if(p.state==='boarding'||p.state==='alighting'){const d=s.doors[p.door];if(!d||d.progress<.9){p.progress=0;p.state=p.state==='boarding'?'waiting':p.seat<0?'standing':'seated';continue}d.blocked=.35;p.progress+=dt/1.4;if(p.progress>=1){if(p.state==='alighting'){p.state=p.transfer?'transfer':'arrived';if(p.transfer){p.connection=planTrip(TRAINING_GRAPH,STOPS[s.stop].name,'Anschluss')?.legs||[];p.transferReady=s.time+90}p.seat=-1;s.served++;if(p.transfer)s.transfers++}else{const used=new Set(s.passengers.filter(q=>['seated','boarding','alighting'].includes(q.state)&&q!==p).map(q=>q.seat));if(Number.isInteger(s.playerSeat)&&s.playerSeat>=0)used.add(s.playerSeat);let seat=-1;for(let i=0;i<s.seatCount;i++)if(!used.has(i)){seat=i;break}p.seat=seat;p.state=seat<0?'standing':'seated'}p.progress=1}}
  }

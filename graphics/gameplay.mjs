@@ -8,3 +8,6 @@ export function crossingAllowed(s,d){return !!d&&s.atStop&&s.speed<=.035&&d.prog
 export function trainingSchedule(length,start,end){const out=[];for(let p=start+Math.max(180,length+65),i=1;p<end-40;p+=Math.max(300,length+120),i++)out.push({position:p,name:'Betriebshalt '+i,dwell:14,arrival:i*65});out.push({position:end,name:'Abschnittsende',dwell:20,arrival:(out.length+1)*65});return out}
 export function blockAspect(position,leader,length){return leader!=null&&leader-position<length+90?'halt':'fahrt'}
 export function canSwitchRoute(stopped,route,requested){return stopped&&route===requested}
+
+// Optional generic training supervision, not a reconstruction of actual train protection equipment.
+export function supervision(s,enabled,redAt){if(!enabled||!s.profile.rail||!Number.isFinite(redAt))return false;const remaining=redAt-s.z,required=s.speed*s.speed/(2*Math.max(.2,s.profile.brake*.8))+s.speed*.35+2;return remaining>=0&&remaining<=required&&s.speed>.035}
