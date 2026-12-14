@@ -105,17 +105,17 @@ export function createH(){
      // Visual reference: two circular controls near the meeting edge of a leaf.
      // Upper control's exact function/variant is intentionally not assigned.
      const green=std(0x279d54,.43),yellow=std(0xe9c12b,.45),dark=std(0x25282a,.36),red=std(0xb72328,.59);
-     const z=-s*.18;
+     const buttonZ=-s*.18;
      const controls=new THREE.Group();controls.name='H passenger controls';d.add(controls);
      for(const inside of [false,true]){
       const normal=inside?-s:s,x=s*(inside?1.27:1.319),tag=inside?'interior':'exterior';
-      const open=cyl(controls,.047,.012,green,x,1.66,z,'x');open.name='H '+tag+' door button';
-      cyl(controls,.030,.009,yellow,x+normal*.010,1.66,z,'x');
-      const upper=cyl(controls,.043,.012,yellow,x,2.24,z,'x');upper.name='H '+tag+' upper control';
-      cyl(controls,.028,.009,dark,x+normal*.010,2.24,z,'x');
+      const open=cyl(controls,.047,.012,green,x,1.66,buttonZ,'x');open.name='H '+tag+' door button';
+      cyl(controls,.030,.009,yellow,x+normal*.010,1.66,buttonZ,'x');
+      const upper=cyl(controls,.043,.012,yellow,x,2.24,buttonZ,'x');upper.name='H '+tag+' upper control';
+      cyl(controls,.028,.009,dark,x+normal*.010,2.24,buttonZ,'x');
       for(const y of [1.66])for(const k of [-1,1]){
-       bar(controls,[x+normal*.016,y+.009,z+k*.008],[x+normal*.016,y,z+k*.016],.0025,dark);
-       bar(controls,[x+normal*.016,y,z+k*.016],[x+normal*.016,y-.009,z+k*.008],.0025,dark);
+       bar(controls,[x+normal*.016,y+.009,buttonZ+k*.008],[x+normal*.016,y,buttonZ+k*.016],.0025,dark);
+       bar(controls,[x+normal*.016,y,buttonZ+k*.016],[x+normal*.016,y-.009,buttonZ+k*.008],.0025,dark);
       }
      }
      box(d,.12,.025,1.58,m.steel,s*1.26,.955,0,.007,'Door threshold');
