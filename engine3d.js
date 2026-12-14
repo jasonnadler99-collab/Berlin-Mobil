@@ -116,7 +116,7 @@ function cockpit072(m,type,state,night){
  }
  m.box(0,high,front,w,.10,.19,'#414b50');
  m.box(0,high+.10,-.66,w,.16,2.55,p083?.layout092?.kind==='ice'||p083?.layout092?.id==='ubahn-f'?'#c3c8c6':'#505a5f');
- if(!root.Berlin092?.windshield(m,p083,low,high,front,side))m.glassQuad([-side+.055,low+.10,front],[side-.055,low+.10,front],[side-.055,high-.055,front],[-side+.055,high-.055,front],'#9bb4bf');
+ root.Berlin093?.cabTrim(m,p083,low,high,front,side);if(!root.Berlin092?.windshield(m,p083,low,high,front,side))m.glassQuad([-side+.055,low+.10,front],[side-.055,low+.10,front],[side-.055,high-.055,front],[-side+.055,high-.055,front],'#9bb4bf');
  if(state.cab?.wipers){let a=Math.sin(state.clock*60*3.1)*.65,x=-w*.23,y=low+.16,ex=x+Math.sin(a)*.9,ey=y+Math.cos(a)*.9;m.quad([x-.015,y,front-.015],[x+.015,y,front-.015],[ex+.015,ey,front-.015],[ex-.015,ey,front-.015],'#293236')}
 }
 
@@ -167,7 +167,7 @@ function buildScene(m,state,route,cfg,view){m.reset();m.quality083=cfg.quality;m
  else{vehicle(m,a.type,x,z,'Aktuell',a.dwell>0,Math.abs(z)<140,aiCab075(a));if(!road){let len=(palettes[a.type]||palettes['S-Bahn'])[3];vehicle(m,a.type,x,z-len-.65,'Aktuell',a.dwell>0,Math.abs(z)<100)}}
  if(a.dir===-1)for(let j=start;j<m.n;j+=6){m.data[j]=2*x-m.data[j];m.data[j+2]=2*z-m.data[j+2]}aiPeople075(m,a,x,state);
  }
- if(view!==0||!state.driving){let consist=root.Berlin092?.formation(type,state.cab?.series076,state.line075);if(consist){let a=root.Berlin091.dimensions(type,state.cab?.series076,state.line075);for(let q of consist){let first=m.n;root.Berlin081.model(m,type,state.cab?.series076,0,q.offset,a.width,q.len,a.height,state.doors,{...state.cab,passengers075:state.passengers,head090:q.head,livery091:state.vehicle},q.offset>-55&&cfg.quality!=='Niedrig');m.rigid092.push({first,last:m.n,center:q.offset-q.len/2})}}else{vehicle(m,type,0,0,state.vehicle,state.doors,true,{...state.cab,passengers075:state.passengers});if(type!=='Bus'&&type!=='Straßenbahn'&&view!==0){let len=state.cab?.series076&&root.Berlin091?root.Berlin091.dimensions(type,state.cab.series076,state.cab.line).length:(palettes[type]||palettes['S-Bahn'])[3];vehicle(m,type,0,-len-.65,state.vehicle,false,false,{...state.cab,doorAmount075:0})}}}
+ if(view!==0||!state.driving){let consist=root.Berlin092?.formation(type,state.cab?.series076,state.line075);if(consist){let a=root.Berlin091.dimensions(type,state.cab?.series076,state.line075);for(let q of consist){let first=m.n;root.Berlin081.model(m,type,state.cab?.series076,0,q.offset,a.width,q.len,a.height,state.doors,{...state.cab,passengers075:state.passengers,head090:q.head,powerCar093:consist.indexOf(q)===1||consist.indexOf(q)===consist.length-2,livery091:state.vehicle},q.offset>-55&&cfg.quality!=='Niedrig');m.rigid092.push({first,last:m.n,center:q.offset-q.len/2})}}else{vehicle(m,type,0,0,state.vehicle,state.doors,true,{...state.cab,passengers075:state.passengers});if(type!=='Bus'&&type!=='Straßenbahn'&&view!==0){let len=state.cab?.series076&&root.Berlin091?root.Berlin091.dimensions(type,state.cab.series076,state.cab.line).length:(palettes[type]||palettes['S-Bahn'])[3];vehicle(m,type,0,-len-.65,state.vehicle,false,false,{...state.cab,doorAmount075:0})}}}
 
  /* sky is drawn in local camera coordinates after route deformation */if(!tunnel&&root.Berlin081){m.tint=1;root.Berlin081.weather(m,cfg.weather,p,state.clock,cfg.quality);if(!road)root.Berlin081.grass(m,p,range,cfg.quality)}
  for(let a of state.people075||[])person063(m,a,state.clock);
