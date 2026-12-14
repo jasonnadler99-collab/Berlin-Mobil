@@ -237,6 +237,7 @@ export function createBR481(){
   box(p,2.70,.22,16.9,m.frame,0,.78,0,.045);
   for(const z of [-3.8,0,3.6]){box(p,1.55,.39,1.44,m.frame,0,.53,z,.075);for(const s of [-1,1])for(let i=0;i<8;i++)box(p,.025,.028,1.06,m.metal,s*.79,.39+i*.038,z)}
   for(const bz of [-6.0,6.0]){
+   const start=p.children.length;
    box(p,2.12,.25,2.65,m.frame,0,.63,bz,.045);
    for(const dz of [-1.1,1.1]){
     cylinder(p,.075,.075,2.05,m.metal,0,.41,bz+dz,'x');
@@ -248,6 +249,7 @@ export function createBR481(){
     }
    }
    for(const x of [-.99,.99]){for(const z of [bz-.74,bz+.74]){cylinder(p,.145,.145,.28,m.rubber,x,.79,z,'y',18);for(let k=0;k<4;k++)cylinder(p,.154,.154,.018,m.metal,x,.68+k*.063,z,'y',18)}bar(p,[x,.42,bz-.95],[x,.75,bz-.38],.035,m.metal)}
+   const parts=p.children.slice(start),bogie=new THREE.Group();bogie.name='Bogie';bogie.position.z=bz;p.add(bogie);for(const part of parts){part.position.z-=bz;bogie.add(part)}
   }
   // Modernised passenger saloon: independent reconstruction based on official photographs.
   const lining=standard(0xd8d9d4,.82),skirting=standard(0x838a8b,.76),rail=standard(0xb9c0c3,.31,.72),yellow=standard(0xe4c934,.65),seatBack=standard(0x777e84,.72);
@@ -320,9 +322,10 @@ export function createBR481(){
  }
  car(9.08,1,true);car(-9.08,-1,false);
  // Flexible inter-car passage with folds, and physical couplers.
- box(root,1.40,.10,.96,m.floor,0,1.03,0,.012).name='Open gangway floor';
- box(root,1.44,.07,.86,m.wall,0,3.04,0,.012);
- for(let i=0;i<11;i++){const z=-.32+i*.064;box(root,1.76,.10,.055,m.rubber,0,3.10,z,.018);for(const x of [-.85,.85])box(root,.10,2.0,.055,m.rubber,x,2.10,z,.018)}
+ const passage=new THREE.Group();passage.name='Open gangway';root.add(passage);
+ box(passage,1.40,.10,.96,m.floor,0,1.03,0,.012).name='Open gangway floor';
+ box(passage,1.44,.07,.86,m.wall,0,3.04,0,.012);
+ for(let i=0;i<11;i++){const z=-.32+i*.064;box(passage,1.76,.10,.055,m.rubber,0,3.10,z,.018);for(const x of [-.85,.85])box(passage,.10,2.0,.055,m.rubber,x,2.10,z,.018)}
  for(const dir of [-1,1])box(root,.34,.23,.38,m.frame,0,.60,dir*18.21,.04);
  root.userData={...BR481_DIMENSIONS,prototype:true,exteriorRevision:4,interiorRevision:5,finish,source:'S-Bahn Berlin official fleet specifications; independently estimated details'};
  return root;

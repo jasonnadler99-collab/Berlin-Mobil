@@ -1,3 +1,4 @@
+import {approach,roadMotion} from './motion.mjs';
 import {planTrip,TRAINING_GRAPH} from './gameplay.mjs';
 // Model-based driving core. Values are game approximations, not operating instructions.
 export const PROFILES=Object.freeze({
@@ -12,7 +13,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function createOperation(type,doorSpecs,seatCount=24){
  const profile=PROFILES[type];if(!profile)throw Error('Unknown vehicle');
  const doors=doorSpecs.map((d,i)=>({id:i,side:d.side,z:d.z,x:d.x,state:'locked',progress:0,timer:0,request:false,blocked:0,access:0}));
- const s={type,profile,doors,seatCount,lever:0,steer:0,speed:0,x:0,z:0,yaw:0,accel:0,time:0,release:0,parking:true,emergency:false,stop:0,atStop:true,stopRequest:false,passengers:[],nextPassenger:0,served:0,transfers:0,clock:0,seed:2718,notice:'Bereit · Feststellbremse lösen'};
+ const s={type,profile,doors,seatCount,lever:0,steer:0,speed:0,x:0,z:0,yaw:0,accel:0,steerAngle:0,articulation:0,travel:0,time:0,release:0,parking:true,emergency:false,stop:0,atStop:true,stopRequest:false,passengers:[],nextPassenger:0,served:0,transfers:0,clock:0,seed:2718,notice:'Bereit · Feststellbremse lösen'};
  s.random=()=>{s.seed=(Math.imul(s.seed,1664525)+1013904223)>>>0;return s.seed/4294967296};spawn(s,0);return s;
 }
 function spawn(s,station){if(station>=STOPS.length-1)return;for(let i=0;i<5+station;i++){const destination=station+1+Math.floor(s.random()*(STOPS.length-station-1));s.passengers.push({id:s.nextPassenger++,origin:station,destination,transfer:destination===2&&s.random()<.55,route:destination===2?'Umstieg':'Direktfahrt',itinerary:planTrip(TRAINING_GRAPH,STOPS[station].name,STOPS[destination].name)?.legs||[],state:'waiting',seat:-1,door:-1,progress:0})}}
@@ -50,9 +51,9 @@ function peopleStep(s,dt){
 export function stepOperation(s,dt){dt=clamp(Number(dt)||0,0,.1);if(!dt)return;s.time+=dt;doorStep(s,dt);peopleStep(s,dt);
  const old=s.speed,limit=s.profile.max/3.6,mustBrake=s.parking||s.emergency||!locked(s);
  const target=mustBrake?-s.profile.brake*(s.emergency?1.5:1):s.lever<0?s.lever*s.profile.brake:s.lever*s.profile.accel*(1-.45*s.speed/limit)-.045-.0018*s.speed*s.speed;
- s.accel+=(target-s.accel)*Math.min(1,dt*4);s.speed=mustBrake&&old<.035?0:clamp(old+s.accel*dt,0,limit);if(s.speed<.015&&target<=0)s.speed=0;
- if(!s.profile.rail){s.yaw=clamp(s.yaw+s.steer*Math.min(.23,s.speed/8*.23)*dt,-.45,.45);s.x=clamp(s.x+Math.sin(s.yaw)*s.speed*dt,-3.8,3.8)}else{s.yaw=0;s.x=0}
- s.z+=Math.cos(s.yaw)*s.speed*dt;
+ s.accel=approach(s.accel,target,s.emergency?4.5:1.55,dt);s.speed=mustBrake&&old<.035?0:clamp(old+s.accel*dt,0,limit);if(s.speed<.015&&target<=0){s.speed=0;s.accel=0}
+ const speed=(old+s.speed)*.5;s.travel=(s.travel||0)+speed*dt;
+ if(!s.profile.rail)roadMotion(s,dt,speed);else{s.yaw=0;s.x=0;s.z+=speed*dt}
  if(s.z>STOPS.at(-1).z+25){s.speed=0;s.parking=true;s.z=STOPS.at(-1).z+25}
  const previous=s.stop;let nearest=0;for(let i=1;i<STOPS.length;i++)if(Math.abs(s.z-STOPS[i].z)<Math.abs(s.z-STOPS[nearest].z))nearest=i;
  s.atStop=s.speed<.035&&Math.abs(s.z-STOPS[nearest].z)<4&&Math.abs(s.x)<2;
