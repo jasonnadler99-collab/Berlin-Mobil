@@ -1,13 +1,14 @@
 import * as THREE from 'three';
 import {rigNPC} from './npc-rig.js?v=2';
 import {MOBILITY_AIDS,createMobilityAid} from './npc-aids.js?v=1';
+import {NPC_ITEMS,NPC_SEASONS,addNPCItem} from './npc-accessories.js?v=1';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 // Independent procedural character meshes. No externally licensed meshes or real-person likenesses.
 export const NPC_OPTIONS=Object.freeze({
  age:['child','teen','adult','senior'],build:['slim','regular','broad'],skin:['fair','light','olive','tan','brown','deep'],
  hair:['short','waves','long','bun','buzz','bald','curly','parted'],hairColor:['dark','brown','blond','red','grey'],
  top:['jacket','hoodie','shirt','sweater','coat','cardigan'],topColor:['navy','olive','sand','black','red','blue','grey'],
- trousers:['jeans','chinos','cargo','joggers'],shoes:['sneakers','boots','loafers'],bag:['none','backpack','handbag'],glasses:['none','round','square'],beard:['none','stubble','short'],expression:['neutral','smile','tired'],aid:MOBILITY_AIDS
+ trousers:['jeans','chinos','cargo','joggers'],shoes:['sneakers','boots','loafers'],bag:['none','backpack','handbag'],glasses:['none','round','square'],beard:['none','stubble','short'],expression:['neutral','smile','tired'],aid:MOBILITY_AIDS,season:NPC_SEASONS,item:NPC_ITEMS
 });
 const skinColors={fair:0xe9b99c,light:0xd9a181,olive:0xbb8b66,tan:0xa87851,brown:0x855536,deep:0x593a2c};
 const hairColors={dark:0x241d19,brown:0x58402c,blond:0xb79a64,red:0x8e482c,grey:0xa8a7a3};
@@ -37,7 +38,7 @@ export function createNPC(input={},detail='high',withRig=true){
  const high=detail==='high',medium=detail==='medium',low=detail==='low',segments=high?28:medium?12:7;
  const H=p.height,build={slim:.90,regular:1,broad:1.13}[p.build],child=p.age==='child',senior=p.age==='senior';
  const headH=H*({child:.185,teen:.151,adult:.137,senior:.139}[p.age]),chin=H-headH,shoulder=chin-H*.048,hip=H*(child?.47:.52),waist=H*.615,knee=H*.276;
- const root=new THREE.Group();root.name='NPC '+p.id;root.userData={profile:p,detail,revision:4,staticPose:true};
+ const root=new THREE.Group();root.name='NPC '+p.id;root.userData={profile:p,detail,revision:5,staticPose:true};
  const std=(color,roughness=.85)=>new THREE.MeshStandardMaterial({color,roughness,metalness:0});
  const skin=std(skinColors[p.skin],.74),lip=std(new THREE.Color(skinColors[p.skin]).lerp(new THREE.Color(0x9e514d),.34),.75),hair=std(hairColors[p.hairColor],.79),cloth=std(clothColors[p.topColor],.94),trim=std(new THREE.Color(clothColors[p.topColor]).multiplyScalar(.72),.91),seam=std(new THREE.Color(clothColors[p.topColor]).multiplyScalar(.82),.94),pants=std({jeans:0x344c60,chinos:0x837665,cargo:0x4c5149,joggers:0x53545b}[p.trousers],.94),pantsSeam=std(new THREE.Color(pants.color).multiplyScalar(.73),.92),shoe=std(p.shoes==='boots'?0x3b342e:0x393e43,.86),sole=std(p.shoes==='boots'?0x242323:0xc2c3bd,.93),eyeWhite=std(0xe4e1d8,.45),iris=std(p.face%3===0?0x51402c:p.face%3===1?0x506775:0x5d6750,.41),pupil=std(0x151718,.42),dark=std(0x292b2d,.79),bagMat=std(0x3f454a,.95),metal=new THREE.MeshStandardMaterial({color:0x797d80,roughness:.48,metalness:.55});
  // Original procedural material maps, generated once per character and disposed with it.
@@ -58,11 +59,13 @@ export function createNPC(input={},detail='high',withRig=true){
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(ix);g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();return add(parent,g,mat,0,0,0,name)
  }
  function tube(parent,mat,points,r,name=''){const curve=new THREE.CatmullRomCurve3(points.map(v=>new THREE.Vector3(...v)));return add(parent,new THREE.TubeGeometry(curve,high?Math.max(5,points.length*3):Math.max(3,points.length),r,high?8:5,false),mat,0,0,0,name)}
- const torsoW=H*.122*build*(child?.91:1),hipW=H*.100*build,depth=H*.070*build,shoulderX=torsoW*.91,armLength=(shoulder-hip)*.91;
+ const torsoW=H*.116*build*(child?.91:1),hipW=H*.100*build,depth=H*.070*build,shoulderX=torsoW*.91,armLength=(shoulder-hip)*.91;
  const chestY=shoulder-H*.065,topBottom=hip-H*(p.top==='coat'?.11:.035);
+ loft(root,pants,[[hip-H*.070,0,0,hipW*.83,depth*.76],[hip-H*.025,0,0,hipW*.98,depth*.83],[hip+H*.025,0,0,hipW*.99,depth*.83]],'Pelvis garment');
  loft(root,cloth,[[topBottom,0,0,hipW*.99,depth*.84],[hip+H*.01,0,0,hipW*1.03,depth*.90],[waist,0,-.005,torsoW*.82,depth*.90],[chestY,0,0,torsoW,depth],[shoulder-H*.018,0,-.005,torsoW*.94,depth*.78],[shoulder+H*.008,0,-.006,H*.048,depth*.63]],'Garment torso');
  loft(root,skin,[[shoulder-H*.013,0,0,H*.040,H*.039],[chin+headH*.07,0,0,H*.032,H*.033]],'Neck');
  const sleeveMat=cloth,short=p.top==='shirt';
+ if(p.season==='winter'||p.season==='rain'){loft(root,trim,[[shoulder-H*.012,0,0,H*.060,H*.049],[shoulder+H*.019,0,0,H*.054,H*.046]],p.season==='winter'?'Winter scarf':'Rain collar');if(p.season==='winter')box(root,trim,H*.035,chestY-H*.038,depth*.91,H*.048,H*.16,H*.012,H*.005,'Scarf end');}
  for(const s of [-1,1]){
   const armpit=shoulder-H*.075,elbow=shoulder-armLength*.60,wrist=hip-H*.093;
   const armR=H*.035*build;
@@ -96,11 +99,11 @@ export function createNPC(input={},detail='high',withRig=true){
  const fw=(.91+(p.face%4)*.052)*(child?1.06:1),fd=.94+((p.face*5)%7)*.021;
  function profile(y){let i=0;while(i<baseRings.length-2&&y>baseRings[i+1][0])i++;const a=baseRings[i],b=baseRings[i+1],f=THREE.MathUtils.clamp((y-a[0])/(b[0]-a[0]),0,1);return [THREE.MathUtils.lerp(a[1],b[1],f)*fw,THREE.MathUtils.lerp(a[2],b[2],f)*fd,THREE.MathUtils.lerp(a[3],b[3],f)]}
  const gauss=(x,y,cx,cy,wx,wy)=>Math.exp(-(((x-cx)/wx)**2+((y-cy)/wy)**2));
- function faceZ(x,y){const [rx,rz,offset]=profile(y),base=offset+rz*Math.sqrt(Math.max(0,1-(x/Math.max(.001,rx))**2));return base+.075*gauss(x,y,0,.43,.075,.16)+.087*gauss(x,y,0,.38,.085,.065)+.026*gauss(x,y,0,.26,.12,.064)-.034*(gauss(x,y,.147,.55,.09,.07)+gauss(x,y,-.147,.55,.09,.07))+.023*(gauss(x,y,.24,.43,.09,.10)+gauss(x,y,-.24,.43,.09,.10))}
+ function faceZ(x,y){const [rx,rz,offset]=profile(y),base=offset+rz*Math.sqrt(Math.max(0,1-(x/Math.max(.001,rx))**2));return base+(.058+(p.face%3)*.008)*gauss(x,y,0,.43,.067,.16)+(.075+((p.face+1)%4)*.006)*gauss(x,y,0,.38,.079,.062)+.026*gauss(x,y,0,.26,.12,.064)-.034*(gauss(x,y,.147,.55,.09,.07)+gauss(x,y,-.147,.55,.09,.07))+.023*(gauss(x,y,.24,.43,.09,.10)+gauss(x,y,-.24,.43,.09,.10))}
  const head=new THREE.Group();head.name='Head';head.position.y=chin;root.add(head);
- const headN=high?52:medium?22:10,headR=high?46:medium?18:10,vertices=[],indices=[],colors=[],faceUV=[];
+ const headN=high?64:medium?22:10,headR=high?56:medium?18:10,vertices=[],indices=[],colors=[],faceUV=[];
  const baseColor=new THREE.Color(skinColors[p.skin]);
- for(let i=0;i<=headR;i++){const y=i/headR,[rx,rz,off]=profile(y);for(let j=0;j<=headN;j++){const a=j/headN*Math.PI*2,x=Math.sin(a)*rx,z=Math.cos(a)>=0?faceZ(x,y):off+Math.cos(a)*rz;vertices.push(x*headH,y*headH,z*headH);faceUV.push(j/headN,y);const col=baseColor.clone().lerp(new THREE.Color(0xa85c50),Math.cos(a)>0?.09*(gauss(x,y,.24,.43,.10,.10)+gauss(x,y,-.24,.43,.10,.10)):0);colors.push(col.r,col.g,col.b)}}
+ for(let i=0;i<=headR;i++){const y=i/headR,[rx,rz,off]=profile(y);for(let j=0;j<=headN;j++){const a=j/headN*Math.PI*2,x=Math.sin(a)*rx,z=Math.cos(a)>=0?faceZ(x,y):off+Math.cos(a)*rz;vertices.push(x*headH,y*headH,z*headH);faceUV.push(j/headN,y);const col=baseColor.clone().lerp(new THREE.Color(0xa85c50),Math.cos(a)>0?.09*(gauss(x,y,.24,.43,.10,.10)+gauss(x,y,-.24,.43,.10,.10)):0);if(high){const tone=.99+.018*Math.sin(i*2.7+j*1.17)+.008*Math.sin(i*8.1-j*4.3);col.multiplyScalar(tone)}colors.push(col.r,col.g,col.b)}}
  for(let i=0;i<headR;i++)for(let j=0;j<headN;j++){const a=i*(headN+1)+j,b=a+1,c=a+headN+1,d=c+1;indices.push(a,b,c,b,d,c)}
  const hg=new THREE.BufferGeometry();hg.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));hg.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));hg.setIndex(indices);hg.setAttribute('uv',new THREE.Float32BufferAttribute(faceUV,2));hg.computeVertexNormals();const skinV=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.74,bumpMap:skin.bumpMap||null,bumpScale:.00020});add(head,hg,skinV,0,0,0,'Sculpted face');
  const fz=(x,y,delta=0)=>(faceZ(x,y)+delta)*headH;
@@ -122,11 +125,13 @@ export function createNPC(input={},detail='high',withRig=true){
   if(p.hair==='bun')ell(head,hair,0,.82*headH,-.36*headH,.20*headH,.18*headH,.18*headH,'Hair bun');
   if(high&&['short','parted'].includes(p.hair))for(let j=0;j<6;j++){const x=(-.18+j*.065);tube(head,hair,[[x*headH,.78*headH,fz(x,.78,.045)],[(x+.035)*headH,.90*headH,fz(x+.035,.90,.04)],[(x+.025)*headH,.965*headH,.08*headH]],.013*headH,'Hair strand')}
  }
+ if(high){for(const s of [-1,1]){const x=s*.145*headH,y=.548*headH,z=fz(s*.145,.548,.008);ell(head,eyeWhite,x-.006*headH,y+.007*headH,z+.024*headH,.004*headH,.004*headH,.002*headH,'Eye catchlight')}}
+ if(p.season==='winter'){ell(head,trim,0,.86*headH,-.027*headH,.335*headH,.18*headH,.34*headH,'Knitted winter hat');}
  if(p.beard!=='none'&&!low){const beardMat=std(new THREE.Color(hairColors[p.hairColor]).lerp(baseColor,p.beard==='stubble'?.68:.18),.91);const count=high?19:8;for(let j=0;j<count;j++){const x=-.22+.44*j/(count-1),y=.15+.20*Math.abs(x)/.22;tube(head,beardMat,[[x*headH,y*headH,fz(x,y,.010)],[(x*.93)*headH,(y-.065)*headH,fz(x*.93,y-.065,.009)]],(p.beard==='stubble'?.005:.012)*headH,'Beard texture')}}
  if(p.glasses!=='none'&&!low){for(const s of [-1,1]){const x=s*.148*headH,y=.55*headH,z=fz(s*.148,.55,.048);if(p.glasses==='round'){const o=add(head,new THREE.TorusGeometry(.093*headH,.008*headH,6,high?24:12),dark,x,y,z,'Glasses frame');o.scale.y=.74}else{tube(head,dark,[[x-.10*headH,y-.064*headH,z],[x+.10*headH,y-.064*headH,z],[x+.10*headH,y+.064*headH,z],[x-.10*headH,y+.064*headH,z],[x-.10*headH,y-.064*headH,z]],.008*headH,'Glasses frame')}tube(head,dark,[[x+s*.093*headH,y,z],[s*.33*headH,y,-.015*headH]],.006*headH,'Glasses temple')}tube(head,dark,[[-.055*headH,.56*headH,fz(0,.56,.05)],[0,.575*headH,fz(0,.575,.05)],[.055*headH,.56*headH,fz(0,.56,.05)]],.006*headH,'Glasses bridge')}
  if(p.bag==='backpack'){box(root,bagMat,0,waist+H*.045,-depth-H*.045,H*.19*build,H*.25,H*.10,H*.032,'Backpack');if(!low){box(root,trim,0,waist-H*.015,-depth-H*.096,H*.15,H*.08,H*.012,H*.01,'Backpack pocket');for(const s of [-1,1])tube(root,bagMat,[[s*torsoW*.65,shoulder-H*.02,-depth*.65],[s*torsoW*.74,shoulder-H*.02,depth*.45],[s*torsoW*.76,chestY,depth],[s*torsoW*.72,waist,depth*.82]],H*.008,'Backpack strap')}}
  if(p.bag==='handbag'){box(root,bagMat,torsoW*1.37,hip-H*.045,0,H*.14,H*.15,H*.07,H*.02,'Handbag');if(!low)tube(root,bagMat,[[torsoW*1.42,hip+H*.03,.02],[torsoW*.83,shoulder-H*.01,.03],[torsoW*1.03,waist,-.04],[torsoW*1.42,hip+H*.03,-.02]],H*.006,'Shoulder strap')}
- root.updateMatrixWorld(true);if(withRig){rigNPC(root,{H,hip,shoulder,chin,shoulderX,armLength,hipW,knee});if(p.aid!=='none')root.add(createMobilityAid(p.aid,H,hip,detail))}return root;
+ root.updateMatrixWorld(true);if(withRig){rigNPC(root,{H,hip,shoulder,chin,shoulderX,armLength,hipW,knee});if(p.aid!=='none')root.add(createMobilityAid(p.aid,H,hip,detail));addNPCItem(root,p,detail)}return root;
 }
 export function randomNPC(seed=1){
  let state=(Number(seed)>>>0)||1;const next=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296},pick=arr=>arr[Math.floor(next()*arr.length)];
