@@ -231,24 +231,80 @@ export function createBR481(){
    }
    for(const x of [-.99,.99]){for(const z of [bz-.74,bz+.74]){cylinder(p,.145,.145,.28,m.rubber,x,.79,z,'y',18);for(let k=0;k<4;k++)cylinder(p,.154,.154,.018,m.metal,x,.68+k*.063,z,'y',18)}bar(p,[x,.42,bz-.95],[x,.75,bz-.38],.035,m.metal)}
   }
-  // Passenger seating and poles visible through the glazing. Approximate, not measured layout.
-  for(const z of [-7.8,-3.7,-2.2,2.2,3.7,7.8].filter(z=>!main||z<6.4))for(const x of [-.94,.94]){
-   box(p,.83,.11,.56,m.seat,x,1.47,z,.07);box(p,.83,.64,.105,m.seat,x,1.81,z+.24,.055);box(p,.07,.45,.32,m.metal,x,1.22,z);
+  // Modernised passenger saloon: independent reconstruction based on official photographs.
+  const lining=standard(0xd8d9d4,.82),skirting=standard(0x838a8b,.76),rail=standard(0xb9c0c3,.31,.72),yellow=standard(0xe4c934,.65),seatBack=standard(0x777e84,.72);
+  const seatCanvas=document.createElement('canvas');seatCanvas.width=256;seatCanvas.height=256;const sx=seatCanvas.getContext('2d');sx.fillStyle='#31578e';sx.fillRect(0,0,256,256);
+  for(let j=0;j<16;j++)for(let i=0;i<16;i++){sx.fillStyle=(i+j)%2?'#284673':'#3e6296';sx.fillRect(i*16+1,j*16+1,13,13)}
+  const seatTex=new THREE.CanvasTexture(seatCanvas);seatTex.colorSpace=THREE.SRGBColorSpace;seatTex.wrapS=seatTex.wrapT=THREE.RepeatWrapping;seatTex.repeat.set(2,2);
+  const upholstery=standard(0xffffff,.94);upholstery.map=seatTex;
+  const passenger=new THREE.Group();passenger.name=main?'BR481 passenger saloon':'BR482 passenger saloon';p.add(passenger);
+  function seat(x,z,facing,fold=false){
+   const q=new THREE.Group();q.position.set(x,0,z);q.rotation.y=facing===1?0:Math.PI;passenger.add(q);q.name=fold?'Fold-up seat':'Passenger seat';
+   box(q,.45,.095,.43,upholstery,0,1.48,0,.045);let back=box(q,.45,.62,.085,upholstery,0,1.83,-.20,.04);back.rotation.x=-.07;
+   box(q,.46,.60,.065,seatBack,0,1.82,-.25,.04);box(q,.38,.07,.35,seatBack,0,1.405,0,.025);
+   if(!fold){for(const x of [-.16,.16])bar(q,[x,1.40,0],[x,1.09,-.13],.023,rail)}
+   else box(q,.39,.08,.075,rail,0,1.43,-.26,.012);
   }
-  for(const z of [-5.8,0,5.8])for(const x of [-.52,.52])cylinder(p,.023,.023,1.91,m.metal,x,2.10,z);
-  box(p,2.30,.045,15.8,m.wall,0,3.08,0,.018);
-  const light=new THREE.MeshStandardMaterial({color:0xf7f5e5,emissive:0xf4f3e8,emissiveIntensity:.45});
-  for(const x of [-.54,.54])box(p,.065,.022,15.5,light,x,3.045,0);
+  // Opposing pairs in longitudinal bays; multipurpose zone intentionally open.
+  const bays=[[-7.12,-6.26],[-4.18,-3.22],[-2.20,-1.24],[1.24,2.20],[3.22,4.18],[6.26,7.12]];
+  for(const [lo,hi] of bays){
+   if(main&&hi>6.2)continue;
+   if(!main&&lo<-6.2)continue;
+   for(const sign of [-1,1])for(const x of [.73,1.19]){seat(sign*x,lo,1);seat(sign*x,hi,-1)}
+  }
+  // Fold-up seats along the wall in the multipurpose area of the B-car.
+  if(!main)for(const side of [-1,1])for(const z of [-7.58,-7.07,-6.56]){
+   const q=new THREE.Group();q.position.set(side*1.25,0,z);q.rotation.y=-side*Math.PI/2;passenger.add(q);q.name='Multipurpose fold-up seat';
+   box(q,.45,.09,.39,upholstery,0,1.48,0,.04);box(q,.45,.53,.08,upholstery,0,1.77,-.20,.04);box(q,.36,.065,.09,rail,0,1.41,-.22,.01);
+  }
+  const saloonLo=main?-8.55:-7.9,saloonHi=main?6.35:8.55;
+  for(const side of [-1,1]){
+   // Interior sill panels are segmented so that doors stay physically open behind their glazing.
+   let start=saloonLo;
+   for(const dz of [-5.8,0,5.8]){
+    const end=Math.min(dz-.74,saloonHi);
+    if(end>start){box(passenger,.055,.60,end-start,lining,side*1.49,1.32,(start+end)/2,.012);box(passenger,.06,.07,end-start,skirting,side*1.47,1.045,(start+end)/2,.008)}
+    start=Math.max(start,dz+.74);
+   }
+   if(saloonHi>start){box(passenger,.055,.60,saloonHi-start,lining,side*1.49,1.32,(start+saloonHi)/2,.012);box(passenger,.06,.07,saloonHi-start,skirting,side*1.47,1.045,(start+saloonHi)/2,.008)}
+   box(passenger,.09,.17,saloonHi-saloonLo,lining,side*1.43,2.93,(saloonHi+saloonLo)/2,.025);
+   bar(passenger,[side*.92,2.76,saloonLo+.2],[side*.92,2.76,saloonHi-.2],.019,rail);
+   for(const dz of [-5.8,0,5.8])if(dz>saloonLo&&dz<saloonHi){
+    for(const z of [dz-.79,dz+.79]){
+     bar(passenger,[side*.57,1.08,z],[side*.57,2.80,z],.024,rail);
+     box(passenger,.027,.92,.37,m.glass,side*1.12,2.04,z,.008).name='Vestibule partition glass';
+     box(passenger,.04,.055,.40,rail,side*1.12,1.56,z,.012);
+    }
+    box(passenger,.025,.13,.11,yellow,side*1.47,1.81,dz+.64,.012);
+    box(passenger,.026,.13,.10,m.red,side*1.46,2.02,dz+.64,.01);
+    box(passenger,.035,.15,.035,rail,side*1.35,2.94,dz,.01);
+   }
+  }
+  box(passenger,2.30,.045,saloonHi-saloonLo,lining,0,3.08,(saloonHi+saloonLo)/2,.018);
+  const light=new THREE.MeshStandardMaterial({color:0xf7f5e5,emissive:0xf4f3e8,emissiveIntensity:.75});
+  for(const x of [-.54,.54])box(passenger,.065,.022,saloonHi-saloonLo-.15,light,x,3.045,(saloonHi+saloonLo)/2);
+  // High-contrast wheelchair marking drawn locally, not a copied photographic asset.
+  if(!main){
+   const canvas=document.createElement('canvas');canvas.width=256;canvas.height=256;const ctx=canvas.getContext('2d');ctx.fillStyle='#e7d331';ctx.fillRect(0,0,256,256);ctx.strokeStyle='#263039';ctx.lineWidth=13;ctx.lineCap='round';ctx.beginPath();ctx.arc(116,155,55,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#263039';ctx.beginPath();ctx.arc(114,45,17,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.moveTo(114,73);ctx.lineTo(120,126);ctx.lineTo(174,126);ctx.lineTo(203,191);ctx.stroke();const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
+   const sign=add(passenger,new THREE.PlaneGeometry(.72,.72),new THREE.MeshBasicMaterial({map:tex}),.70,1.085,-7.2);sign.rotation.x=-Math.PI/2;sign.name='Wheelchair floor marking';
+  }
   cab(p,dir*outer,dir,main);
-  box(p,2.7,2.30,.11,m.yellow,0,2.16,-dir*8.6,.12);
-  box(p,1.64,2.20,.42,m.rubber,0,2.1,-dir*8.78,.10);
+  // Open gangway: surround geometry instead of a solid plate across the passage.
+  const end=-dir*8.60;
+  for(const x of [-1.035,1.035])box(p,.73,2.30,.11,m.wall,x,2.16,end,.025);
+  box(p,1.34,.32,.11,m.wall,0,3.15,end,.025);
+  for(const x of [-.74,.74])box(p,.15,2.10,.42,m.rubber,x,2.10,-dir*8.78,.04);
+  box(p,1.63,.18,.42,m.rubber,0,3.15,-dir*8.78,.04);
+  box(p,1.35,.09,.44,m.floor,0,1.04,-dir*8.78,.012);
   box(p,.5,.21,.76,m.frame,0,.60,dir*8.88,.055);
   return p;
  }
  car(9.08,1,true);car(-9.08,-1,false);
  // Flexible inter-car passage with folds, and physical couplers.
+ box(root,1.40,.10,1.10,m.floor,0,1.04,0,.015).name='Open gangway floor';
+ box(root,1.44,.07,.86,m.wall,0,3.04,0,.012);
  for(let i=0;i<11;i++){const z=-.32+i*.064;box(root,1.76,.10,.055,m.rubber,0,3.10,z,.018);for(const x of [-.85,.85])box(root,.10,2.0,.055,m.rubber,x,2.10,z,.018)}
  for(const dir of [-1,1])box(root,.34,.23,.38,m.frame,0,.60,dir*18.21,.04);
- root.userData={...BR481_DIMENSIONS,prototype:true,exteriorRevision:3,finish,source:'S-Bahn Berlin official fleet specifications; independently estimated details'};
+ root.userData={...BR481_DIMENSIONS,prototype:true,exteriorRevision:3,interiorRevision:2,finish,source:'S-Bahn Berlin official fleet specifications; independently estimated details'};
  return root;
 }
