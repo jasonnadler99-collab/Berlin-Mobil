@@ -36,7 +36,7 @@ export function createBR481(){
   const outer=1.568,inner=1.546,doors=[-5.8,0,5.8],openings=[];
   for(const z of doors)openings.push({z,w:1.42,door:true});
   for(const z of [-7.65,-3.88,-1.98,1.98,3.88,7.65]){
-   if(z-.77>z0&&z+.77<z1)openings.push({z,w:1.54,door:false});
+   if(dir===1&&z===7.65){openings.push({z:7.54,w:.82,driver:true});continue}if(z-.77>z0&&z+.77<z1)openings.push({z,w:1.54,door:false});
   }
   openings.sort((a,b)=>a.z-b.z);
   function panel(l,r,lo,hi,mat){if(r-l>.001)box(p,.055,hi-lo,r-l,mat,sign*1.537,(lo+hi)/2,(l+r)/2)}
@@ -44,7 +44,14 @@ export function createBR481(){
   for(const o of openings){const l=o.z-o.w/2,r=o.z+o.w/2;if(l<edge||r>z1)continue;
    panel(edge,l,1.02,1.61,m.red);panel(edge,l,1.61,3.12,m.yellow);
    panel(l,r,2.99,3.12,m.yellow);
-   if(o.door){
+   if(o.driver){
+    const border=roundedPath(o.w,1.96,.034);border.holes.push(new THREE.Path(roundedPath(o.w-.055,1.90,.025).getPoints(12)));sideShape(p,sign,border,m.rubber,outer,2.0,o.z).name='Driver access door outline';
+    sideShape(p,sign,roundedPath(o.w-.055,.56,.018),m.red,outer-.004,1.32,o.z);
+    const top=roundedPath(o.w-.055,1.34,.025),win=roundedPath(o.w-.29,.84,.105);top.holes.push(new THREE.Path(win.getPoints(12).map(v=>new THREE.Vector2(v.x,v.y+.06))));sideShape(p,sign,top,m.yellow,outer-.004,2.27,o.z);
+    const seal=roundedPath(o.w-.29,.84,.105);seal.holes.push(new THREE.Path(roundedPath(o.w-.37,.76,.08).getPoints(12)));sideShape(p,sign,seal,m.rubber,outer,2.33,o.z);
+    sideShape(p,sign,roundedPath(o.w-.37,.76,.08),m.glass,inner,2.33,o.z).name='Driver access door glazing';
+    box(p,.034,.25,.045,m.metal,sign*(outer+.012),1.83,o.z-.29,.012);
+   }else if(o.door){
     const leafW=o.w/2-.012;
     for(const d of [-1,1]){
      const z=o.z+d*o.w/4,w=leafW-(d===dir?.045:0);
