@@ -8,7 +8,7 @@ export function windowBox(origin,x,z,radius){const scale=111320*Math.cos(origin[
 export function localGeo(origin,x,z){return [origin[0]+x/(111320*Math.cos(origin[1]*Math.PI/180)),origin[1]+z/111320]}
 export function intersects(a,b){return a[0]<=b[2]&&a[2]>=b[0]&&a[1]<=b[3]&&a[3]>=b[1]}
 export function inside(p,b){return p[0]>=b[1]&&p[0]<=b[3]&&p[1]>=b[0]&&p[1]<=b[2]}
-export function mergeData(parts){const out={};for(const kind of ['buildings','roads','rail','places','land']){const map=new Map();for(const part of parts)for(const item of part[kind]||[])if(item.id!==undefined&&!map.has(String(item.id)))map.set(String(item.id),item);out[kind]=[...map.values()]}return out;}
+export function mergeData(parts){const out={};for(const kind of ['buildings','roads','rail','places','land']){const map=new Map();for(const part of parts)for(const item of part[kind]||[])if(item.id!==undefined){const id=kind==='buildings'?(String(item.id).match(/way-?(\d+)$/)?.[1]||String(item.id)):String(item.id);if(!map.has(id))map.set(id,item);}out[kind]=[...map.values()]}return out;}
 export const LEGACY={
 'extra085.json':[[52.557,13.395,52.574,13.425],[52.530,13.190,52.542,13.211],[52.445,13.565,52.460,13.590]],
 'extra086.json':[[52.541,13.345,52.552,13.365],[52.476,13.422,52.490,13.441],[52.503,13.482,52.516,13.503]],
@@ -26,3 +26,5 @@ export function makeLoader(fetcher=fetch){const cache=new Map();let manifestProm
  const missing=keysFor(box).some(k=>!loadedKeys.includes(k));const legacy=missing?await Promise.all(legacyPlan(box).map(file=>get(file).catch(()=>null))):[];const parts=legacy.filter(Boolean);
  return {data:mergeData([...tiles,...parts]),covered:coverageFrom(parts,loadedKeys),tiles:loadedKeys.length,source:loadedKeys.length?'Berlin-Kacheln + regionale Ergänzungen':'Vorhandene OSM-Stadtregionen'};}
 }
+
+export function clipSegment(a,b,cx,cz,r){let t0=0,t1=1;const dx=b[0]-a[0],dz=b[1]-a[1];for(const [p,q] of [[-dx,a[0]-cx+r],[dx,cx+r-a[0]],[-dz,a[1]-cz+r],[dz,cz+r-a[1]]]){if(p===0){if(q<0)return null;continue}const t=q/p;if(p<0)t0=Math.max(t0,t);else t1=Math.min(t1,t);if(t0>t1)return null}return [[a[0]+dx*t0,a[1]+dz*t0],[a[0]+dx*t1,a[1]+dz*t1]]}
