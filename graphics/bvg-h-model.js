@@ -102,16 +102,38 @@ export function createH(){
       side(d,s,windowShape(.125),m.glass,1.29,1.83,z,false,'H tapered door glazing');
      }
      box(d,.02,1.76,.018,m.rubber,s*1.318,1.83,0);
-     // Separate BVG-style visual button assemblies; exact hardware variant is not established.
-     const button=std(0x3e8449,.47);
-     for(const [x,name] of [[s*1.326,'H exterior door button'],[s*1.254,'H interior door button']]){
-      cyl(d,.043,.018,m.black,x,1.61,s*.63,'x');
-      cyl(d,.031,.023,button,x-s*(name.includes('interior')?.009:-.009),1.61,s*.63,'x').name=name;
+     // Visual reference: two circular controls near the meeting edge of a leaf.
+     // Upper control's exact function/variant is intentionally not assigned.
+     const green=std(0x279d54,.43),yellow=std(0xe9c12b,.45),dark=std(0x25282a,.36),red=std(0xb72328,.59);
+     const z=-s*.18;
+     const controls=new THREE.Group();controls.name='H passenger controls';d.add(controls);
+     for(const inside of [false,true]){
+      const normal=inside?-s:s,x=s*(inside?1.27:1.319),tag=inside?'interior':'exterior';
+      const open=cyl(controls,.047,.012,green,x,1.66,z,'x');open.name='H '+tag+' door button';
+      cyl(controls,.030,.009,yellow,x+normal*.010,1.66,z,'x');
+      const upper=cyl(controls,.043,.012,yellow,x,2.24,z,'x');upper.name='H '+tag+' upper control';
+      cyl(controls,.028,.009,dark,x+normal*.010,2.24,z,'x');
+      for(const y of [1.66])for(const k of [-1,1]){
+       bar(controls,[x+normal*.016,y+.009,z+k*.008],[x+normal*.016,y,z+k*.016],.0025,dark);
+       bar(controls,[x+normal*.016,y,z+k*.016],[x+normal*.016,y-.009,z+k*.008],.0025,dark);
+      }
      }
      box(d,.12,.025,1.58,m.steel,s*1.26,.955,0,.007,'Door threshold');
-     const alarm=new THREE.Group();alarm.name='BVG alarm handle prototype';alarm.position.set(s*1.23,2.34,-s*.91);d.add(alarm);
-     const alarmRed=std(0xb72328,.59);box(alarm,.04,.11,.09,alarmRed,0,0,0,.008);
-     const loop=add(alarm,new THREE.TorusGeometry(.035,.008,8,18),alarmRed,-s*.028,-.066,0);loop.rotation.y=Math.PI/2;
+     // A distinct alarm housing with an integrated rectangular pull loop.
+     const alarm=new THREE.Group();alarm.name='BVG alarm handle';alarm.position.set(s*1.23,2.47,-s*.94);d.add(alarm);
+     box(alarm,.04,.16,.13,red,0,0,0,.012);
+     for(const k of [-1,1])bar(alarm,[-s*.025,-.075,k*.049],[-s*.048,-.139,k*.049],.012,red);
+     bar(alarm,[-s*.048,-.139,-.049],[-s*.048,-.139,.049],.012,red);
+     const label=document.createElement('canvas');label.width=128;label.height=64;const ac=label.getContext('2d');ac.fillStyle='#b72328';ac.fillRect(0,0,128,64);ac.fillStyle='#fff4e5';ac.font='bold 34px sans-serif';ac.textAlign='center';ac.fillText('Alarm',64,42);const at=new THREE.CanvasTexture(label);at.colorSpace=THREE.SRGBColorSpace;
+     const face=add(alarm,new THREE.PlaneGeometry(.112,.056),new THREE.MeshBasicMaterial({map:at}),-s*.021,.035,0,'Alarm label');face.rotation.y=-s*Math.PI/2;
+     // Separate communication panel; form and local dimensions are estimated.
+     const speaker=new THREE.Group();speaker.name='BVG communication panel';speaker.position.set(s*1.245,1.99,-s*.94);d.add(speaker);
+     box(speaker,.022,.18,.10,m.wall,0,0,0,.008);
+     for(let k=0;k<5;k++)box(speaker,.006,.008,.063,m.black,-s*.014,.055-k*.016,0,.001);
+     // Distinct emergency release cover, visual placeholder only.
+     const cover=box(d,.026,.13,.11,red,s*1.245,2.43,s*.94,.008,'BVG emergency release cover');
+     box(d,.008,.095,.075,m.wall,s*1.229,2.43,s*.94,.003);
+     // No interactive emergency or door functionality during graphics phase.
     }else{
      panel(a,b,.95,1.66,m.yellow);panel(a,b,2.64,2.71,m.yellow);
      side(p,s,hole(rect(w,.98,.02),w-.12,.88,.07),m.black,1.318,2.15,z);
@@ -150,5 +172,5 @@ export function createH(){
  const root=new THREE.Group();root.name='BVG H97 six-car unit';
  for(let i=0;i<6;i++)car(root,i);
  for(let i=1;i<6;i++){const g=new THREE.Group();g.name='Open gangway';g.position.z=(3-i)*pitch;root.add(g);box(g,1.98,.09,.56,m.floor,0,.905,0,.015);box(g,1.98,.07,.56,m.wall,0,2.77,0,.012);for(let j=0;j<9;j++){const z=-.24+j*.06;for(const s of [-1,1])box(g,.10,1.84,.055,m.rubber,s*1.04,1.91,z,.012);box(g,2.18,.09,.055,m.rubber,0,2.83,z,.012)}for(const s of [-1,1])box(g,.035,1.75,.54,m.wall,s*.99,1.85,0,.012,'Gangway interior lining')}
- root.userData={cars:6,finish,prototype:true,exteriorRevision:3};root.updateMatrixWorld(true);return root;
+ root.userData={cars:6,finish,prototype:true,exteriorRevision:4};root.updateMatrixWorld(true);return root;
 }
