@@ -7,3 +7,9 @@
 - BR 481: https://3dmodels.org/3d-models/db-class-481-berlin-s-bahn-train/ ; BR 483/484: https://www.turbosquid.com/3d-models/3d-berlin-sbahn-station-iii-3d-model-2307075 ; hochwertige kommerzielle Kandidaten, keine Freigabe zur öffentlichen Weitergabe nachgewiesen. Nicht importiert und nicht gekauft.
 - Detaillierter DSB Vectron von Darren Wilden: https://dwinnovation.dk/dsb/docs/vectron/README.html (CC BY-NC 4.0, kein Berliner Fahrzeug; nicht Teil des Projekts). Nur Referenz für Asset-Qualität.
 - Lokaler GLB-Import: keine Übertragung auf Server. Nur Dateien mit passenden Nutzungsrechten verwenden. Alte Modelle werden nicht geladen. Keine Fahrmechanik. Originale Fahrzeuge/Führerstände und Stadtmesh fehlen.
+
+## Materialpaket 2.0a
+- https://polyhaven.com/a/gravel_stones (Amal Kumar, CC0)
+- https://polyhaven.com/a/concrete_pavement_02 (CC0)
+- https://polyhaven.com/a/sparse_grass (Amal Kumar, CC0)
+Die JPEG-Maps (Diffuse 2K/4K, Normal/Roughness 2K) und HDRI werden durch `scripts/import-graphics-lab.cjs` mit Dateitypprüfung und SHA-256-Manifest lokal gespiegelt; bis dahin versucht die neue Szene den direkten Download, ohne eine falsche Erfolgsmeldung. Das Gelände ist keine vermessene Berlin-Topografie. Das offizielle Berlin-Mesh wurde nicht importiert: die verlinkte Lizenzseite meldet Wartungsarbeiten.

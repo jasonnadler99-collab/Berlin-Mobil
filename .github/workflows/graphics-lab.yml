@@ -27,3 +27,27 @@ jobs:
           name: berlin-mobil-graphics-lab-real-render
           path: artifacts/graphics/
           if-no-files-found: warn
+
+  publish-photo-assets:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, 'Photoassets')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/import-graphics-lab.cjs
+      - name: Publish only validated licensed files
+        run: |
+          git add graphics/assets
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "Berlin Mobil graphics bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Add validated CC0 photographic material maps and HDRI"
+          git pull --rebase origin main
+          git push origin HEAD:main
