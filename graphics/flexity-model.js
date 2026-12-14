@@ -95,7 +95,7 @@ export function createFlexity(variant='F8Z'){
    const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;const o=add(panel,new THREE.PlaneGeometry(.43,.21),new THREE.MeshBasicMaterial({map:tex}),x,0,-.093,'Cab screen');o.rotation.y=Math.PI
   }
   for(const x of [-.31,-.15,.59,.75])for(const y of [-.08,.06])cyl(panel,.025,.024,y>0?m.green:m.steel,x,y,-.066,'z');
-  bar(g,[-.48,1.10,-.62],[-.48,1.30,-.71],.024,m.steel);box(g,.09,.07,.08,m.black,-.48,1.30,-.71,.02,'Driving controller');
+  const pivot=new THREE.Group();pivot.name='Controller pivot';pivot.position.set(-.48,1.10,-.62);pivot.userData.cabDrag='power';g.add(pivot);bar(pivot,[0,0,0],[0,.20,-.09],.024,m.steel).userData.cabDrag='power';box(pivot,.09,.07,.08,m.black,0,.20,-.09,.02,'Driving controller').userData.cabDrag='power';
   box(g,.25,.19,.32,m.black,-.75,1.13,-.82,.035,'Controller base');
   box(g,.07,.29,.05,m.black,.98,1.89,-1.20,.025,'Cab communication handset');
   cyl(g,.19,.32,m.frame,0,.60,-1.04);box(g,.47,.12,.43,fabric,0,.82,-1.04,.05);box(g,.47,.59,.13,fabric,0,1.15,-1.24,.05);box(g,.30,.15,.11,fabric,0,1.50,-1.24,.035,'Driver headrest');for(const s of [-1,1]){box(g,.07,.13,.31,m.black,s*.27,.99,-1.03,.024);box(g,.055,.20,.07,m.frame,s*.27,.90,-1.19,.015)}

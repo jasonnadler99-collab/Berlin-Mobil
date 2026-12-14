@@ -159,7 +159,7 @@ export function createBR483Fleet(){
    const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;const screen=add(panel,new THREE.PlaneGeometry(.51,.24),new THREE.MeshBasicMaterial({map:tex}),x,.015,-.118,'Driver display');screen.rotation.y=Math.PI;
   }
   for(const x of [-1.12,.67,.83,.99,1.13])for(const y of [-.10,.035,.15])cyl(panel,.034,.025,y===.15?m.tail:m.steel,x,y,-.07,'z');
-  box(g,.48,.08,.28,m.black,.34,1.81,-.55,.03);bar(g,[.34,1.84,-.55],[.34,2.04,-.66],.021,m.steel);box(g,.07,.08,.09,m.black,.34,2.04,-.66,.025);
+  box(g,.48,.08,.28,m.black,.34,1.81,-.55,.03);const pivot=new THREE.Group();pivot.name='Controller pivot';pivot.position.set(.34,1.84,-.55);pivot.userData.cabDrag='power';g.add(pivot);bar(pivot,[0,0,0],[0,.20,-.11],.021,m.steel).userData.cabDrag='power';box(pivot,.07,.08,.09,m.black,0,.20,-.11,.025,'Controller grip').userData.cabDrag='power';
   cyl(g,.23,.12,m.frame,.27,1.06,-1.36);cyl(g,.08,.32,m.steel,.27,1.28,-1.36);box(g,.55,.13,.52,m.seatback,.27,1.48,-1.36,.06);box(g,.55,.66,.15,m.seatback,.27,1.87,-1.62,.06);
   box(g,2.6,.06,1.72,m.wall,0,3.19,-1.18,.02,'Recessed cab ceiling');box(g,.72,.024,.20,m.light,0,3.15,-1.18,.01);
  }

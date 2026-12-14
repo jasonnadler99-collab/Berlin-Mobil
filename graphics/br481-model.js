@@ -199,8 +199,7 @@ export function createBR481(){
    // Controls rendered as physical objects only; no driving simulation.
    box(inside,.48,.035,.32,teal,.48,1.78,-.04,.045);
    for(const x of [.33,.60]){
-    const lever=bar(inside,[x,1.80,-.04],[x,2.04,-.19],.018,m.metal);lever.name='Controller lever';
-    box(inside,.056,.12,.068,black,x,2.04,-.19,.025);
+    const pivot=new THREE.Group();pivot.name='Controller pivot';pivot.position.set(x,1.80,-.04);pivot.userData.cabDrag='power';inside.add(pivot);const lever=bar(pivot,[0,0,0],[0,.24,-.15],.018,m.metal);lever.name='Controller lever';lever.userData.cabDrag='power';const grip=box(pivot,.056,.12,.068,black,0,.24,-.15,.025);grip.name='Controller grip';grip.userData.cabDrag='power';
    }
    for(const x of [-.86,-.65,-.44,.91]){cylinder(inside,.033,.033,.019,m.metal,x,1.78,-.19,'y',24);cylinder(inside,.024,.024,.022,teal,x,1.79,-.19,'y',24)}
    cylinder(fascia,.05,.05,.02,m.tail,-1.16,.145,-.057,'z',24);

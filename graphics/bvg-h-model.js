@@ -57,7 +57,7 @@ export function createH(){
   box(g,2.20,.17,.55,m.frame,0,1.54,-.27,.04);
   box(g,1.94,.30,.10,m.black,0,1.76,-.10,.03);
   for(const x of [-.60,0,.60])box(g,.43,.20,.025,m.steel,x,1.79,-.17,.012);
-  bar(g,[.35,1.63,-.44],[.35,1.87,-.54],.02,m.steel);box(g,.07,.07,.08,m.black,.35,1.87,-.54,.02);
+  const pivot=new THREE.Group();pivot.name='Controller pivot';pivot.position.set(.35,1.63,-.44);pivot.userData.cabDrag='power';g.add(pivot);bar(pivot,[0,0,0],[0,.24,-.10],.02,m.steel).userData.cabDrag='power';box(pivot,.07,.07,.08,m.black,0,.24,-.10,.02,'Controller grip').userData.cabDrag='power';
   cyl(g,.18,.35,m.frame,.20,1.13,-1.15);box(g,.48,.13,.48,m.black,.20,1.37,-1.15,.06);box(g,.47,.56,.14,m.black,.20,1.69,-1.36,.06);
   box(g,2.1,.05,1.72,m.wall,0,2.95,-1.12,.02);
  }
