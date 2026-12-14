@@ -3,7 +3,7 @@ import {rigNPC} from './npc-rig.js?v=4';
 import {MOBILITY_AIDS,createMobilityAid} from './npc-aids.js?v=3';
 import {NPC_ITEMS,NPC_SEASONS,addNPCItem} from './npc-accessories.js?v=1';
 import {batchNPC} from './npc-batch.js?v=1';
-import {JOBS} from './world-rules.mjs?v=1';
+import {JOBS} from './world-rules.mjs?v=2';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 // Independent procedural character meshes. No externally licensed meshes or real-person likenesses.
 export const NPC_OPTIONS=Object.freeze({
@@ -88,7 +88,10 @@ export function createNPC(input={},detail='high',withRig=true){
   if(!low){tube(root,pantsSeam,[[s*(legX+.040*H),ankle,0],[s*(legX+.045*H),knee,0],[s*(legX+.058*H),hip-H*.02,0]],H*.0012,'Trouser seam');if(p.trousers==='cargo')box(root,pantsSeam,s*(legX+.041*H),hip-H*.145,.01,H*.016,H*.065,H*.077,H*.008,'Cargo pocket');for(let j=0;j<3;j++)box(root,sole,s*legX*.94,H*.075-j*H*.003,H*.045+j*H*.013,H*.039,H*.004,H*.004,H*.001,'Shoe lace')}
  }
  // Original stylised occupational clothing: separate company palettes and readable role badges.
- if(uniform){const patch=document.createElement('canvas');patch.width=256;patch.height=96;const ctx=patch.getContext('2d');ctx.fillStyle=p.profession.startsWith('bvg')?'#f0cd30':p.profession.startsWith('sbahn')?'#238345':'#f1f1ec';ctx.fillRect(0,0,256,96);ctx.fillStyle=p.profession.startsWith('sbahn')?'#fff':p.profession.startsWith('db')?'#a12032':'#1c2630';ctx.font='bold 34px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(job.employer,128,48);const tex=new THREE.CanvasTexture(patch);tex.colorSpace=THREE.SRGBColorSpace;add(root,new THREE.PlaneGeometry(H*.075,H*.028),new THREE.MeshBasicMaterial({map:tex}),-torsoW*.53,chestY,depth*.96,'Employer patch');if(['technician','cleaner','rescue','bvg_security'].includes(p.profession))for(const y of [waist+.025,chestY-.065])loft(root,trim,[[y-.009,0,0,torsoW*.85,depth*.93],[y+.009,0,0,torsoW*.85,depth*.93]],'Workwear stripe');}
+ if(uniform){const patch=document.createElement('canvas');patch.width=256;patch.height=96;const ctx=patch.getContext('2d');ctx.fillStyle=p.profession.startsWith('bvg')?'#f0cd30':p.profession.startsWith('sbahn')?'#238345':'#f1f1ec';ctx.fillRect(0,0,256,96);ctx.fillStyle=p.profession.startsWith('sbahn')?'#fff':p.profession.startsWith('db')?'#a12032':'#1c2630';ctx.font='bold 32px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(job.employer,128,34,238);ctx.font='18px sans-serif';ctx.fillText(job.label.split(' · ').at(-1),128,72,238);const tex=new THREE.CanvasTexture(patch);tex.colorSpace=THREE.SRGBColorSpace;add(root,new THREE.PlaneGeometry(H*.075,H*.028),new THREE.MeshBasicMaterial({map:tex}),-torsoW*.53,chestY,depth*.96,'Employer patch');if(['technician','cleaner','rescue','bvg_security','db_security','track_worker'].includes(p.profession))for(const y of [waist+.025,chestY-.065])loft(root,trim,[[y-.009,0,0,torsoW*.85,depth*.93],[y+.009,0,0,torsoW*.85,depth*.93]],'Workwear stripe');}
+ // Role-specific garments, not merely recoloured civilian tops.
+ if(uniform&&p.profession.startsWith('db')&&p.profession!=='db_security'||p.profession.startsWith('sbahn')){const shirt=std(0xe5e6e3,.91);for(const s of [-1,1]){const lapel=box(root,shirt,s*H*.026,shoulder-H*.038,depth*.85,H*.043,H*.073,H*.008,H*.002,'Uniform shirt collar');lapel.rotation.z=s*.30}box(root,trim,0,chestY+.025,depth*1.01,H*.023,H*.083,H*.010,H*.003,'Uniform tie');}
+ if(uniform&&p.profession==='track_worker'){for(const s of [-1,1])box(root,trim,s*torsoW*.55,chestY-.015,depth*.97,H*.025,H*.16,H*.009,H*.002,'Reflective vest strap');}
  // Outerwear seams, collar and pockets.
  if(!low){
   const z=depth*.94;

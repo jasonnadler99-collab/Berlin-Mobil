@@ -12,9 +12,13 @@ export const JOBS=Object.freeze({
  bvg_driver:{label:'BVG · Fahrdienst',employer:'BVG',top:0x233d60,accent:0xf0cd30,pants:0x243650},
  bvg_service:{label:'BVG · Kundenservice',employer:'BVG',top:0x314b6b,accent:0xf0cd30,pants:0x26374a},
  bvg_security:{label:'BVG · Sicherheit',employer:'BVG',top:0x182b42,accent:0xe5cc39,pants:0x26313b},
- sbahn_driver:{label:'S-Bahn Berlin · Fahrdienst',employer:'S-Bahn',top:0x263b58,accent:0x238345,pants:0x2b3546},
+ sbahn_driver:{label:'S-Bahn Berlin · Fahrdienst',employer:'S-Bahn',top:0x263b58,accent:0x793746,pants:0x2b3546},
  db_driver:{label:'DB · Fernverkehr Fahrdienst',employer:'DB',top:0x25354b,accent:0x833343,pants:0x202c40},
  db_service:{label:'DB · Zugbegleitung',employer:'DB',top:0x64313d,accent:0x283b53,pants:0x25364e},
+ sbahn_service:{label:'S-Bahn Berlin · Kundenservice',employer:'S-Bahn',top:0x293d55,accent:0x793746,pants:0x25364e},
+ db_security:{label:'DB · Sicherheit',employer:'DB Sicherheit',top:0x242c37,accent:0x9a9da0,pants:0x222a31},
+ station_staff:{label:'Bahnhof · Aufsicht',employer:'Bahnhof',top:0x263b58,accent:0x793746,pants:0x26364b},
+ track_worker:{label:'Gleisbau · Warnkleidung',employer:'Gleisbau',top:0xd77920,accent:0xdedfd5,pants:0x42484b},
  technician:{label:'Werkstatt · Technik',employer:'Technik',top:0x3c474f,accent:0xe6a43b,pants:0x3a424a},
  cleaner:{label:'Reinigung',employer:'Service',top:0x427c77,accent:0xc2ded5,pants:0x3b4149},
  police:{label:'Polizei (Spielmodell)',employer:'Polizei',top:0x24374a,accent:0x82a1b3,pants:0x263745},
@@ -33,4 +37,4 @@ export function linePath(collection,type,network,line){
  return {network,line,points,dist,length:dist.at(-1),origin};
 }
 export function samplePath(path,d){d=Math.max(0,Math.min(path.length,d));let lo=0,hi=path.dist.length-1;while(hi-lo>1){let m=(lo+hi)>>1;if(path.dist[m]<=d)lo=m;else hi=m}const a=path.points[lo],b=path.points[hi],t=(d-path.dist[lo])/Math.max(.0001,path.dist[hi]-path.dist[lo]);return {x:a[0]+(b[0]-a[0])*t,z:a[1]+(b[1]-a[1])*t,yaw:Math.atan2(b[0]-a[0],b[1]-a[1])}}
-export function advanceWalker(state,dx,dz,canOccupy){const steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.075));for(let i=0;i<steps;i++){const x=state.x+dx/steps,z=state.z+dz/steps;if(canOccupy(x,state.z))state.x=x;if(canOccupy(state.x,z))state.z=z}return state}
+export function advanceWalker(state,dx,dz,canOccupy){if(!Number.isFinite(dx)||!Number.isFinite(dz))return state;const length=Math.hypot(dx,dz);if(length>150){dx*=150/length;dz*=150/length}const steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.05));for(let i=0;i<steps;i++){const x=state.x+dx/steps,z=state.z+dz/steps;if(canOccupy(x,state.z))state.x=x;if(canOccupy(state.x,z))state.z=z}return state}
