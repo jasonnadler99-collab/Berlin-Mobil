@@ -17,8 +17,11 @@ concurrency:
 jobs:
   import:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Import official scheduled data
         env:
           REQUESTED_DATE: ${{ inputs.service_date }}
