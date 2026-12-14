@@ -32,6 +32,7 @@ jobs:
           node tests/091.cjs
           node tests/092.cjs
           node tests/093.cjs
+          node tests/094.cjs
           node --check scripts/import-world091.cjs
           node --check scripts/import-audio091.cjs
           node --check scripts/import-audio090.cjs
