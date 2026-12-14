@@ -35,6 +35,8 @@ jobs:
           node tests/094.cjs
           node tests/career.mjs
           node tests/control-input.mjs
+          node tests/city-stream.mjs
+          python3 -m py_compile scripts/import-city-tiles.py
           node --check scripts/import-world091.cjs
           node --check scripts/import-audio091.cjs
           node --check scripts/import-audio090.cjs

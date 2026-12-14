@@ -1,0 +1,39 @@
+name: Berlin Mobil city-wide OSM import
+on:
+  push:
+    branches: [main]
+    paths: ['scripts/import-city-tiles.py','.github/workflows/berlin-city-import.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: berlin-city-import
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install osmium
+      - name: Download public Berlin extract
+        run: curl --fail --location --retry 3 --max-time 240 -o /tmp/berlin.osm.pbf https://download.geofabrik.de/europe/germany/berlin-latest.osm.pbf
+      - name: Build and validate static tiles
+        run: python scripts/import-city-tiles.py /tmp/berlin.osm.pbf /tmp/city-tiles
+      - name: Publish only complete snapshot
+        run: |
+          rm -rf assets/osm/city-tiles
+          mkdir -p assets/osm
+          mv /tmp/city-tiles assets/osm/city-tiles
+          git add assets/osm/city-tiles
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "Berlin Mobil geodata bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Publish validated city-wide Berlin OSM tiles (ODbL)"
+          git pull --rebase origin main
+          git push origin HEAD:main
