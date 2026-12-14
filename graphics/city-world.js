@@ -63,7 +63,8 @@ export function makeRouteScenery(path,scene){
   if(!data.covered(geo)){chunk?.dispose();chunk=null;center={x,z};Object.assign(stats,{buildings:0,stations:0,source:'Keine Stadtgeodaten an diesem Streckenpunkt'});return false}
   const next=buildWindow(path.line,group,path.origin,{x,z},data.data,data.covered,480,path);if(disposed){next.dispose();return false;}const old=chunk;chunk=next;center={x,z};Object.assign(stats,next.stats,{source:data.source});old?.dispose();return true;
  }
+ async function prepare(x,z){if(disposed)return false;stats.loading=true;try{return await rebuild(x,z)}catch(e){stats.source='Stadtumgebung konnte nicht geladen werden: '+e.message;return false}finally{stats.loading=false}}
  function update(x,z,dt){clock+=dt;chunk?.tick(dt);if(disposed||pending||clock<retry||center&&Math.hypot(x-center.x,z-center.z)<180)return;
   stats.loading=true;pending=rebuild(x,z).catch(e=>{stats.source='Stadtumgebung nicht verfügbar';retry=clock+5;return false}).finally(()=>{pending=null;stats.loading=false});}
- return {group,stats,update,dispose(){disposed=true;chunk?.dispose();scene.remove(group)}};
+ return {group,stats,prepare,update,dispose(){disposed=true;chunk?.dispose();scene.remove(group)}};
 }
