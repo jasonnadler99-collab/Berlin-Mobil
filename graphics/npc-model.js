@@ -1,12 +1,13 @@
 import * as THREE from 'three';
-import {rigNPC} from './npc-rig.js?v=1';
+import {rigNPC} from './npc-rig.js?v=2';
+import {MOBILITY_AIDS,createMobilityAid} from './npc-aids.js?v=1';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 // Independent procedural character meshes. No externally licensed meshes or real-person likenesses.
 export const NPC_OPTIONS=Object.freeze({
  age:['child','teen','adult','senior'],build:['slim','regular','broad'],skin:['fair','light','olive','tan','brown','deep'],
  hair:['short','waves','long','bun','buzz','bald','curly','parted'],hairColor:['dark','brown','blond','red','grey'],
  top:['jacket','hoodie','shirt','sweater','coat','cardigan'],topColor:['navy','olive','sand','black','red','blue','grey'],
- trousers:['jeans','chinos','cargo','joggers'],shoes:['sneakers','boots','loafers'],bag:['none','backpack','handbag'],glasses:['none','round','square'],beard:['none','stubble','short'],expression:['neutral','smile','tired']
+ trousers:['jeans','chinos','cargo','joggers'],shoes:['sneakers','boots','loafers'],bag:['none','backpack','handbag'],glasses:['none','round','square'],beard:['none','stubble','short'],expression:['neutral','smile','tired'],aid:MOBILITY_AIDS
 });
 const skinColors={fair:0xe9b99c,light:0xd9a181,olive:0xbb8b66,tan:0xa87851,brown:0x855536,deep:0x593a2c};
 const hairColors={dark:0x241d19,brown:0x58402c,blond:0xb79a64,red:0x8e482c,grey:0xa8a7a3};
@@ -36,7 +37,7 @@ export function createNPC(input={},detail='high',withRig=true){
  const high=detail==='high',medium=detail==='medium',low=detail==='low',segments=high?28:medium?12:7;
  const H=p.height,build={slim:.90,regular:1,broad:1.13}[p.build],child=p.age==='child',senior=p.age==='senior';
  const headH=H*({child:.185,teen:.151,adult:.137,senior:.139}[p.age]),chin=H-headH,shoulder=chin-H*.048,hip=H*(child?.47:.52),waist=H*.615,knee=H*.276;
- const root=new THREE.Group();root.name='NPC '+p.id;root.userData={profile:p,detail,revision:3,staticPose:true};
+ const root=new THREE.Group();root.name='NPC '+p.id;root.userData={profile:p,detail,revision:4,staticPose:true};
  const std=(color,roughness=.85)=>new THREE.MeshStandardMaterial({color,roughness,metalness:0});
  const skin=std(skinColors[p.skin],.74),lip=std(new THREE.Color(skinColors[p.skin]).lerp(new THREE.Color(0x9e514d),.34),.75),hair=std(hairColors[p.hairColor],.79),cloth=std(clothColors[p.topColor],.94),trim=std(new THREE.Color(clothColors[p.topColor]).multiplyScalar(.72),.91),seam=std(new THREE.Color(clothColors[p.topColor]).multiplyScalar(.82),.94),pants=std({jeans:0x344c60,chinos:0x837665,cargo:0x4c5149,joggers:0x53545b}[p.trousers],.94),pantsSeam=std(new THREE.Color(pants.color).multiplyScalar(.73),.92),shoe=std(p.shoes==='boots'?0x3b342e:0x393e43,.86),sole=std(p.shoes==='boots'?0x242323:0xc2c3bd,.93),eyeWhite=std(0xe4e1d8,.45),iris=std(p.face%3===0?0x51402c:p.face%3===1?0x506775:0x5d6750,.41),pupil=std(0x151718,.42),dark=std(0x292b2d,.79),bagMat=std(0x3f454a,.95),metal=new THREE.MeshStandardMaterial({color:0x797d80,roughness:.48,metalness:.55});
  // Original procedural material maps, generated once per character and disposed with it.
@@ -125,14 +126,20 @@ export function createNPC(input={},detail='high',withRig=true){
  if(p.glasses!=='none'&&!low){for(const s of [-1,1]){const x=s*.148*headH,y=.55*headH,z=fz(s*.148,.55,.048);if(p.glasses==='round'){const o=add(head,new THREE.TorusGeometry(.093*headH,.008*headH,6,high?24:12),dark,x,y,z,'Glasses frame');o.scale.y=.74}else{tube(head,dark,[[x-.10*headH,y-.064*headH,z],[x+.10*headH,y-.064*headH,z],[x+.10*headH,y+.064*headH,z],[x-.10*headH,y+.064*headH,z],[x-.10*headH,y-.064*headH,z]],.008*headH,'Glasses frame')}tube(head,dark,[[x+s*.093*headH,y,z],[s*.33*headH,y,-.015*headH]],.006*headH,'Glasses temple')}tube(head,dark,[[-.055*headH,.56*headH,fz(0,.56,.05)],[0,.575*headH,fz(0,.575,.05)],[.055*headH,.56*headH,fz(0,.56,.05)]],.006*headH,'Glasses bridge')}
  if(p.bag==='backpack'){box(root,bagMat,0,waist+H*.045,-depth-H*.045,H*.19*build,H*.25,H*.10,H*.032,'Backpack');if(!low){box(root,trim,0,waist-H*.015,-depth-H*.096,H*.15,H*.08,H*.012,H*.01,'Backpack pocket');for(const s of [-1,1])tube(root,bagMat,[[s*torsoW*.65,shoulder-H*.02,-depth*.65],[s*torsoW*.74,shoulder-H*.02,depth*.45],[s*torsoW*.76,chestY,depth],[s*torsoW*.72,waist,depth*.82]],H*.008,'Backpack strap')}}
  if(p.bag==='handbag'){box(root,bagMat,torsoW*1.37,hip-H*.045,0,H*.14,H*.15,H*.07,H*.02,'Handbag');if(!low)tube(root,bagMat,[[torsoW*1.42,hip+H*.03,.02],[torsoW*.83,shoulder-H*.01,.03],[torsoW*1.03,waist,-.04],[torsoW*1.42,hip+H*.03,-.02]],H*.006,'Shoulder strap')}
- root.updateMatrixWorld(true);if(withRig)rigNPC(root,{H,hip,shoulder,chin,shoulderX,armLength,hipW,knee});return root;
+ root.updateMatrixWorld(true);if(withRig){rigNPC(root,{H,hip,shoulder,chin,shoulderX,armLength,hipW,knee});if(p.aid!=='none')root.add(createMobilityAid(p.aid,H,hip,detail))}return root;
+}
+export function randomNPC(seed=1){
+ let state=(Number(seed)>>>0)||1;const next=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296},pick=arr=>arr[Math.floor(next()*arr.length)];
+ const p={...pick(NPC_PRESETS),id:'random',name:'Zufällige Person'};for(const [k,values] of Object.entries(NPC_OPTIONS))p[k]=pick(values);
+ const range={child:[1.08,1.42],teen:[1.45,1.83],adult:[1.48,1.96],senior:[1.45,1.85]}[p.age];p.height=Math.round((range[0]+next()*(range[1]-range[0]))*100)/100;p.face=Math.floor(next()*12);
+ if(next()<.88)p.aid='none';if(p.age==='child'&&p.aid==='stroller')p.aid='none';return normalizeNPC(p);
 }
 export function meshStats(root){let meshes=0,triangles=0;root.traverse(o=>{if(o.isMesh){meshes++;triangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3}});return {meshes,triangles:Math.round(triangles)}}
 export function disposeNPC(root){const gs=new Set(),ms=new Set();root.traverse(o=>{if(o.isMesh){gs.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material])ms.add(m)}});root.userData.rig?.skeleton.dispose();for(const g of gs)g.dispose();const textures=new Set();for(const m of ms){for(const key of ['map','bumpMap','normalMap','roughnessMap'])if(m[key])textures.add(m[key]);m.dispose()}for(const t of textures)t.dispose()}
 export function createNPCCrowd(count=24){
  count=Math.max(1,Math.min(60,Math.floor(Number(count)||24)));const root=new THREE.Group();root.name='NPC crowd';
  // Templates shared between clones. Every instance uses medium/low LOD; close individual preview uses high.
- const templates=NPC_PRESETS.map(p=>[createNPC(p,'medium',false),createNPC(p,'low',false)]);
+ const templates=NPC_PRESETS.map((p,i)=>{const q=i%2?p:{...randomNPC(i+193),aid:'none'};const a=[createNPC(q,'medium',false),createNPC(q,'low',false)];for(const g of a)g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});return a});
  for(let i=0;i<count;i++){const lod=new THREE.LOD(),[mid,far]=templates[i%templates.length];lod.addLevel(mid.clone(true),0);lod.addLevel(far.clone(true),5.5,.10);lod.position.set((i%6-2.5)*1.03,0,Math.floor(i/6)*1.22-1.7);lod.rotation.y=((i*137)%360-180)*Math.PI/180;root.add(lod)}
  root.userData={count,templates,detail:'auto'};root.updateMatrixWorld(true);return root;
 }

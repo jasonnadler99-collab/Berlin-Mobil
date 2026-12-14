@@ -23,11 +23,12 @@ export function rigNPC(root,D){
 }
 export function poseNPC(root,action='idle',time=0){
  const r=root.userData.rig;if(!r||!NPC_ACTIONS.includes(action))return false;
- const b=r.byName;for(const j of r.skeleton.bones)j.rotation.set(0,0,0);b.pelvis.position.y=r.hip;root.position.z=0;
- const t=Number.isFinite(time)?time:0,w=Math.sin(t*Math.PI*2/1.1),op=Math.sin(t*Math.PI*2/1.1+Math.PI);
+ const b=r.byName;for(const j of r.skeleton.bones)j.rotation.set(0,0,0);b.pelvis.position.y=r.hip;root.position.z=0;root.rotation.y=0;
+ const aid=root.userData.profile.aid;const t=Number.isFinite(time)?time:0,w=Math.sin(t*Math.PI*2/1.1),op=Math.sin(t*Math.PI*2/1.1+Math.PI);
  if(['walk','board','exit'].includes(action)){for(const [k,v] of [['L',w],['R',op]]){b['thigh'+k].rotation.x=-v*.38;b['shin'+k].rotation.x=Math.max(0,-v)*.68;b['foot'+k].rotation.x=-Math.max(0,-v)*.24;b['upperArm'+k].rotation.x=v*.26;b['forearm'+k].rotation.x=-.16}b.pelvis.position.y+=Math.abs(w)*.015;root.position.z=action==='board'?Math.min(1.0,Math.max(0,t/2.5)):action==='exit'?-Math.min(1.0,Math.max(0,t/2.5)):0}
  else if(action==='sit'){const u=THREE.MathUtils.smoothstep(t,0,1.3);b.pelvis.position.y=r.hip*(1-.45*u);b.spine.rotation.x=.10*u;for(const k of ['L','R']){b['thigh'+k].rotation.x=-1.52*u;b['shin'+k].rotation.x=1.52*u;b['upperArm'+k].rotation.x=-.22*u;b['forearm'+k].rotation.x=-.65*u}}
  else if(action==='hold'){b.upperArmR.rotation.z=.45;b.upperArmR.rotation.x=-1.65;b.forearmR.rotation.x=-.62;b.handR.rotation.x=.18;b.spine.rotation.z=.025*Math.sin(t*2)}
  else{b.spine.rotation.z=.008*Math.sin(t*1.4);b.neck.rotation.y=.045*Math.sin(t*.8)}
+ if(aid==='wheelchair'){b.pelvis.position.y=r.hip*.55;for(const k of ['L','R']){b['thigh'+k].rotation.x=-1.52;b['shin'+k].rotation.x=1.52;b['upperArm'+k].rotation.x=-.30;b['forearm'+k].rotation.x=-.72}b.spine.rotation.x=.025;}else if(['rollator','stroller'].includes(aid)){for(const k of ['L','R']){b['upperArm'+k].rotation.x=-.75;b['forearm'+k].rotation.x=-.70}b.spine.rotation.x=.08;}else if(aid==='cane'){b.upperArmR.rotation.x=-.12;b.forearmR.rotation.x=-.36;}
  root.updateMatrixWorld(true);r.skeleton.update();return true;
 }
