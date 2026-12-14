@@ -8,7 +8,7 @@ export function windowBox(origin,x,z,radius){const scale=111320*Math.cos(origin[
 export function localGeo(origin,x,z){return [origin[0]+x/(111320*Math.cos(origin[1]*Math.PI/180)),origin[1]+z/111320]}
 export function intersects(a,b){return a[0]<=b[2]&&a[2]>=b[0]&&a[1]<=b[3]&&a[3]>=b[1]}
 export function inside(p,b){return p[0]>=b[1]&&p[0]<=b[3]&&p[1]>=b[0]&&p[1]<=b[2]}
-export function mergeData(parts){const out={};for(const kind of ['buildings','roads','rail','places','land']){const map=new Map();for(const part of parts)for(const item of part[kind]||[])if(item.id!==undefined){const id=kind==='buildings'?(String(item.id).match(/way-?(\d+)$/)?.[1]||String(item.id)):String(item.id);if(!map.has(id))map.set(id,item);}out[kind]=[...map.values()]}return out;}
+export function mergeData(parts){const out={};for(const kind of ['buildings','roads','rail','places','land','platforms']){const map=new Map();for(const part of parts)for(const item of part[kind]||[])if(item.id!==undefined){const id=kind==='buildings'?(String(item.id).match(/way-?(\d+)$/)?.[1]||String(item.id)):String(item.id);if(!map.has(id))map.set(id,item);}out[kind]=[...map.values()]}return out;}
 export const LEGACY={
 'extra085.json':[[52.557,13.395,52.574,13.425],[52.530,13.190,52.542,13.211],[52.445,13.565,52.460,13.590]],
 'extra086.json':[[52.541,13.345,52.552,13.365],[52.476,13.422,52.490,13.441],[52.503,13.482,52.516,13.503]],

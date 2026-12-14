@@ -2,7 +2,7 @@ name: Berlin Mobil city-wide OSM import
 on:
   push:
     branches: [main]
-    paths: ['scripts/import-city-tiles.py','.github/workflows/berlin-city-import.yml']
+    paths: ['scripts/import-city-tiles.py','scripts/city_route_catalog.py','.github/workflows/berlin-city-import.yml']
   workflow_dispatch:
 permissions:
   contents: write
