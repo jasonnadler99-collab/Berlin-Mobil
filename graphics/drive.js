@@ -5,13 +5,13 @@ import {PROFILES,STOPS,createOperation,stepOperation,summary,setLever,releaseDoo
 import {createNPC,NPC_PRESETS,disposeNPC} from './npc-model.js?v=9';
 import {SERVICE} from './world-rules.mjs?v=2';
 import {makeWalkSpace} from './walk-space.js?v=3';
-import {makeLinePreview} from './line-preview.js?v=9';
+import {makeLinePreview} from './line-preview.js?v=10';
 import {makeStationWorld} from './station-world.js?v=2';
 import {createDuty,dutyAction,updateDuty,crossingAllowed,supervision} from './gameplay.mjs?v=2';
 import {makeSoundscape} from './soundscape.js?v=1';
 import {createDynamics,bodyDynamics,adhesion} from './dynamics.mjs?v=2';
 import {makeVehicleMotion} from './vehicle-motion.js?v=5';
-import {makeCity} from './city-world.js?v=10';
+import {makeCity} from './city-world.js?v=11';
 import {REGIONS,validateSettings,validateSave} from './city-rules.mjs';
 import {fetchSchedule,lineStops,departures} from './timetable.mjs';
 import {createMotion,resetMotion,movePlayer,analogStick} from './movement.mjs?v=2';
