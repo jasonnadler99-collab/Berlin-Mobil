@@ -1,0 +1,3 @@
+# Spielentwicklung 1.0.3 – Trainingskarriere
+
+Drei fiktive Trainingsaufträge nutzen die bestehende 540-m-Strecke und alle fünf Fahrzeugmodelle. Die nasse Fahrfläche beeinflusst die vorhandene Haftungsphysik; der Fahrplandienst hat engere Sollzeiten. Die Bewertung berücksichtigt verspätete Türöffnung, starke Beschleunigung, Notbremsungen und nicht abgefertigte Fahrgäste. XP, Rang, Bestwerte und Fahrgastzahlen werden lokal gespeichert. Alte Trainingsstatistiken bleiben unverändert. Kein Onlinekonto, keine echte Linienfahrt und keine Fortsetzung aktiver Karriereaufträge aus alten Positionsspielständen. Automatisierte Regeltests und Browser-Smoke-Test sind ergänzt.
