@@ -29,13 +29,23 @@ jobs:
         run: python scripts/import-city-tiles.py /tmp/berlin.osm.pbf /tmp/city-tiles
       - name: Publish only complete snapshot
         run: |
-          rm -rf assets/osm/city-tiles
-          mkdir -p assets/osm
-          mv /tmp/city-tiles assets/osm/city-tiles
-          git add assets/osm/city-tiles
-          if git diff --cached --quiet; then exit 0; fi
+          set -euo pipefail
+          test -s /tmp/city-tiles/manifest.json
+          test -s /tmp/city-tiles/routes.json
           git config user.name "Berlin Mobil geodata bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Publish validated city-wide Berlin OSM tiles (ODbL)"
-          git pull --rebase origin main
-          git push origin HEAD:main
+          # Only replace generated tiles, never overwrite concurrent code updates.
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git reset --hard origin/main
+            rm -rf assets/osm/city-tiles
+            mkdir -p assets/osm/city-tiles
+            cp -a /tmp/city-tiles/. assets/osm/city-tiles/
+            git add assets/osm/city-tiles
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m "Publish validated city-wide Berlin OSM tiles (ODbL)"
+            if git push origin HEAD:main; then exit 0; fi
+            sleep "$((attempt * 3))"
+          done
+          echo "Could not publish snapshot after five concurrent-update retries" >&2
+          exit 1
