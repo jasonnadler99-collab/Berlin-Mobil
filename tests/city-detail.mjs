@@ -1,4 +1,6 @@
-import assert from 'node:assert/strict';import {spatialIndex,footprint,roadStyle,nearestPlace,buildingTone,buildingHeight} from '../graphics/city-detail.mjs';
+import assert from 'node:assert/strict';import {spatialIndex,footprint,roadStyle,nearestPlace,buildingTone,buildingHeight,buildingVertical} from '../graphics/city-detail.mjs';
 const a=footprint([[[0,0],[20,0],[20,20],[0,20],[0,0]]]),b=footprint([[[80,80],[90,80],[90,90],[80,90],[80,80]]]),idx=spatialIndex([a,b]);assert(idx(1,1).includes(a));assert(!idx(1,1).includes(b));assert.equal(roadStyle({highway:'primary',lanes:'4'}).width,12.4);assert.equal(roadStyle({highway:'residential',width:'8.2'}).width,8.2);assert.equal(roadStyle({highway:'cycleway'}).cycle,true);assert.equal(nearestPlace([{name:'Halt',x:3,z:4}],0,0).distance,5);assert.equal(nearestPlace([{name:'Halt',x:300,z:0}],0,0),null);assert.equal(buildingTone('123'),buildingTone('123'));console.log('City facade, road tags and spatial lookup rules passed');
 
 assert.equal(buildingHeight({h:9,tags:{height:'18 m'}}),18);assert.equal(buildingHeight({h:9,tags:{'building:levels':'5'}}),15);assert.equal(buildingHeight({h:9,tags:{building:'garage'}}),3);assert.equal(buildingHeight({h:9,tags:{building:'house'}}),6);assert.equal(buildingHeight({h:110}),110);
+
+assert.deepEqual(buildingVertical({n:'roof',h:9}),{base:4.5,top:4.8});assert.deepEqual(buildingVertical({h:12,tags:{building:'apartments'}}),{base:0,top:12});assert.deepEqual(buildingVertical({h:12,tags:{height:'12',min_height:'5'}}),{base:5,top:12});
