@@ -25,7 +25,7 @@ export function createBR483Fleet(){
  const roofCross=[[-1.57,3.25],[-1.46,3.40],[-1.25,3.49],[-.72,3.55],[0,3.57],[.72,3.55],[1.25,3.49],[1.46,3.40],[1.57,3.25]];
  function skin(p,a,b,mat,name){const v=[],ix=[];for(let i=0;i<a.length;i++)v.push(...a[i],...b[i]);for(let i=0;i<a.length-1;i++){const j=i*2;ix.push(j,j+1,j+2,j+2,j+1,j+3)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();return add(p,g,mat,0,0,0,name)}
  const nosePaint=paint(0xd5ad65);nosePaint.side=THREE.DoubleSide;finish.apply(nosePaint,{dirt:.24,micro:.12});
- const apronPaint=paint(0xd5ad65);apronPaint.side=THREE.DoubleSide;finish.apply(apronPaint,{dirt:.42,micro:.12});
+ const apronPaint=paint(0xa81832);apronPaint.side=THREE.DoubleSide;finish.apply(apronPaint,{dirt:.42,micro:.12});
  function sideWall(p,s,cab){
   const openings=doors.map(z=>({z,w:1.30,type:'door'}));
   for(const z of [-7.65,-3.84,-1.92,1.92,3.84])openings.push({z,w:1.55,type:'window'});
@@ -46,7 +46,28 @@ export function createBR483Fleet(){
      box(door,.020,.032,lw-.16,m.green,s*1.568,3.04,z,.006);
     }
     box(door,.026,2.05,.021,m.rubber,s*1.565,2.04,0);
-    cyl(door,.033,.026,m.green,s*1.577,1.72,.49,'x');
+    // Series interior photo: round opening button on the narrow central door stile.
+    const buttonZ=-s*.065;
+    cyl(door,.041,.018,m.black,s*1.574,1.72,buttonZ,'x');
+    cyl(door,.033,.012,m.green,s*1.585,1.72,buttonZ,'x').name='Exterior door button';
+    cyl(door,.041,.016,m.black,s*1.502,1.72,buttonZ,'x');
+    cyl(door,.033,.012,m.green,s*1.491,1.72,buttonZ,'x').name='Interior door button';
+    // Dark gray entrance jambs: opposite sides are defined relative to the interior view.
+    const jambMat=std(0x515457,.78),red=std(0xc22530,.59),white=std(0xe4e5e0,.65);
+    const left=-s*.84,right=s*.84;
+    for(const z of [left,right])box(door,.055,2.02,.25,jambMat,s*1.47,2.03,z,.014);
+    const call=new THREE.Group();call.name='Passenger intercom';call.position.set(s*1.432,1.73,left);door.add(call);
+    box(call,.035,.24,.14,white,0,0,0,.014);
+    for(let i=0;i<5;i++)box(call,.008,.009,.078,m.black,-s*.021,.066-i*.016,0,.002);
+    cyl(call,.029,.012,red,-s*.025,-.072,0,'x');
+    const brake=new THREE.Group();brake.name='Passenger emergency brake';brake.position.set(s*1.432,2.48,left);door.add(brake);
+    box(brake,.048,.17,.13,red,0,0,0,.012);box(brake,.028,.034,.09,m.black,-s*.031,-.018,0,.006);
+    const release=new THREE.Group();release.name='Emergency door release';release.position.set(s*1.432,2.50,right);door.add(release);
+    box(release,.042,.14,.12,red,0,0,0,.009);
+    box(release,.009,.115,.10,m.glass,-s*.026,0,0,.004);
+    box(release,.012,.16,.098,red,-s*.025,-.19,0,.004);
+    // Visual geometry only; no simulated emergency operation.
+    
     box(door,.14,.035,w,m.steel,s*1.49,1.00,0,.01);
    }else if(type==='cab'){
     side(p,s,hole(rect(w,2.06,.04),w-.27,.96,.08,0,.32),m.yellow,1.566,2.04,z);
@@ -88,7 +109,7 @@ export function createBR483Fleet(){
   };
   front(hole(rect(3.12,2.05,.20),2.52,1.90,.13,0,-.015),m.yellow,0,2.55,0);
   // Swept connector surfaces bridge the side panels to the curved nose. The
-  // lower apron is independent of the red side sill and remains gold.
+  // production lower apron continues the red side sill.
   for(const s of [-1,1]){
    const ys=[1.0,1.20,1.42,1.56,1.8,2.2,2.65,3.0,3.25];
    const edgeX=y=>s*(y<1.20?1.50+(y-1.0)*.30:y>3.0?1.56-(y-3.0)*.11:1.56);
@@ -96,30 +117,30 @@ export function createBR483Fleet(){
     const a=ys[i],b=ys[i+1];skin(g,[[s*1.5635,a,-.28],[s*1.5635,b,-.28]],[[edgeX(a),a,profile(edgeX(a),a)],[edgeX(b),b,profile(edgeX(b),b)]],a<1.56?apronPaint:nosePaint,'Nose side transition');
    }
   }
-  const roofEdge=roofCross.map(([x,y])=>[x,y,-.28]);const noseEdge=roofCross.map(([x,y])=>[x*.99,y-.025,profile(x*.99,y-.025)]);
+  const roofEdge=roofCross.map(([x,y])=>[x,y,-.28]);const noseEdge=roofCross.map(([x])=>{const xx=x/1.57*1.56,corner=Math.max(0,Math.abs(xx)-1.36),yy=3.375+Math.sqrt(Math.max(0,.20**2-corner**2));return [xx,yy,profile(xx,yy)]});
   skin(g,roofEdge,noseEdge,nosePaint,'Curved nose roof transition');
-  front(hole(rect(2.52,1.90,.13),2.30,1.48,.10,0,.15),m.black,0,2.535,.008,'Front mask');
-  front(rect(2.30,1.48,.10),m.wind,0,2.685,.012,'Windscreen');
-  front(hole(rect(2.35,1.53,.115),2.30,1.48,.10),m.rubber,0,2.685,.018,'Windscreen gasket');
-  front(hole(rect(3.10,.86,.12),.86,.52,.06,0,.01),m.yellow,0,1.14,0,'Gold lower nose');
+  front(hole(rect(2.52,1.90,.13),2.30,1.22,.10,0,.055),m.black,0,2.535,.008,'Front mask');
+  front(rect(2.30,1.22,.10),m.wind,0,2.59,.012,'Windscreen');
+  front(hole(rect(2.35,1.27,.115),2.30,1.22,.10),m.rubber,0,2.59,.018,'Windscreen gasket');
+  front(hole(rect(3.10,.86,.12),.86,.52,.06,0,.01),m.red,0,1.14,.002,'Red production apron');
   front(hole(rect(2.45,.42,.09),2.22,.31,.06),m.black,0,1.78,.018,'Lower light surround');
   // Side pillars and upper cap provide depth; no solid block behind the glass.
   for(const s of [-1,1]){
-   box(g,.15,1.94,.30,m.yellow,s*1.47,2.52,-.12,.065);
+   // Swept shell replaces the protruding exterior pillar.
    box(g,.66,.23,.10,m.black,s*1.07,1.27,.065,.045);
    for(let i=0;i<5;i++)box(g,.56,.014,.025,m.frame,s*1.07,1.20+i*.032,.124,.004);
    front(rect(.64,.13,.055),m.black,s*.78,1.78,.025);
    front(rect(.55,.044,.020),tail?m.tail:m.head,s*.78,1.78,.031,'End lamp');
   }
-  box(g,2.78,.11,.27,m.yellow,0,3.53,-.12,.045);
-  front(rect(.47,.035,.012),tail?m.black:m.head,0,3.39,.030,'Upper headlamp');
+  // Roof brow is integrated into the swept shell.
+  front(rect(.36,.028,.010),tail?m.black:m.head,0,3.445,.028,'Upper headlamp');
   box(g,.77,.48,.32,m.black,0,1.15,-.15,.04);
   box(g,.36,.23,.37,m.steel,0,.72,.020,.05);
   cyl(g,.085,.20,m.frame,0,.72,.15,'z');
   // Nominal outer coupler face is 9.20 m from car center.
   box(g,.34,.21,.23,m.frame,0,.61,.135,.035,'Outer coupler');
-  if(!tail){const display=sign(g,'S41  Ring',1.68,.17,0,3.20,profile(0,3.20)+.038);display.rotation.x=.095;}
-  else front(rect(1.68,.17,.015),m.black,0,3.20,.025);
+  if(!tail){const display=sign(g,'S41  Ring',1.68,.15,0,3.31,profile(0,3.31)+.032);display.rotation.x=.095;display.name='Destination display';}
+  else front(rect(1.68,.15,.015),m.black,0,3.31,.025);
   const wiper=(a,b,r)=>bar(g,[...a,profile(...a)+.038],[...b,profile(...b)+.038],r,m.rubber);
   wiper([.04,1.99],[.83,2.64],.014);
   wiper([.77,2.20],[.83,2.64],.01);wiper([.83,2.64],[.89,3.02],.01);
@@ -139,7 +160,7 @@ export function createBR483Fleet(){
   for(const x of [-1.12,.67,.83,.99,1.13])for(const y of [-.10,.035,.15])cyl(panel,.034,.025,y===.15?m.tail:m.steel,x,y,-.07,'z');
   box(g,.48,.08,.28,m.black,.34,1.81,-.55,.03);bar(g,[.34,1.84,-.55],[.34,2.04,-.66],.021,m.steel);box(g,.07,.08,.09,m.black,.34,2.04,-.66,.025);
   cyl(g,.23,.12,m.frame,.27,1.06,-1.36);cyl(g,.08,.32,m.steel,.27,1.28,-1.36);box(g,.55,.13,.52,m.seatback,.27,1.48,-1.36,.06);box(g,.55,.66,.15,m.seatback,.27,1.87,-1.62,.06);
-  box(g,2.6,.06,2.0,m.wall,0,3.19,-1.02,.02);box(g,.72,.024,.20,m.light,0,3.15,-1.02,.01);
+  box(g,2.6,.06,1.72,m.wall,0,3.19,-1.18,.02,'Recessed cab ceiling');box(g,.72,.024,.20,m.light,0,3.15,-1.18,.01);
  }
  function openEnd(p,z){for(const x of [-1.05,1.05])box(p,.70,2.24,.12,m.wall,x,2.12,z,.035);box(p,1.4,.33,.13,m.wall,0,3.08,z,.035);for(const x of [-.77,.77])box(p,.12,2.05,.28,m.rubber,x,2.03,z,.03);box(p,1.62,.14,.28,m.rubber,0,3.09,z,.03)}
  function car(root,index,count){
@@ -235,7 +256,7 @@ export function createBR483Fleet(){
    for(let j=0;j<9;j++){const v=-.24+j*.06;for(const s of [-1,1])box(g,.11,2.09,.055,m.rubber,s*.78,2.04,v,.018);box(g,1.66,.11,.055,m.rubber,0,3.10,v,.015)}
    for(let j=0;j<9;j++)box(g,1.31,.012,.025,m.steel,0,1.003,-.24+j*.06);
   }
-  root.userData={cars:count,nominalLength:count*pitch,finish,prototype:true,exteriorRevision:5,interiorRevision:3};root.updateMatrixWorld(true);return root;
+  root.userData={cars:count,nominalLength:count*pitch,finish,prototype:true,exteriorRevision:6,interiorRevision:4};root.updateMatrixWorld(true);return root;
  }
  return {2:build(2),4:build(4),finish};
 }
