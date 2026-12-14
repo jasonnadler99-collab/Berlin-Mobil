@@ -52,13 +52,14 @@ export function createBR481(){
      const hole=new THREE.Path(window.getPoints(12).map(v=>new THREE.Vector2(v.x,v.y+.19)));
      outerDoor.holes.push(hole);
      sideShape(p,sign,outerDoor,m.black,outer-.009,2.0,z);
+     const insideDoor=roundedPath(leafW,1.96,.025);insideDoor.holes.push(new THREE.Path(window.getPoints(12).map(v=>new THREE.Vector2(v.x,v.y+.19))));const lining=sideShape(p,sign,insideDoor,m.red,inner-.010,2.0,z);lining.rotation.y+=Math.PI;lining.name='Red inner door leaf';
      const seal=roundedPath(w-.20,1.03,.095);seal.holes.push(new THREE.Path(roundedPath(w-.27,.96,.08).getPoints(12)));
      sideShape(p,sign,seal,m.rubber,outer-.006,2.19,z);
      sideShape(p,sign,roundedPath(w-.27,.96,.08),m.glass,inner,2.19,z);
     }
     box(p,.022,1.96,.018,m.rubber,sign*outer,2.0,o.z);
     cylinder(p,.034,.034,.018,m.metal,sign*outer,1.69,o.z+.54,'x',20);
-    cylinder(p,.022,.022,.019,m.led,sign*(outer+.008),1.69,o.z+.54,'x',20);
+    cylinder(p,.024,.024,.019,standard(0x35a54c,.4),sign*(outer+.008),1.69,o.z+.54,'x',20);
     box(p,.10,.032,o.w,m.metal,sign*1.51,1.01,o.z);
    }else{
     panel(l,r,1.02,1.61,m.red);
@@ -93,7 +94,8 @@ export function createBR481(){
   const mask=[[-1.30,1.81],[-1.38,1.99],[-1.34,2.94],[-1.20,3.13],[1.20,3.13],[1.34,2.94],[1.38,1.99],[1.30,1.81],[.47,1.73],[0,1.86],[-.47,1.73]];
   const glass=[[-1.24,1.88],[-1.30,2.00],[-1.27,2.90],[-1.15,3.06],[1.15,3.06],[1.27,2.90],[1.30,2.00],[1.24,1.88],[.47,1.80],[0,1.93],[-.47,1.80]];
   if(main){
-   face(outline,m.yellow,0,[mask]);face(mask,m.rubber,.008,[glass]);face(glass,m.wind,.014);
+   const upperGlass=[[-1.27,2.30],[-1.28,2.90],[-1.15,3.06],[1.15,3.06],[1.28,2.90],[1.26,2.20]];
+   face(outline,m.yellow,0,[mask]);face(mask,m.black,.008,[upperGlass]);face(upperGlass,m.wind,.014).name='BR481 upper windscreen';
    for(const x of [-1.12,1.12]){
     cylinder(front,.116,.116,.025,m.black,x,2.01,profile(x,2.01)+.026,'z');
     cylinder(front,.086,.086,.032,m.lamp,x,2.01,profile(x,2.01)+.042,'z');
@@ -248,12 +250,11 @@ export function createBR481(){
   // Opposing pairs in longitudinal bays; multipurpose zone intentionally open.
   const bays=[[-7.12,-6.26],[-4.18,-3.22],[-2.20,-1.24],[1.24,2.20],[3.22,4.18],[6.26,7.12]];
   for(const [lo,hi] of bays){
-   if(main&&hi>6.2)continue;
-   if(!main&&lo<-6.2)continue;
+   if(main&&(hi>6.2||lo>0&&hi<5.0))continue;
    for(const sign of [-1,1])for(const x of [.73,1.19]){seat(sign*x,lo,1);seat(sign*x,hi,-1)}
   }
-  // Fold-up seats along the wall in the multipurpose area of the B-car.
-  if(!main)for(const side of [-1,1])for(const z of [-7.58,-7.07,-6.56]){
+  // Official 2025 ground plan: multipurpose area is in the A-car between the leading and middle doors.
+  if(main)for(const side of [-1,1])for(const z of [1.32,1.82,2.32,2.82,3.32,3.82]){
    const q=new THREE.Group();q.position.set(side*1.25,0,z);q.rotation.y=-side*Math.PI/2;passenger.add(q);q.name='Multipurpose fold-up seat';
    box(q,.45,.09,.39,upholstery,0,1.48,0,.04);box(q,.45,.53,.08,upholstery,0,1.77,-.20,.04);box(q,.36,.065,.09,rail,0,1.41,-.22,.01);
   }
@@ -283,10 +284,11 @@ export function createBR481(){
   box(passenger,2.30,.045,saloonHi-saloonLo,lining,0,3.08,(saloonHi+saloonLo)/2,.018);
   const light=new THREE.MeshStandardMaterial({color:0xf7f5e5,emissive:0xf4f3e8,emissiveIntensity:.75});
   for(const x of [-.54,.54])box(passenger,.065,.022,saloonHi-saloonLo-.15,light,x,3.045,(saloonHi+saloonLo)/2);
+  for(const z of [saloonLo+1,(saloonLo+saloonHi)/2,saloonHi-1]){const camera=add(passenger,new THREE.SphereGeometry(.068,20,12,0,Math.PI*2,0,Math.PI/2),m.black,0,3.00,z);camera.rotation.x=Math.PI;camera.name='CCTV camera dome';box(passenger,.18,.04,.18,lining,0,3.06,z,.02)}
   // High-contrast wheelchair marking drawn locally, not a copied photographic asset.
-  if(!main){
+  if(main){
    const canvas=document.createElement('canvas');canvas.width=256;canvas.height=256;const ctx=canvas.getContext('2d');ctx.fillStyle='#e7d331';ctx.fillRect(0,0,256,256);ctx.strokeStyle='#263039';ctx.lineWidth=13;ctx.lineCap='round';ctx.beginPath();ctx.arc(116,155,55,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#263039';ctx.beginPath();ctx.arc(114,45,17,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.moveTo(114,73);ctx.lineTo(120,126);ctx.lineTo(174,126);ctx.lineTo(203,191);ctx.stroke();const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
-   const sign=add(passenger,new THREE.PlaneGeometry(.72,.72),new THREE.MeshBasicMaterial({map:tex}),.70,1.085,-7.2);sign.rotation.x=-Math.PI/2;sign.name='Wheelchair floor marking';
+   const sign=add(passenger,new THREE.PlaneGeometry(.72,.72),new THREE.MeshBasicMaterial({map:tex}),.70,1.085,3.0);sign.rotation.x=-Math.PI/2;sign.name='Wheelchair floor marking';
   }
   cab(p,dir*outer,dir,main);
   // Open gangway: surround geometry instead of a solid plate across the passage.
@@ -305,6 +307,6 @@ export function createBR481(){
  box(root,1.44,.07,.86,m.wall,0,3.04,0,.012);
  for(let i=0;i<11;i++){const z=-.32+i*.064;box(root,1.76,.10,.055,m.rubber,0,3.10,z,.018);for(const x of [-.85,.85])box(root,.10,2.0,.055,m.rubber,x,2.10,z,.018)}
  for(const dir of [-1,1])box(root,.34,.23,.38,m.frame,0,.60,dir*18.21,.04);
- root.userData={...BR481_DIMENSIONS,prototype:true,exteriorRevision:3,interiorRevision:2,finish,source:'S-Bahn Berlin official fleet specifications; independently estimated details'};
+ root.userData={...BR481_DIMENSIONS,prototype:true,exteriorRevision:3,interiorRevision:3,finish,source:'S-Bahn Berlin official fleet specifications; independently estimated details'};
  return root;
 }
