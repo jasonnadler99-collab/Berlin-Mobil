@@ -217,7 +217,7 @@ export function createBR481(){
   shell(front,[[[-1.52,3.12,0],[-1.20,3.42,0],[0,3.54,0],[1.20,3.42,0],[1.52,3.12,0]],[[-1.29,3.13,.53],[-.91,3.31,.53],[0,3.37,.54],[.91,3.31,.53],[1.29,3.13,.53]]],m.roof).material.side=THREE.DoubleSide;
  }
  function car(center,dir,main){
-  const p=new THREE.Group();p.position.z=center;root.add(p);
+  const p=new THREE.Group();p.name=main?'Wagen BR 481':'Wagen BR 482';p.userData.carClass=main?481:482;p.position.z=center;root.add(p);
   const outer=8.40,inner=-8.60,z0=dir===1?inner:-outer,z1=dir===1?outer:-inner;
   box(p,2.94,.18,z1-z0,m.floor,0,.99,(z0+z1)/2,.035);
   for(const sideSign of [-1,1])side(p,sideSign,z0,z1,dir);
@@ -316,4 +316,36 @@ export function createBR481(){
  for(const dir of [-1,1])box(root,.34,.23,.38,m.frame,0,.60,dir*18.21,.04);
  root.userData={...BR481_DIMENSIONS,prototype:true,exteriorRevision:3,interiorRevision:3,finish,source:'S-Bahn Berlin official fleet specifications; independently estimated details'};
  return root;
+}
+
+// Standard quarter trains: 481 full cab + 482 auxiliary cab.
+// Standard half train: 481–482 | 482–481. The three exceptional walk-through
+// half trains of series 481.5/482.5 are not represented by this variant.
+export function createConsist(cars=2,template=createBR481()){
+ if(cars!==2&&cars!==4)throw new RangeError('Nur 2 oder 4 Wagen werden unterstützt.');
+ const root=new THREE.Group();root.name=cars===2?'Viertelzug BR 481/482':'Halbzug BR 481/482';
+ const unitLength=BR481_DIMENSIONS.length;
+ function unit(z,reversed){
+  const u=new THREE.Group();u.name='Viertelzug';u.userData={quarter:true,reversed};
+  // Clone object transforms only; reuse geometry, textures and material finish.
+  for(const child of template.children)u.add(child.clone(true));
+  u.position.z=z;u.rotation.y=reversed?Math.PI:0;root.add(u);return u;
+ }
+ if(cars===2)unit(0,false);
+ else{
+  unit(unitLength/2,false);unit(-unitLength/2,true);
+  const joint=new THREE.Group();joint.name='Scharfenberg-Mittelkupplung';
+  const steel=new THREE.MeshStandardMaterial({color:0x66696b,metalness:.78,roughness:.48});
+  const dark=new THREE.MeshStandardMaterial({color:0x252a2c,metalness:.35,roughness:.8});
+  const add=(g,mat,x,y,z)=>{const o=new THREE.Mesh(g,mat);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;joint.add(o);return o};
+  // Estimated detail dimensions; center-to-center pitch follows length over couplings.
+  add(new THREE.BoxGeometry(.37,.23,.22),steel,0,.60,0);
+  for(const sign of [-1,1]){
+   const shaft=add(new THREE.CylinderGeometry(.075,.075,.36,20),steel,0,.60,sign*.23);shaft.rotation.x=Math.PI/2;
+   add(new THREE.BoxGeometry(.16,.095,.15),dark,.22,.59,sign*.10);
+  }
+  root.add(joint);
+ }
+ root.userData={...template.userData,cars,units:cars/2,nominalLength:unitLength*cars/2,interUnitCouplings:cars/2-1};
+ root.updateMatrixWorld(true);return root;
 }
