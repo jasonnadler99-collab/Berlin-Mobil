@@ -28,7 +28,7 @@ varying vec3 vBmWorld;
 uniform sampler2D bmSurface;
 uniform float bmWeathering;
 vec2 bmSample(vec3 p,float scale){
- vec3 n=abs(cross(dFdx(p),dFdy(p)));n=pow(n,vec3(3.0));n/=max(dot(n,vec3(1.0)),0.000001);
+ vec3 n=abs(normalize(cross(dFdx(p),dFdy(p))));n=pow(n,vec3(3.0));n/=max(dot(n,vec3(1.0)),0.000001);
  return texture2D(bmSurface,p.zy*scale).rg*n.x+texture2D(bmSurface,p.xz*scale).rg*n.y+texture2D(bmSurface,p.xy*scale).rg*n.z;
 }`);
    shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
