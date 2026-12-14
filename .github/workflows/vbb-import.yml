@@ -1,5 +1,8 @@
 name: Import VBB timetable
 on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/vbb-import.yml', 'scripts/import-vbb.py']
   workflow_dispatch:
     inputs:
       service_date:
