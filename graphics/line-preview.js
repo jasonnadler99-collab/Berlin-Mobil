@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {manualStep} from './manual-route.mjs';
 import {fetchCatalog,catalogRoutes,routePath} from './route-catalog.mjs';
-import {makeRouteScenery} from './city-world.js?v=6';
+import {makeRouteScenery} from './city-world.js?v=8';
 import {approach,curveSpeed,curvature,pointAt} from './motion.mjs?v=2';
 import {adhesion,trackBank} from './dynamics.mjs?v=2';
 import {trainingSchedule,blockAspect} from './gameplay.mjs?v=1';

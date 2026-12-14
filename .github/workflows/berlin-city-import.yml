@@ -22,7 +22,9 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install osmium
       - name: Download public Berlin extract
-        run: curl --fail --location --retry 3 --max-time 240 -o /tmp/berlin.osm.pbf https://download.geofabrik.de/europe/germany/berlin-latest.osm.pbf
+        run: |
+          curl --fail --location --retry 5 --retry-all-errors --retry-connrefused --retry-max-time 600 --connect-timeout 25 --max-time 240 -o /tmp/berlin.osm.pbf https://download.geofabrik.de/europe/germany/berlin-latest.osm.pbf
+          test -s /tmp/berlin.osm.pbf
       - name: Build and validate static tiles
         run: python scripts/import-city-tiles.py /tmp/berlin.osm.pbf /tmp/city-tiles
       - name: Publish only complete snapshot
