@@ -22,6 +22,7 @@ export function releaseDoors(s,side){if(s.speed>.035||!s.atStop||side!==safeSide
 export function requestDoor(s,id,access=false){let d=s.doors[id];if(!d)return false;if(s.type==='br483'&&s.release&&d.side!==s.release){const opposite=s.doors.filter(x=>x.side===s.release).sort((a,b)=>Math.abs(a.z-d.z)-Math.abs(b.z-d.z))[0];if(opposite&&Math.abs(opposite.z-d.z)<.2)d=opposite}
  if(s.speed>.035||s.release!==d.side||!s.atStop||s.emergency){d.request=true;s.stopRequest=true;return false}d.request=false;d.timer=0;if(access)d.access=7;if(['released','closing','warning'].includes(d.state))d.state='opening';return true}
 export function closeLocal(s,id){const d=s.doors[id];if(!s.profile.localClose||!d||d.state!=='open'||d.blocked>0)return false;d.state='warning';d.timer=0;return true}
+export function driverDoor(s,id){const d=s.doors[id];if(s.type!=='citaro'||!d||s.speed>.035||!s.atStop||s.emergency)return false;if(d.state==='open'||d.state==='opening'){if(d.blocked>0)return false;d.state='warning';d.timer=0;return true}if(!s.release&&!releaseDoors(s,d.side))return false;return requestDoor(s,id)}
 export function centralClose(s){s.release=0;for(const d of s.doors){d.request=false;if(d.progress>0||['opening','open','warning','closing'].includes(d.state)){d.state='warning';d.timer=0}else d.state='locked'}s.notice='Zentrales Schließen'}
 export function emergency(s){s.emergency=true;s.lever=-1;s.notice='Notbremse (Simulation)'}
 export function resetEmergency(s){if(s.speed>.035)return false;s.emergency=false;s.lever=0;s.parking=true;return true}

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {SERVICE,linePath,samplePath} from './world-rules.mjs?v=1';
+import {SERVICE,linePath,samplePath} from './world-rules.mjs?v=2';
 export async function makeLinePreview(type,length,scene){
  const spec=SERVICE[type];if(spec.network==='bus')throw Error('M27: geprüfter Bus-Linienpfad fehlt noch');
  const response=await fetch('../assets/osm/'+spec.network+'.geojson');if(!response.ok)throw Error('Liniengeodaten fehlen');
@@ -10,6 +10,7 @@ export async function makeLinePreview(type,length,scene){
  const step=5,n=112,rails=new THREE.InstancedMesh(new THREE.BoxGeometry(.075,.08,1),material,n*2),ballast=new THREE.InstancedMesh(new THREE.BoxGeometry(2.6,.09,1),bed,n);g.add(rails,ballast);rails.frustumCulled=ballast.frustumCulled=false;
  const obj=new THREE.Object3D();let lastCenter=-Infinity;
  function tracks(center){if(Math.abs(center-lastCenter)<20)return;lastCenter=center;let count=0;for(let i=0;i<n;i++){let d=Math.max(0,center-180)+i*step;if(d>=path.length)break;const a=samplePath(path,d),b=samplePath(path,Math.min(path.length,d+step)),dx=b.x-a.x,dz=b.z-a.z,yaw=Math.atan2(dx,dz),len=Math.hypot(dx,dz);if(len<.01)continue;const x=(a.x+b.x)/2,z=(a.z+b.z)/2;obj.rotation.set(0,yaw,0);obj.scale.set(1,1,len+.03);obj.position.set(x,-.08,z);obj.updateMatrix();ballast.setMatrixAt(count,obj.matrix);for(let s of [-1,1]){obj.position.set(x+Math.cos(yaw)*s*.7175,-.025,z-Math.sin(yaw)*s*.7175);obj.updateMatrix();rails.setMatrixAt(count*2+(s>0?1:0),obj.matrix)}count++}ballast.count=count;rails.count=count*2;ballast.instanceMatrix.needsUpdate=rails.instanceMatrix.needsUpdate=true}
- let position=length/2+5,speed=0;const end=path.length-length/2-5;
- return {group:g,path,spec,get position(){return position},get speed(){return speed},step(dt){const target=Math.min(9,Math.sqrt(Math.max(0,2*.8*(end-position))));speed+=Math.max(-.8*dt,Math.min(.6*dt,target-speed));position=Math.min(end,position+speed*dt);if(position>=end)speed=0;tracks(position);return samplePath(path,position)},dispose(){scene.remove(g);rails.geometry.dispose();ballast.geometry.dispose();material.dispose();bed.dispose()}};
+ let position=length/2+5,speed=0;const end=path.length-length/2-5,gap=length+45;let lead=end-position>gap+100?{position:position+gap,speed:0}:null;
+ function advance(v,limit,dt){const target=Math.min(9,Math.sqrt(Math.max(0,2*.8*(limit-v.position))));v.speed=Math.max(0,v.speed+Math.max(-.8*dt,Math.min(.6*dt,target-v.speed)));v.position=Math.min(limit,v.position+v.speed*dt);if(v.position>=limit)v.speed=0;return v}
+ return {group:g,path,spec,get position(){return position},get speed(){return speed},get lead(){return lead?{...samplePath(path,lead.position),distance:lead.position-position,speed:lead.speed}:null},step(dt){if(lead)advance(lead,end,dt);const own=advance({position,speed},lead?Math.min(end,lead.position-gap):end,dt);position=own.position;speed=own.speed;tracks(position);return samplePath(path,position)},dispose(){scene.remove(g);rails.geometry.dispose();ballast.geometry.dispose();material.dispose();bed.dispose()}};
 }
