@@ -182,7 +182,7 @@ export function createFlexity(variant='F8Z'){
    if(rangesForSeats.length===1){const [lo,hi]=rangesForSeats[0];for(let j=0;j<rows;j++)seatZ.push(lo+(j+.5)*(hi-lo)/rows)}
    else seatZ=rangesForSeats.map(([lo,hi])=>(lo+hi)/2);
    for(const [j,z] of seatZ.entries())for(const x of [.53,.94]){
-    const q=new THREE.Group();q.name='Passenger seat';const folding=index===1&&j===0;q.position.set(folding?s*1.01:s*x,0,folding?z+(x===.53?-.23:.23):z);q.rotation.y=folding?-s*Math.PI/2:j%2?Math.PI:0;p.add(q);if(folding){q.userData.folding=true;box(q,.31,.09,.09,m.steel,0,.64,-.20,.01,'Folding seat bracket')}
+    const q=new THREE.Group();q.name='Passenger seat';const folding=index===1&&j===0;q.position.set(folding?s*.86:s*x,0,folding?z+(x===.53?-.23:.23):z);q.rotation.y=folding?-s*Math.PI/2:j%2?Math.PI:0;p.add(q);if(folding){q.userData.folding=true;box(q,.31,.09,.09,m.steel,0,.64,-.20,.01,'Folding seat bracket')}
     const y=bogie?.93:.83;
     box(q,.39,.09,.40,fabric,0,y,0,.045);box(q,.39,.49,.11,fabric,0,y+.28,-.19,.04);
     box(q,.40,.48,.045,m.frame,0,y+.28,-.25,.025);if(!folding)box(q,.34,.45,.34,m.wall,0,y-.26,0,.024);
