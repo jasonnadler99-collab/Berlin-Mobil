@@ -38,6 +38,7 @@ jobs:
           node tests/city-stream.mjs
           node tests/city-detail.mjs
           node tests/manual-route.mjs
+          node tests/city-infrastructure.mjs
           python3 -m py_compile scripts/import-city-tiles.py
           node --check scripts/import-world091.cjs
           node --check scripts/import-audio091.cjs
