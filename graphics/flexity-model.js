@@ -110,18 +110,28 @@ export function createFlexity(variant='F8Z'){
    side(d,s,rect(w-.16,1.63,.085),m.glass,1.177,1.375,localZ,false,'Door glazing');
   }
   box(d,.02,2.02,.02,m.rubber,s*1.195,1.305,0);
-  // Photograph-based passenger controls, physically separated from the cab.
-  // Local dimensions are approximate; no operational simulation.
-  const ext=cyl(d,.035,.02,m.green,s*1.20,1.31,-s*.59,'x');ext.name='Exterior door request';
+  // BVG: green interior request combines stop/door request; exterior requests entry.
+  // Hardware shape/placement estimated; metadata describes intended virtual control only.
+  const buttonDark=std(0x273033,.55),blue=std(0x2876b3,.42);
+  const extZ=-s*.59;
+  cyl(d,.049,.015,buttonDark,s*1.20,1.31,extZ,'x');
+  const ext=cyl(d,.035,.022,m.green,s*1.207,1.31,extZ,'x');ext.name='Exterior door request';ext.userData.control='entry-request';
+  decal(d,'↔',.048,.030,s*1.220,1.31,extZ,s*Math.PI/2,'#ffffff');
   for(const k of [-1,1]){
    const zz=k*.78;
    bar(d,[s*1.03,.39,zz],[s*.79,.58,zz],.025,m.steel);
    bar(d,[s*.79,.58,zz],[s*.79,2.48,zz],.024,m.pole);
    bar(d,[s*.79,2.48,zz],[s*.79,2.63,zz],.022,m.steel);
-   const request=new THREE.Group();request.name=k===-s?'Interior door request':'Passenger stop request';request.position.set(s*.79,1.31,zz);d.add(request);
-   box(request,.075,.16,.11,m.green,0,0,0,.014);
-   box(request,.019,.082,.07,m.pole,-s*.045,0,0,.008);
-   decal(request,k===-s?'TÜR':'STOP',.065,.032,-s*.056,.054,0,-s*Math.PI/2,'#192529');
+   const request=new THREE.Group();request.name=k===-s?'Interior door request':'Passenger stop request';request.userData.control='stop-and-door-request';request.position.set(s*.79,1.31,zz);d.add(request);
+   box(request,.074,.115,.084,m.green,0,0,0,.013);
+   cyl(request,.028,.017,m.green,-s*.041,0,0,'x');
+   decal(request,k===-s?'↔':'STOP',.057,.029,-s*.052,0,0,-s*Math.PI/2,'#ffffff');
+  }
+  // Distinct special request at the two multi-purpose modules, not on all doors.
+  if(p.userData.accessible){
+   const q=new THREE.Group();q.name='Interior accessibility request';q.userData.control='accessibility-request';q.position.set(s*.79,1.06,s*.78);d.add(q);
+   box(q,.074,.10,.084,blue,0,0,0,.014);cyl(q,.028,.017,blue,-s*.043,0,0,'x');decal(q,'wheelchair-icon',.055,.052,-s*.054,0,0,-s*Math.PI/2,'#ffffff');
+   const e=cyl(d,.034,.02,blue,s*1.207,1.11,extZ,'x');e.name='Exterior accessibility request';e.userData.control='accessibility-request';decal(d,'wheelchair-icon',.052,.052,s*1.221,1.11,extZ,s*Math.PI/2,'#ffffff');
   }
   for(const k of [-1,1]){
    box(d,.085,2.27,.23,m.frame,s*1.12,1.50,k*.80,.022,'Dark entrance pillar');
@@ -141,8 +151,9 @@ export function createFlexity(variant='F8Z'){
   const end=index===0||index===lengths.length-1,tail=index===lengths.length-1,bogie=index%2===0,hasDoors=end||!bogie;
   const p=new THREE.Group();p.name=end?'Cab module':bogie?'Bogie module':'Suspended module';p.userData.module=true;p.userData.length=L;p.position.z=center;p.rotation.y=tail?Math.PI:0;root.add(p);
   const a=-L/2,b=L/2,wallEnd=end?b-.55:b,saloonEnd=end?b-1.62:b;
-  const dz=end?b-2.78:0; // keep all entrance equipment behind cab partition
-  p.userData.saloonEnd=saloonEnd;
+  const dz=end?b-2.65:0; // keep entrance and equipment behind cab partition
+  const bogieZ=end?b-4.8:0; // manufacturer side elevation: 4.8 m from the end
+  p.userData.saloonEnd=saloonEnd;p.userData.accessible=index===1||index===lengths.length-2;
   box(p,2.30,.10,L,m.floor,0,.305,0,.012,'Low floor');
   for(const s of [-1,1]){
    const windows=[],ranges=hasDoors?[[a,dz-.65],[dz+.65,saloonEnd]]:[[a,saloonEnd]];
@@ -158,7 +169,10 @@ export function createFlexity(variant='F8Z'){
     else{const driver=o.type==='driver',lo=driver?1.22:1.04,hi=driver?2.61:2.48,cy=(lo+hi)/2,ht=hi-lo;panel(l,h,.38,lo,m.yellow);panel(l,h,hi,2.77,m.yellow);side(p,s,hole(rect(o.w,ht,.025),o.w-.105,ht-.10,.045),m.black,1.198,cy,o.z,false,'Window frame');side(p,s,rect(o.w-.105,ht-.10,.045),driver?m.wind:m.glass,1.176,cy,o.z,false,driver?'Driver side glazing':'Saloon glazing');side(p,s,hole(rect(o.w,ht,.025),o.w-.105,ht-.10,.045),m.wall,1.144,cy,o.z,true,'Inner window surround');if(!driver&&o.w>1.45)box(p,.024,ht-.08,.033,m.black,s*1.201,cy,o.z,.004,'Window mullion')}
     edge=h;
    }panel(edge,wallEnd,.38,2.77,m.yellow);
-   box(p,.038,.075,wallEnd-a,m.black,s*1.175,.375,(a+wallEnd)/2,.009,'Lower side skirt edge');
+   // Lower side trim must end at each door opening, not cross its sill.
+   for(const [lo,hi] of (hasDoors?[[a,dz-.65],[dz+.65,wallEnd]]:[[a,wallEnd]])){
+    if(hi>lo)box(p,.038,.075,hi-lo,m.black,s*1.175,.375,(lo+hi)/2,.009,'Lower side skirt edge');
+   }
    if(end){decal(p,'BVG',.28,.13,s*1.203,.94,b-1.43,s*Math.PI/2);decal(p,variant==='F8Z'?'9053':'4032',.27,.12,s*1.203,.69,b-1.43,s*Math.PI/2)}
    // Lower interior wall lining avoids the door openings.
    for(const [lo,hi] of ranges)if(hi-lo>.1)box(p,.048,.78,hi-lo,m.wall,s*1.12,.765,(lo+hi)/2,.01);
@@ -184,10 +198,10 @@ export function createFlexity(variant='F8Z'){
   for(const s of [-1,1])box(p,.32,.22,saloonEnd-a-.04,m.wall,s*.91,2.53,(a+saloonEnd)/2,.085,'Curved ceiling duct');
   const roofA=cross.map(([x,y])=>[x,y,a]),roofB=cross.map(([x,y])=>[x,y,wallEnd]);skin(p,roofA,roofB,roof,'Roof shell');
   if(bogie){
-   const b=new THREE.Group();b.name='Low-floor bogie';p.add(b);box(b,1.85,.13,1.9,m.frame,0,.30,0,.035);
+   const b=new THREE.Group();b.name='Low-floor bogie';b.position.z=bogieZ;p.add(b);box(b,1.85,.13,1.9,m.frame,0,.30,0,.035);
    for(const z of [-.86,.86])for(const s of [-1,1]){cyl(b,.33,.13,m.wheel,s*.78,.33,z,'x');cyl(b,.28,.02,m.steel,s*.85,.33,z,'x');box(b,.19,.21,.27,m.frame,s*.97,.32,z,.025);cyl(b,.115,.10,m.rubber,s*.94,.47,z);for(let k=0;k<4;k++)cyl(b,.12,.017,m.steel,s*.94,.44+k*.035,z)}
    for(const s of [-1,1])box(b,.11,.08,.93,m.frame,s*.73,.14,0,.025,'Track brake');
-   for(const s of [-1,1])for(const z of [-.86,.86]){box(p,.075,.45,1.16,m.yellow,s*1.15,.465,z,.055,'Wheel access skirt');side(p,s,hole(rect(1.15,.44,.055),1.10,.39,.04),m.rubber,1.194,.465,z,false,'Wheel access seam');box(p,.024,.035,.16,m.black,s*1.198,.61,z,.005,'Skirt handle')}
+   for(const s of [-1,1])for(const axle of [-.86,.86]){const z=bogieZ+axle;box(p,.075,.45,1.06,m.yellow,s*1.15,.465,z,.055,'Wheel access skirt');side(p,s,hole(rect(1.05,.44,.055),1.00,.39,.04),m.rubber,1.194,.465,z,false,'Wheel access seam');box(p,.024,.035,.16,m.black,s*1.198,.61,z,.005,'Skirt handle')}
    box(p,1.31,.10,L-.65,m.frame,0,.23,0,.025);
   }
   if(end)cab(p,b,tail);
@@ -215,5 +229,5 @@ export function createFlexity(variant='F8Z'){
  box(pan,1.50,.045,.13,m.black,0,4.90,-.25,.02,'Contact strip');
  for(const q of root.children.filter(o=>o.userData.module&&o.name!=='Suspended module')){const z=q.position.z;box(root,1.55,.20,1.75,m.white,0,3.34,z,.055,'Roof HVAC');for(let j=0;j<9;j++)box(root,.98,.014,.025,m.frame,0,3.447,z-.68+j*.17);for(const s of [-1,1])box(root,.025,.085,1.31,m.frame,s*.78,3.34,z,.006,'Roof ventilation grille')}
  for(const s of [-1,1])bar(pan,[s*.49,3.33,-.43],[s*.49,3.33,.43],.022,m.steel);
- root.userData={variant,spec,finish,revision:4,prototype:true};root.updateMatrixWorld(true);return root;
+ root.userData={variant,spec,finish,revision:5,prototype:true};root.updateMatrixWorld(true);return root;
 }
