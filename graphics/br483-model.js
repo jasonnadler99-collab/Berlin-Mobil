@@ -21,6 +21,11 @@ export function createBR483Fleet(){
  const seatCanvas=document.createElement('canvas');seatCanvas.width=seatCanvas.height=128;const ctx=seatCanvas.getContext('2d');ctx.fillStyle='#477bc4';ctx.fillRect(0,0,128,128);ctx.fillStyle='#173e82';for(let y=0;y<8;y++)for(let x=0;x<8;x++)ctx.fillRect(x*16+3,y*16+3,10,10);const seatMap=new THREE.CanvasTexture(seatCanvas);seatMap.colorSpace=THREE.SRGBColorSpace;seatMap.wrapS=seatMap.wrapT=THREE.RepeatWrapping;seatMap.repeat.set(2,2);const upholstery=std(0xffffff,.91);upholstery.map=seatMap;
  function sign(p,text,w,h,x,y,z,rotation=0){const c=document.createElement('canvas');c.width=512;c.height=96;const g=c.getContext('2d');g.fillStyle='#111619';g.fillRect(0,0,512,96);g.fillStyle='#ffc15b';g.font='bold 54px monospace';g.textAlign='center';g.textBaseline='middle';g.fillText(text,256,48);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const o=add(p,new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t}),x,y,z);o.rotation.y=rotation;return o}
  const pitch=18.4,end=8.95,doors=[-5.7,0,5.7];
+ const noseProfile=(x,y)=>.066-.044*(x/1.57)**2-.095*Math.max(0,y-1.6);
+ const roofCross=[[-1.57,3.25],[-1.46,3.40],[-1.25,3.49],[-.72,3.55],[0,3.57],[.72,3.55],[1.25,3.49],[1.46,3.40],[1.57,3.25]];
+ function skin(p,a,b,mat,name){const v=[],ix=[];for(let i=0;i<a.length;i++)v.push(...a[i],...b[i]);for(let i=0;i<a.length-1;i++){const j=i*2;ix.push(j,j+1,j+2,j+2,j+1,j+3)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();return add(p,g,mat,0,0,0,name)}
+ const nosePaint=paint(0xd5ad65);nosePaint.side=THREE.DoubleSide;finish.apply(nosePaint,{dirt:.24,micro:.12});
+ const apronPaint=paint(0xd5ad65);apronPaint.side=THREE.DoubleSide;finish.apply(apronPaint,{dirt:.42,micro:.12});
  function sideWall(p,s,cab){
   const openings=doors.map(z=>({z,w:1.30,type:'door'}));
   for(const z of [-7.65,-3.84,-1.92,1.92,3.84])openings.push({z,w:1.55,type:'window'});
@@ -59,12 +64,17 @@ export function createBR483Fleet(){
    }
    edge=b;
   }
-  panel(edge,end,1,1.56,m.red);panel(edge,end,1.56,3.25,m.yellow);
+  panel(edge,cab?end-.28:end,1,1.56,m.red);panel(edge,cab?end-.28:end,1.56,3.25,m.yellow);
+  if(cab){
+   // Exterior camera, positioned in the side pillar without obstructing the door.
+   const q=new THREE.Group();q.position.set(s*1.548,2.96,8.35);q.name='Exterior door monitoring camera';p.add(q);
+   box(q,.06,.105,.15,m.black,0,0,0,.026);const lens=cyl(q,.024,.012,m.glass,s*.036,-.006,.025,'x');lens.name='Exterior camera lens';
+  }
  }
  function cabFront(p,tail){
   // Independently estimated sloped and softly curved composite nose.
   const g=new THREE.Group();g.name='Full driver cab';g.position.z=end;p.add(g);
-  const profile=(x,y)=>.066-.044*(x/1.57)**2-.095*Math.max(0,y-1.6);
+  const profile=noseProfile;
   const front=(shape,mat,x,y,d,name='')=>{
    const flat=new THREE.ShapeGeometry(shape,12),pos=flat.attributes.position,idx=flat.index,vertices=[],normals=[];
    const push=(a,b)=>{vertices.push(a,b,profile(a,b)+d);normals.push(...new THREE.Vector3(.088*a/(1.57**2),b>1.6?.095:0,1).normalize().toArray())};
@@ -74,6 +84,17 @@ export function createBR483Fleet(){
    flat.dispose();const geom=new THREE.BufferGeometry();geom.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geom.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));return add(g,geom,mat,0,0,0,name)
   };
   front(hole(rect(3.12,2.05,.20),2.52,1.90,.13,0,-.015),m.yellow,0,2.55,0);
+  // Swept connector surfaces bridge the side panels to the curved nose. The
+  // lower apron is independent of the red side sill and remains gold.
+  for(const s of [-1,1]){
+   const ys=[1.0,1.20,1.42,1.56,1.8,2.2,2.65,3.0,3.25];
+   const edgeX=y=>s*(y<1.20?1.50+(y-1.0)*.30:y>3.0?1.56-(y-3.0)*.11:1.56);
+   for(let i=0;i<ys.length-1;i++){
+    const a=ys[i],b=ys[i+1];skin(g,[[s*1.5635,a,-.28],[s*1.5635,b,-.28]],[[edgeX(a),a,profile(edgeX(a),a)],[edgeX(b),b,profile(edgeX(b),b)]],a<1.56?apronPaint:nosePaint,'Nose side transition');
+   }
+  }
+  const roofEdge=roofCross.map(([x,y])=>[x,y,-.28]);const noseEdge=roofCross.map(([x,y])=>[x*.99,y-.025,profile(x*.99,y-.025)]);
+  skin(g,roofEdge,noseEdge,nosePaint,'Curved nose roof transition');
   front(hole(rect(2.52,1.90,.13),2.30,1.48,.10,0,.15),m.black,0,2.535,.008,'Front mask');
   front(rect(2.30,1.48,.10),m.wind,0,2.685,.012,'Windscreen');
   front(hole(rect(2.35,1.53,.115),2.30,1.48,.10),m.rubber,0,2.685,.018,'Windscreen gasket');
@@ -120,16 +141,40 @@ export function createBR483Fleet(){
   for(const s of [-1,1])sideWall(p,s,isEnd);
   // Swept rounded roof shell; internal ceiling is separate.
   const cross=[[-1.57,3.25],[-1.46,3.40],[-1.25,3.49],[-.72,3.55],[0,3.57],[.72,3.55],[1.25,3.49],[1.46,3.40],[1.57,3.25]],verts=[],ix=[];
-  for(const z of [-end,end])for(const [x,y] of cross)verts.push(x,y,z);
+  for(const z of [-end,isEnd?end-.28:end])for(const [x,y] of cross)verts.push(x,y,z);
   for(let i=0;i<8;i++)ix.push(i,i+9,i+1,i+1,i+9,i+10);
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geo.setIndex(ix);geo.computeVertexNormals();m.roof.side=THREE.DoubleSide;add(p,geo,m.roof);
   for(const z of [-4.3,4.3]){box(p,1.34,.075,1.44,m.roof,0,3.562,z,.025);for(let i=0;i<10;i++)box(p,.99,.012,.021,m.frame,0,3.595,z-.50+i*.10)}
   box(p,2.7,.17,17.2,m.frame,0,.75,0,.04);
-  for(const z of [-3.6,0,3.6]){box(p,1.87,.37,1.7,m.frame,0,.52,z,.05);for(const s of [-1,1])for(let i=0;i<7;i++)box(p,.025,.025,1.38,m.steel,s*.94,.40+i*.043,z)}
+  // Distinct underfloor equipment housings, with independent service panels.
+  for(const [z,w,d,name] of [[-3.9,1.92,1.55,'Auxiliary inverter enclosure'],[-1.75,1.78,1.42,'Battery enclosure'],[.60,1.94,1.80,'Traction inverter enclosure'],[3.5,1.85,1.48,'Electrical equipment enclosure']]){
+   const q=new THREE.Group();q.position.z=z;q.name=name;p.add(q);box(q,w,.38,d,m.frame,0,.51,0,.035);
+   for(const s of [-1,1]){
+    box(q,.028,.29,d-.12,m.black,s*(w/2+.006),.51,0,.008);
+    for(let i=0;i<7;i++)box(q,.028,.017,d-.25,m.steel,s*(w/2+.019),.40+i*.035,0,.004);
+    for(const zz of [-d/2+.11,d/2-.11])box(q,.05,.06,.04,m.steel,s*(w/2+.024),.55,zz,.008);
+   }
+  }
   for(const bz of [-6.0,6.0]){
    const b=new THREE.Group();b.name='Bogie';b.position.z=bz;p.add(b);box(b,2.12,.21,2.55,m.frame,0,.59,0,.05);
    for(const dz of [-1.05,1.05]){cyl(b,.065,1.95,m.steel,0,.41,dz,'x');for(const s of [-1,1]){cyl(b,.41,.13,m.wheel,s*.78,.41,dz,'x');cyl(b,.36,.018,m.steel,s*.85,.41,dz,'x');cyl(b,.13,.07,m.frame,s*.91,.41,dz,'x');box(b,.21,.21,.32,m.frame,s*.99,.47,dz,.04);cyl(b,.13,.22,m.rubber,s*.99,.73,dz);}}
-   for(const s of [-1,1]){box(b,.28,.13,.56,m.frame,s*1.17,.43,.2,.03);bar(b,[s*.98,.42,-.9],[s*.98,.75,-.38],.032,m.steel)}
+   for(const s of [-1,1]){
+    box(b,.28,.13,.56,m.frame,s*1.17,.43,.2,.03);bar(b,[s*.98,.42,-.9],[s*.98,.75,-.38],.032,m.steel);
+    box(b,.19,.19,2.25,m.frame,s*.96,.61,0,.035);
+    for(const zz of [-1.05,1.05]){
+     // Spring, axlebox and brake detail; wheel contact geometry is unchanged.
+     for(let k=0;k<5;k++)cyl(b,.144,.018,m.steel,s*.99,.64+k*.036,zz);
+     box(b,.20,.19,.24,m.frame,s*1.02,.46,zz,.025);
+     cyl(b,.18,.045,m.steel,s*.91,.41,zz,'x');
+     box(b,.13,.17,.22,m.black,s*.94,.57,zz+.19,.025);
+    }
+    const spring=cyl(b,.22,.13,m.rubber,s*.75,.77,0);spring.name='Secondary air spring';
+    cyl(b,.225,.025,m.steel,s*.75,.84,0);
+    bar(b,[s*.86,.64,-.42],[s*.86,.86,.20],.032,m.steel).name='Bogie damper';
+    const shoe=box(b,.19,.08,.28,m.frame,s*1.37,.29,.36,.025,'Third rail collector shoe');box(b,.08,.15,.13,m.rubber,s*1.29,.40,.36,.014);
+   }
+   box(b,.88,.25,.44,m.frame,0,.48,-.52,.045,'Traction motor');
+   box(b,.48,.21,.33,m.steel,.28,.48,.65,.035,'Gearbox');
   }
   const lo=-8.88,hi=isEnd?6.72:8.88;
   function seat(s,x,z,dir){
@@ -177,7 +222,7 @@ export function createBR483Fleet(){
    for(let j=0;j<9;j++){const v=-.24+j*.06;for(const s of [-1,1])box(g,.11,2.09,.055,m.rubber,s*.78,2.04,v,.018);box(g,1.66,.11,.055,m.rubber,0,3.10,v,.015)}
    for(let j=0;j<9;j++)box(g,1.31,.012,.025,m.steel,0,1.003,-.24+j*.06);
   }
-  root.userData={cars:count,nominalLength:count*pitch,finish,prototype:true,exteriorRevision:3,interiorRevision:2};root.updateMatrixWorld(true);return root;
+  root.userData={cars:count,nominalLength:count*pitch,finish,prototype:true,exteriorRevision:4,interiorRevision:2};root.updateMatrixWorld(true);return root;
  }
  return {2:build(2),4:build(4),finish};
 }
