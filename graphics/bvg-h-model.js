@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {makeVehicleFinish} from './br481-finish.js';
+import {createSBahnPaint} from './sbahn-visual-style.js?v=1';
 // Independent H97-inspired reconstruction. Local shape and equipment dimensions estimated.
 export const H_DIMENSIONS=Object.freeze({length:98.74,width:2.65,railGauge:1.435,bogieWheelbase:1.8,bogieCenters:9.5,floor:.95,doorWidth:1.6});
 export function createH(){
  const finish=makeVehicleFinish(),cache=new Map(),std=(color,roughness=.65,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
- const m={yellow:new THREE.MeshPhysicalMaterial({color:0xe9b600,roughness:.32,metalness:.08,clearcoat:.65}),black:std(0x171b1e,.38),roof:std(0x8c9090,.7,.25),rubber:std(0x222525,.88),frame:std(0x414649,.67,.4),steel:std(0xa6acae,.33,.8),wall:std(0xe4e3db,.81),floor:std(0x777772,.94),pole:std(0xeac422,.45,.12),glass:new THREE.MeshPhysicalMaterial({color:0xaac0c9,transparent:true,opacity:.26,depthWrite:false,side:THREE.DoubleSide,roughness:.12,clearcoat:1}),wind:new THREE.MeshPhysicalMaterial({color:0x344c56,transparent:true,opacity:.53,depthWrite:false,side:THREE.DoubleSide,roughness:.1,clearcoat:1}),lamp:new THREE.MeshStandardMaterial({color:0xfff0d7,emissive:0xffe6bc,emissiveIntensity:1.5}),tail:new THREE.MeshStandardMaterial({color:0xd01b27,emissive:0xa91a20,emissiveIntensity:.9}),light:new THREE.MeshStandardMaterial({color:0xfff9ec,emissive:0xfff7e6,emissiveIntensity:.7})};
+ const m={yellow:createSBahnPaint(0xe9b600),black:std(0x171b1e,.38),roof:std(0x8c9090,.7,.25),rubber:std(0x222525,.88),frame:std(0x414649,.67,.4),steel:std(0xa6acae,.33,.8),wall:std(0xe4e3db,.81),floor:std(0x777772,.94),pole:std(0xeac422,.45,.12),glass:new THREE.MeshPhysicalMaterial({color:0xaac0c9,transparent:true,opacity:.26,depthWrite:false,side:THREE.DoubleSide,roughness:.12,clearcoat:1}),wind:new THREE.MeshPhysicalMaterial({color:0x344c56,transparent:true,opacity:.53,depthWrite:false,side:THREE.DoubleSide,roughness:.1,clearcoat:1}),lamp:new THREE.MeshStandardMaterial({color:0xfff0d7,emissive:0xffe6bc,emissiveIntensity:1.5}),tail:new THREE.MeshStandardMaterial({color:0xd01b27,emissive:0xa91a20,emissiveIntensity:.9}),light:new THREE.MeshStandardMaterial({color:0xfff9ec,emissive:0xfff7e6,emissiveIntensity:.7})};
  for(const k of ['yellow','roof','frame','steel','black'])finish.apply(m[k],{dirt:k==='frame'?.48:.21,micro:.12});
  function add(p,g,mat,x=0,y=0,z=0,name=''){const o=new THREE.Mesh(g,mat);o.position.set(x,y,z);o.name=name;o.castShadow=!mat.transparent;o.receiveShadow=true;p.add(o);return o}
  function box(p,w,h,d,mat,x,y,z,r=0,name=''){const k=[w,h,d,r].join('/');if(!cache.has(k))cache.set(k,r?new RoundedBoxGeometry(w,h,d,2,Math.min(r,w/2,h/2,d/2)):new THREE.BoxGeometry(w,h,d));return add(p,cache.get(k),mat,x,y,z,name)}
@@ -58,7 +59,7 @@ export function createH(){
   for(const x of [-.60,0,.60])box(g,.43,.20,.025,m.steel,x,1.79,-.17,.012);
   bar(g,[.35,1.63,-.44],[.35,1.87,-.54],.02,m.steel);box(g,.07,.07,.08,m.black,.35,1.87,-.54,.02);
   cyl(g,.18,.35,m.frame,.20,1.13,-1.15);box(g,.48,.13,.48,m.black,.20,1.37,-1.15,.06);box(g,.47,.56,.14,m.black,.20,1.69,-1.36,.06);
-  box(g,2.1,.05,1.9,m.wall,0,2.95,-1.0,.02);
+  box(g,2.1,.05,1.72,m.wall,0,2.95,-1.12,.02);
  }
  function car(root,index){
   const cab=index===0||index===5,tail=index===5;
@@ -68,19 +69,55 @@ export function createH(){
   for(const s of [-1,1]){
    const opens=ds.map(z=>({z,w:1.6,door:true}));const ranges=[];let edge=-end;
    for(const z of ds){ranges.push([edge,z-.8]);edge=z+.8}ranges.push([edge,end]);
-   for(const [a,b] of ranges){const stop=cab?Math.min(b,end-.27):b;const w=Math.min(stop-a-.30,2.30);if(w>.4)opens.push({z:(a+stop)/2,w,door:false})}
+   for(const [a,b] of ranges){const stop=cab?Math.min(b,hi):b;const w=Math.min(stop-a-.30,2.30);if(w>.4)opens.push({z:(a+stop)/2,w,door:false})}
+   if(cab)opens.push({z:6.93,w:.79,driver:true});
    opens.sort((a,b)=>a.z-b.z);
    const panel=(a,b,y0,y1,mat)=>{if(b-a>.001)box(p,.055,y1-y0,b-a,mat,s*1.295,(y0+y1)/2,(a+b)/2)};
    edge=-end;
-   for(const {z,w,door} of opens){const a=z-w/2,b=z+w/2;panel(edge,a,.95,2.83,m.yellow);panel(a,b,2.71,2.83,m.yellow);
-    if(door){
+   for(const {z,w,door,driver} of opens){const a=z-w/2,b=z+w/2;panel(edge,a,.95,2.83,m.yellow);panel(a,b,2.71,2.83,m.yellow);
+    if(driver){
+     const q=new THREE.Group();q.position.set(0,0,z);q.name='Driver access door';p.add(q);
+     const seal=hole(rect(w,1.76,.025),w-.025,1.735,.02);side(q,s,seal,m.rubber,1.323,1.83,0);
+     side(q,s,hole(rect(w-.025,1.735,.02),.51,.85,.025,0,.285),m.yellow,1.321,1.83,0,false,'Driver door exterior panel');
+     side(q,s,hole(rect(.55,.89,.025),.51,.85,.022),m.black,1.325,2.115,0,false,'Driver window frame');
+     side(q,s,rect(.51,.85,.022),m.wind,1.296,2.115,0,false,'Driver side window');
+     side(q,s,hole(rect(w-.025,1.735,.02),.51,.85,.025,0,.285),m.wall,1.264,1.83,0,true);
+     box(q,.022,.023,.47,m.black,s*1.323,2.14,0,.004);
+     box(q,.028,.12,.025,m.black,s*1.333,1.57,-.29,.004);
+     box(q,.035,.025,.085,m.black,s*1.345,1.60,-.26,.004);
+     bar(q,[s*1.334,1.40,.30],[s*1.334,1.72,.30],.018,m.black);
+     box(q,.020,.20,.030,m.black,s*1.326,1.46,.21,.005);
+     // No saloon glazing extends beyond the partition into this cab aperture.
+    }else if(door){
      const d=new THREE.Group();d.name='Passenger doorway';d.position.z=z;p.add(d);
-     for(const k of [-1,1]){const lw=w/2-.012,z=k*w/4;side(d,s,hole(rect(lw,1.76,.035),lw-.24,1.38,.10,0,.03),m.yellow,1.315,1.83,z);side(d,s,hole(rect(lw,1.76,.035),lw-.24,1.38,.10,0,.03),m.wall,1.267,1.83,z,true);side(d,s,rect(lw-.24,1.38,.10),m.glass,1.29,1.86,z);side(d,s,hole(rect(lw-.20,1.42,.12),lw-.24,1.38,.10),m.rubber,1.318,1.86,z)}
-     box(d,.02,1.76,.018,m.rubber,s*1.318,1.83,0);cyl(d,.034,.02,m.pole,s*1.318,1.62,.60,'x');
+     for(const k of [-1,1]){
+      const lw=w/2-.012,z=k*w/4;
+      const windowShape=(margin,mirror=1)=>{const a=lw/2-margin,inner=s*k*mirror;const q=new THREE.Shape();q.moveTo(-a,.66);q.lineTo(a,.66);q.lineTo(a,inner===1?-.61:-.36);q.lineTo(-a,inner===-1?-.61:-.36);q.closePath();return q};
+      const outer=rect(lw,1.76,.035);outer.holes.push(new THREE.Path(windowShape(.105).getPoints()));
+      side(d,s,outer,m.yellow,1.315,1.83,z,false,'H door exterior leaf');
+      const lining=rect(lw,1.76,.035);lining.holes.push(new THREE.Path(windowShape(.105,-1).getPoints()));
+      side(d,s,lining,m.wall,1.267,1.83,z,true,'H door interior leaf');
+      const gasket=windowShape(.105);gasket.holes.push(new THREE.Path(windowShape(.132).getPoints().map(v=>new THREE.Vector2(v.x,v.y*.96))));
+      side(d,s,gasket,m.rubber,1.319,1.83,z,false,'H tapered door gasket');
+      side(d,s,windowShape(.125),m.glass,1.29,1.83,z,false,'H tapered door glazing');
+     }
+     box(d,.02,1.76,.018,m.rubber,s*1.318,1.83,0);
+     // Separate BVG-style visual button assemblies; exact hardware variant is not established.
+     const button=std(0x3e8449,.47);
+     for(const [x,name] of [[s*1.326,'H exterior door button'],[s*1.254,'H interior door button']]){
+      cyl(d,.043,.018,m.black,x,1.61,s*.63,'x');
+      cyl(d,.031,.023,button,x-s*(name.includes('interior')?.009:-.009),1.61,s*.63,'x').name=name;
+     }
+     box(d,.12,.025,1.58,m.steel,s*1.26,.955,0,.007,'Door threshold');
+     const alarm=new THREE.Group();alarm.name='BVG alarm handle prototype';alarm.position.set(s*1.23,2.34,-s*.91);d.add(alarm);
+     const alarmRed=std(0xb72328,.59);box(alarm,.04,.11,.09,alarmRed,0,0,0,.008);
+     const loop=add(alarm,new THREE.TorusGeometry(.035,.008,8,18),alarmRed,-s*.028,-.066,0);loop.rotation.y=Math.PI/2;
     }else{
      panel(a,b,.95,1.66,m.yellow);panel(a,b,2.64,2.71,m.yellow);
      side(p,s,hole(rect(w,.98,.02),w-.12,.88,.07),m.black,1.318,2.15,z);
-     side(p,s,rect(w-.12,.88,.07),m.glass,1.29,2.15,z);
+     side(p,s,rect(w-.12,.88,.07),m.glass,1.29,2.15,z,false,'Saloon side glazing');
+     if(s===1)box(p,.023,.025,w-.15,m.black,s*1.32,2.38,z,.004,'Saloon hopper window divider');
+     side(p,s,hole(rect(w,.98,.02),w-.12,.88,.07),m.wall,1.264,2.15,z,true,'Saloon inner window surround');
     }edge=b;
    }panel(edge,cab?end-.27:end,.95,2.83,m.yellow);
    const seatRanges=[];let start=lo;for(const z of ds){seatRanges.push([start,z-.84]);start=z+.84}seatRanges.push([start,hi]);
@@ -101,10 +138,17 @@ export function createH(){
   for(const z of [-4.75,4.75]){const b=new THREE.Group();b.name='Bogie';b.position.z=z;p.add(b);box(b,1.96,.21,2.25,m.frame,0,.54,0,.04);for(const d of [-.9,.9]){cyl(b,.065,1.85,m.steel,0,.36,d,'x');for(const s of [-1,1]){cyl(b,.36,.13,m.frame,s*.78,.36,d,'x');cyl(b,.31,.025,m.steel,s*.85,.36,d,'x');cyl(b,.12,.19,m.rubber,s*.96,.67,d);}}for(const s of [-1,1])box(b,.17,.08,.28,m.frame,s*1.20,.29,0,.02)}
   const open=z=>{for(const s of [-1,1])box(p,.32,1.86,.13,m.wall,s*1.13,1.88,z,.02);box(p,1.94,.20,.14,m.wall,0,2.78,z,.025)};
   open(-end);if(cab)front(p,tail);else open(end);
-  display(p,'U5  Hönow',.95,.15,0,2.62,-7.60,Math.PI);
+  // Modern H97 passenger information: paired ceiling monitors and continuous sightline.
+  for(const z of [-3.1,3.1]){
+   const monitor=new THREE.Group();monitor.name='Twin passenger display';monitor.position.set(0,2.64,z);monitor.rotation.y=z<0?0:Math.PI;p.add(monitor);
+   box(monitor,1.08,.29,.12,m.wall,0,0,0,.027);
+   box(monitor,1.01,.24,.025,m.black,0,0,.069,.015);
+   display(monitor,'U5 Hönow',.47,.195,-.25,0,.086);
+   display(monitor,'Berlin Mobil',.47,.195,.25,0,.086);
+  }
  }
  const root=new THREE.Group();root.name='BVG H97 six-car unit';
  for(let i=0;i<6;i++)car(root,i);
  for(let i=1;i<6;i++){const g=new THREE.Group();g.name='Open gangway';g.position.z=(3-i)*pitch;root.add(g);box(g,1.98,.09,.56,m.floor,0,.905,0,.015);box(g,1.98,.07,.56,m.wall,0,2.77,0,.012);for(let j=0;j<9;j++){const z=-.24+j*.06;for(const s of [-1,1])box(g,.10,1.84,.055,m.rubber,s*1.04,1.91,z,.012);box(g,2.18,.09,.055,m.rubber,0,2.83,z,.012)}for(const s of [-1,1])box(g,.035,1.75,.54,m.wall,s*.99,1.85,0,.012,'Gangway interior lining')}
- root.userData={cars:6,finish,prototype:true,exteriorRevision:2};root.updateMatrixWorld(true);return root;
+ root.userData={cars:6,finish,prototype:true,exteriorRevision:3};root.updateMatrixWorld(true);return root;
 }
