@@ -1,0 +1,33 @@
+name: Import VBB timetable
+on:
+  workflow_dispatch:
+    inputs:
+      service_date:
+        description: "Service date YYYY-MM-DD (blank = Berlin today)"
+        required: false
+        type: string
+permissions:
+  contents: write
+concurrency:
+  group: vbb-timetable-import
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import official scheduled data
+        env:
+          REQUESTED_DATE: ${{ inputs.service_date }}
+        run: |
+          DATE="${REQUESTED_DATE:-$(TZ=Europe/Berlin date +%F)}"
+          python3 scripts/import-vbb.py --date "$DATE"
+      - name: Publish dated snapshot
+        run: |
+          git config user.name "Berlin Mobil data import"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/vbb/schedule.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Update VBB scheduled services snapshot"
+          git pull --rebase origin main
+          git push origin HEAD:main
