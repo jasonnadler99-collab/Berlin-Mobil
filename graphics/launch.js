@@ -1,0 +1,12 @@
+import {validateSettings,validateSave,REGIONS} from './city-rules.mjs';
+import {PROFILES} from './operation.mjs?v=5';
+import {SERVICE} from './world-rules.mjs?v=2';
+const $=id=>document.getElementById(id);let selected='br483',settings=validateSettings(null),save=null,record=null;
+try{settings=validateSettings(JSON.parse(localStorage.getItem('berlin-mobil-settings')));save=validateSave(JSON.parse(localStorage.getItem('berlin-mobil-save')));record=JSON.parse(localStorage.getItem('berlin-mobil-record'));const v=localStorage.getItem('berlin-mobil-vehicle');if(PROFILES[v])selected=v}catch{}
+const colors={br481:'#b93543',br483:'#caa35a',h:'#e7ba25',flexity:'#d9b540',citaro:'#e9c031'};
+for(const [id,p] of Object.entries(PROFILES)){const b=document.createElement('button');b.className='vehicle';b.dataset.vehicle=id;const swatch=document.createElement('span');swatch.className='swatch';swatch.style.background=colors[id];const txt=document.createElement('span'),name=document.createElement('b'),sub=document.createElement('small');name.textContent=p.name;sub.textContent=p.route+' · '+(p.rail?'Linienvorschau '+SERVICE[id].line:'Trainingsbetrieb');txt.append(name,sub);b.append(swatch,txt);b.onclick=()=>{selected=id;sync()};$('vehicles').append(b)}
+function sync(){for(const b of $('vehicles').children)b.setAttribute('aria-pressed',String(b.dataset.vehicle===selected));$('notice').textContent=selected==='citaro'?'Bus-KI auf der Trainingsstrecke. M27-Originalroute noch nicht verfügbar.':'KI-Linienvorschau auf vorhandenen OSM-Abschnitten; Trainingsdienst auf separater Teststrecke.'}
+$('quality').value=settings.quality;$('resume').disabled=!save;if(save)$('resume').textContent='Fortsetzen · '+PROFILES[save.vehicle].name;
+if(record&&Number.isFinite(record.completed))$('record').textContent='Abgeschlossene Trainingsdienste: '+record.completed;
+function launch(mode){settings=validateSettings({...settings,quality:$('quality').value});try{localStorage.setItem('berlin-mobil-settings',JSON.stringify(settings));localStorage.setItem('berlin-mobil-vehicle',selected)}catch{}const q=new URLSearchParams({vehicle:mode==='continue'&&save?save.vehicle:selected,mode});if(mode==='city'&&REGIONS[$('region').value])q.set('region',$('region').value);location.href='graphics/drive.html?'+q.toString()}
+for(const [id,mode] of [['start','duty'],['free','free'],['ai','ai'],['city','city'],['resume','continue']])$(id).onclick=()=>launch(mode);sync();
