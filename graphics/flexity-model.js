@@ -1,0 +1,149 @@
+import * as THREE from 'three';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {makeVehicleFinish} from './br481-finish.js';
+import {createSBahnPaint} from './sbahn-visual-style.js?v=2';
+// Bombardier FLEXITY Berlin, 09-2008 manufacturer drawing; module lengths normalized
+// to published body length (the drawing includes a 40.55 m outer dimension).
+export const FLEXITY_DIMENSIONS=Object.freeze({width:2.4,height:3.45,railGauge:1.435,floor:.355,entry:.295,doorWidth:1.3,doorHeight:2.02,wheelDiameter:.66});
+export const FLEXITY_VARIANTS=Object.freeze({F6Z:{length:30.8,modules:5,doorsPerSide:4,seats:52},F8Z:{length:40,modules:7,doorsPerSide:5,seats:72}});
+export function createFlexity(variant='F8Z'){
+ const spec=FLEXITY_VARIANTS[variant];if(!spec)throw Error('Unknown Flexity variant');
+ const finish=makeVehicleFinish(),cache=new Map(),std=(color,roughness=.65,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+ const m={yellow:createSBahnPaint(0xf3bd00),white:createSBahnPaint(0xe4e5e2),black:std(0x171b1e,.36),rubber:std(0x242729,.86),frame:std(0x353b3e,.66,.45),steel:std(0xa6afb2,.34,.82),wheel:std(0x41474a,.5,.75),wall:std(0xdcdedb,.82),floor:std(0x747775,.9),pole:std(0xe8c120,.43),glass:new THREE.MeshPhysicalMaterial({color:0x9caeb3,transparent:true,opacity:.32,depthWrite:false,side:THREE.DoubleSide,roughness:.09,clearcoat:1}),wind:new THREE.MeshPhysicalMaterial({color:0x273b42,transparent:true,opacity:.6,depthWrite:false,side:THREE.DoubleSide,roughness:.09,clearcoat:1}),light:new THREE.MeshStandardMaterial({color:0xfff9eb,emissive:0xfff5e3,emissiveIntensity:.75}),head:new THREE.MeshStandardMaterial({color:0xfff7dc,emissive:0xffebc7,emissiveIntensity:1.8}),tail:new THREE.MeshStandardMaterial({color:0xb51b28,emissive:0xb51b28,emissiveIntensity:.8}),green:std(0x328e4e,.5),red:std(0xb72328,.58)};
+ for(const k of ['yellow','white','frame','steel','black'])finish.apply(m[k],{dirt:k==='frame'?.48:.23,micro:.12});
+ function add(p,g,mat,x=0,y=0,z=0,name=''){const o=new THREE.Mesh(g,mat);o.position.set(x,y,z);o.name=name;o.castShadow=!mat.transparent;o.receiveShadow=true;p.add(o);return o}
+ function box(p,w,h,d,mat,x,y,z,r=0,name=''){const k=[w,h,d,r].join('/');if(!cache.has(k))cache.set(k,r?new RoundedBoxGeometry(w,h,d,2,Math.min(r,w/2,h/2,d/2)):new THREE.BoxGeometry(w,h,d));return add(p,cache.get(k),mat,x,y,z,name)}
+ function cyl(p,r,h,mat,x,y,z,axis='y'){const k='c/'+r+'/'+h;if(!cache.has(k))cache.set(k,new THREE.CylinderGeometry(r,r,h,24));const o=add(p,cache.get(k),mat,x,y,z);if(axis==='x')o.rotation.z=Math.PI/2;if(axis==='z')o.rotation.x=Math.PI/2;return o}
+ function bar(p,a,b,r,mat){const v=new THREE.Vector3(...a),d=new THREE.Vector3(...b).sub(v);const o=cyl(p,r,d.length(),mat,...v.addScaledVector(d,.5).toArray());o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return o}
+ function rect(w,h,r=.05){const s=new THREE.Shape(),x=-w/2,y=-h/2;r=Math.min(r,w/2,h/2);s.moveTo(x+r,y);s.lineTo(-x-r,y);s.quadraticCurveTo(-x,y,-x,y+r);s.lineTo(-x,-y-r);s.quadraticCurveTo(-x,-y,-x-r,-y);s.lineTo(x+r,-y);s.quadraticCurveTo(x,-y,x,-y-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s}
+ function hole(shape,w,h,r,dx=0,dy=0){shape.holes.push(new THREE.Path(rect(w,h,r).getPoints(10).map(v=>new THREE.Vector2(v.x+dx,v.y+dy))));return shape}
+ function side(p,s,shape,mat,x,y,z,inside=false,name=''){const o=add(p,new THREE.ShapeGeometry(shape,10),mat,s*x,y,z,name);o.rotation.y=s*Math.PI/2+(inside?Math.PI:0);return o}
+
+
+ const fabricCanvas=document.createElement('canvas');fabricCanvas.width=fabricCanvas.height=256;const fc=fabricCanvas.getContext('2d');fc.fillStyle='#25282a';fc.fillRect(0,0,256,256);let seed=217;for(let i=0;i<650;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const x=seed%256;seed=(Math.imul(seed,1664525)+1013904223)>>>0;const y=seed%256;fc.fillStyle=['#a5a7a5','#777a79','#d1d1ca'][i%3];fc.fillRect(x,y,2+i%4,2+i%3)}const map=new THREE.CanvasTexture(fabricCanvas);map.colorSpace=THREE.SRGBColorSpace;const fabric=std(0xffffff,.94);fabric.map=map;
+ function sign(p,text,w,h,x,y,z,rot=0){const c=document.createElement('canvas');c.width=512;c.height=96;const ctx=c.getContext('2d');ctx.fillStyle='#10171c';ctx.fillRect(0,0,512,96);ctx.fillStyle='#fff6d8';ctx.font='bold 54px monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,256,48);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const o=add(p,new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex}),x,y,z);o.rotation.y=rot;return o}
+ function skin(p,a,b,mat,name){const v=[],ix=[];for(let i=0;i<a.length;i++)v.push(...a[i],...b[i]);for(let i=0;i<a.length-1;i++){const j=i*2;ix.push(j,j+1,j+2,j+2,j+1,j+3)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();return add(p,g,mat,0,0,0,name)}
+ const shell=m.yellow.clone();shell.side=THREE.DoubleSide;const roof=m.white.clone();roof.side=THREE.DoubleSide;finish.apply(shell,{dirt:.23,micro:.12});finish.apply(roof,{dirt:.25,micro:.12});
+ const lengths=variant==='F8Z'?[6.825,5.15,4.05,3.75,4.05,5.15,6.825]:[6.825,5.15,4.05,5.15,6.825],gap=.70;
+ const root=new THREE.Group();root.name='Flexity Berlin '+variant;
+ const cross=[[-1.2,2.77],[-1.16,2.97],[-1.02,3.12],[-.65,3.22],[0,3.24],[.65,3.22],[1.02,3.12],[1.16,2.97],[1.2,2.77]];
+ function cab(p,end,tail){
+  const g=new THREE.Group();g.name='Flexity driver cab';g.position.z=end;p.add(g);
+  const profile=(x,y)=>-.11*(x/1.2)**2-.13*Math.max(0,y-1.10);
+  function face(shape,mat,x,y,d,name){const geo=new THREE.ShapeGeometry(shape,14),a=geo.attributes.position;for(let i=0;i<a.count;i++){const xx=a.getX(i)+x,yy=a.getY(i)+y;a.setXYZ(i,xx,yy,profile(xx,yy)+d)}geo.computeVertexNormals();return add(g,geo,mat,0,0,0,name)}
+  face(hole(rect(2.36,2.48,.18),2.13,1.71,.12,0,.26),m.yellow,0,1.61,0,'Cab composite surround');
+  face(hole(rect(2.13,1.71,.12),1.96,1.40,.07,0,.01),m.black,0,1.87,.012,'Black front mask');
+  face(rect(1.96,1.40,.07),m.wind,0,1.88,.018,'Panoramic windscreen');
+  face(rect(2.23,.20,.05),m.black,0,1.02,.024,'Headlamp band');
+  for(const s of [-1,1]){
+   for(let j=0;j<3;j++){const x=s*(.73+j*.135);face(rect(.088,.064,.022),tail?m.tail:m.head,x,1.025,.032,'End lamp')}
+   const yy=[.39,1.1,1.8,2.4,2.77];
+   skin(g,yy.map(y=>[s*1.196,y,-.55]),yy.map(y=>[s*1.17,y,profile(s*1.17,y)]),shell,'Cab side blend');
+   bar(g,[s*1.13,2.45,-.20],[s*1.185,2.53,-.13],.023,m.black);
+   box(g,.08,.23,.09,m.black,s*1.15,2.41,-.09,.025,'Exterior mirror');
+  }
+  skin(g,cross.map(([x,y])=>[x,y,-.55]),cross.map(([x,y])=>[x*.98,y-.07,profile(x*.98,y-.07)]),roof,'White roof brow');
+  face(rect(2.28,.32,.11),m.yellow,0,.59,.010,'Coupler service cover');
+  face(rect(1.35,.025,.004),m.rubber,0,.60,.024,'Service cover seam');
+  const dest=sign(g,tail?'M10':'M10  Hauptbahnhof',1.64,.15,0,2.49,profile(0,2.49)+.050);dest.rotation.x=.13;dest.name='Destination display';
+  bar(g,[.04,1.20,profile(.04,1.20)+.038],[.56,2.13,profile(.56,2.13)+.038],.011,m.black);
+  bar(g,[.56,1.65,profile(.56,1.65)+.04],[.56,2.23,profile(.56,2.23)+.04],.009,m.black);
+  const partition=hole(rect(2.24,2.22,.025),1.42,.96,.04,0,.38);const bulk=add(g,new THREE.ShapeGeometry(partition,12),m.wall,0,1.48,-1.62,'Cab partition');bulk.material.side=THREE.DoubleSide;
+  add(g,new THREE.ShapeGeometry(rect(1.42,.96,.04),12),m.glass,0,1.86,-1.62,'Cab partition glazing');
+  box(g,1.95,.16,.60,m.frame,0,1.02,-.52,.06);
+  const panel=new THREE.Group();panel.position.set(0,1.23,-.27);panel.rotation.x=-.45;g.add(panel);
+  box(panel,1.91,.37,.09,m.black,0,0,0,.03);
+  for(const x of [-.61,.26]){box(panel,.49,.28,.05,m.frame,x,0,-.061,.012);const o=sign(panel,x<0?'KAMERA':'0 km/h',.43,.21,x,0,-.093,Math.PI);o.name='Cab screen'}
+  for(const x of [-.31,-.15,.59,.75])for(const y of [-.08,.06])cyl(panel,.025,.024,y>0?m.green:m.steel,x,y,-.066,'z');
+  bar(g,[-.48,1.10,-.62],[-.48,1.30,-.71],.024,m.steel);box(g,.09,.07,.08,m.black,-.48,1.30,-.71,.02,'Driving controller');
+  cyl(g,.19,.32,m.frame,0,.60,-1.04);box(g,.47,.12,.43,fabric,0,.82,-1.04,.05);box(g,.47,.59,.13,fabric,0,1.15,-1.24,.05);
+  box(g,1.95,.045,1.35,m.wall,0,2.69,-1.12,.02);
+ }
+ function door(p,s,z){
+  const d=new THREE.Group();d.name='Passenger doorway';d.position.z=z;d.userData.side=s;p.add(d);
+  for(const k of [-1,1]){
+   const w=.642,localZ=k*.325;
+   side(d,s,hole(rect(w,2.02,.035),w-.16,1.63,.085,0,.07),m.black,1.194,1.305,localZ,false,'Door exterior leaf');
+   side(d,s,hole(rect(w,2.02,.035),w-.16,1.63,.085,0,.07),m.frame,1.16,1.305,localZ,true,'Door interior leaf');
+   side(d,s,rect(w-.16,1.63,.085),m.glass,1.177,1.375,localZ,false,'Door glazing');
+  }
+  box(d,.02,2.02,.02,m.rubber,s*1.195,1.305,0);
+  // Controls are visual approximations from interior references, not operational.
+  const ext=cyl(d,.035,.02,m.green,s*1.186,1.31,-s*.59,'x');ext.name='Exterior door request';
+  const housing=box(d,.046,.15,.11,m.green,s*.80,1.29,-s*.79,.014,'Interior door request');box(d,.015,.07,.075,m.pole,s*.77,1.29,-s*.79,.006);
+  for(const k of [-1,1])bar(d,[s*.83,.39,k*.78],[s*.83,2.63,k*.78],.021,m.pole);
+  const alarm=box(d,.034,.17,.12,m.red,s*1.12,2.16,-s*.79,.01,'Passenger alarm housing');box(d,.018,.048,.075,m.red,s*1.09,2.09,-s*.79,.006);
+  box(d,.035,.20,.12,m.wall,s*1.12,1.84,s*.79,.012,'Emergency release placeholder');
+  box(d,.19,.035,1.30,m.steel,s*1.095,.295,0,.006,'Low-floor threshold');
+ }
+ function module(index,L,center){
+  const end=index===0||index===lengths.length-1,tail=index===lengths.length-1,bogie=index%2===0,hasDoors=end||!bogie;
+  const p=new THREE.Group();p.name=end?'Cab module':bogie?'Bogie module':'Suspended module';p.userData.module=true;p.userData.length=L;p.position.z=center;p.rotation.y=tail?Math.PI:0;root.add(p);
+  const a=-L/2,b=L/2,wallEnd=end?b-.55:b,saloonEnd=end?b-1.62:b;
+  const dz=end?b-2.37:0;
+  box(p,2.30,.10,L,m.floor,0,.305,0,.012,'Low floor');
+  for(const s of [-1,1]){
+   const windows=[],ranges=hasDoors?[[a,dz-.65],[dz+.65,saloonEnd]]:[[a,saloonEnd]];
+   for(const [lo,hi] of ranges){const span=hi-lo;if(span<.52)continue;const n=span>3.1?2:1,step=span/n;for(let j=0;j<n;j++)windows.push({z:lo+(j+.5)*step,w:step-.20,type:'window'})}
+   if(hasDoors)windows.push({z:dz,w:1.30,type:'door'});
+   if(end)windows.push({z:b-1.16,w:.73,type:'driver'});
+   windows.sort((a,b)=>a.z-b.z);
+   const panel=(a,b,y0,y1,mat)=>{if(b-a>.001)box(p,.055,y1-y0,b-a,mat,s*1.172,(y0+y1)/2,(a+b)/2)};
+   let edge=a;
+   for(const o of windows){
+    const l=o.z-o.w/2,h=o.z+o.w/2;panel(edge,l,.38,2.77,m.yellow);
+    if(o.type==='door'){panel(l,h,2.315,2.77,m.yellow);door(p,s,o.z)}
+    else{panel(l,h,.38,1.18,m.yellow);panel(l,h,2.48,2.77,m.yellow);side(p,s,hole(rect(o.w,1.30,.035),o.w-.12,1.18,.065),m.black,1.198,1.83,o.z,false,'Window frame');side(p,s,rect(o.w-.12,1.18,.065),o.type==='driver'?m.wind:m.glass,1.176,1.83,o.z,false,o.type==='driver'?'Driver side glazing':'Saloon glazing');side(p,s,hole(rect(o.w,1.30,.035),o.w-.12,1.18,.065),m.wall,1.144,1.83,o.z,true,'Inner window surround')}
+    edge=h;
+   }panel(edge,wallEnd,.38,2.77,m.yellow);
+   // Lower interior wall lining avoids the door openings.
+   for(const [lo,hi] of ranges)if(hi-lo>.1)box(p,.048,.78,hi-lo,m.wall,s*1.12,.765,(lo+hi)/2,.01);
+   const rangesForSeats=end?[[a+.18,dz-.80]]:hasDoors?[[a+.2,-.78],[.78,b-.2]]:[[a+.16,b-.16]];
+   const rows=end?3:bogie?3:2;
+   let seatZ=[];
+   if(rangesForSeats.length===1){const [lo,hi]=rangesForSeats[0];for(let j=0;j<rows;j++)seatZ.push(lo+(j+.5)*(hi-lo)/rows)}
+   else seatZ=rangesForSeats.map(([lo,hi])=>(lo+hi)/2);
+   for(const [j,z] of seatZ.entries())for(const x of [.53,.94]){
+    const q=new THREE.Group();q.name='Passenger seat';q.position.set(s*x,0,z);q.rotation.y=j%2?Math.PI:0;p.add(q);
+    const y=bogie?.93:.83;
+    box(q,.39,.09,.40,fabric,0,y,0,.045);box(q,.39,.49,.11,fabric,0,y+.28,-.19,.04);
+    box(q,.40,.48,.045,m.frame,0,y+.28,-.25,.025);box(q,.34,.45,.34,m.wall,0,y-.26,0,.024);
+    bar(q,[-.13,y+.48,-.17],[.13,y+.48,-.17],.015,m.steel);
+   }
+   bar(p,[s*.81,2.43,a+.14],[s*.81,2.43,saloonEnd-.14],.018,m.pole);
+   for(let z=a+.45;z<saloonEnd-.2;z+=.90){
+    const o=add(p,new THREE.TorusGeometry(.056,.010,8,14),m.rubber,s*.81,2.27,z);o.name='Hand strap';bar(p,[s*.81,2.43,z],[s*.81,2.33,z],.01,m.rubber);
+   }
+  }
+  box(p,2.16,.06,saloonEnd-a,m.wall,0,2.63,(a+saloonEnd)/2,.016);
+  box(p,.31,.023,saloonEnd-a-.08,m.light,0,2.585,(a+saloonEnd)/2,.008,'Central ceiling light');
+  const roofA=cross.map(([x,y])=>[x,y,a]),roofB=cross.map(([x,y])=>[x,y,wallEnd]);skin(p,roofA,roofB,roof,'Roof shell');
+  if(bogie){
+   const b=new THREE.Group();b.name='Low-floor bogie';p.add(b);box(b,1.85,.13,1.9,m.frame,0,.30,0,.035);
+   for(const z of [-.86,.86])for(const s of [-1,1]){cyl(b,.33,.13,m.wheel,s*.78,.33,z,'x');cyl(b,.28,.02,m.steel,s*.85,.33,z,'x');box(b,.19,.21,.27,m.frame,s*.97,.32,z,.025);cyl(b,.115,.10,m.rubber,s*.94,.47,z);for(let k=0;k<4;k++)cyl(b,.12,.017,m.steel,s*.94,.44+k*.035,z)}
+   for(const s of [-1,1])box(b,.11,.08,.93,m.frame,s*.73,.14,0,.025,'Track brake');
+   for(const s of [-1,1])box(p,.075,.39,2.30,m.yellow,s*1.14,.50,0,.025,'Wheel skirt');
+   box(p,1.31,.10,L-.65,m.frame,0,.23,0,.025);
+  }
+  if(end)cab(p,b,tail);
+  if(!end||!tail)sign(p,'M10 Hauptbahnhof',.83,.14,0,2.46,a+.31);
+  if(hasDoors&&!end){box(p,.74,.008,.80,m.floor,0,.36,dz,.001,'Accessible area');}
+ }
+ let cursor=spec.length/2;const joints=[];
+ for(let i=0;i<lengths.length;i++){const L=lengths[i];module(i,L,cursor-L/2);cursor-=L;if(i<lengths.length-1){joints.push(cursor-gap/2);cursor-=gap}}
+ for(const z of joints){
+  const g=new THREE.Group();g.name='Articulation gangway';g.position.z=z;root.add(g);
+  box(g,1.86,.075,.74,m.floor,0,.3175,0,.012,'Articulation floor');
+  const ring=add(g,new THREE.CylinderGeometry(.83,.83,.009,48),m.floor,0,.359,0,'Turntable floor');
+  for(let i=0;i<12;i++){const zz=-.33+i*.06;for(const s of [-1,1])box(g,.085,2.41,.054,m.rubber,s*1.11,1.55,zz,.016);box(g,2.30,.085,.054,m.rubber,0,2.78,zz,.014)}
+  for(const s of [-1,1])box(g,.055,2.17,.71,m.wall,s*.98,1.47,0,.025,'Inner bellows lining');
+  box(g,1.95,.06,.71,m.wall,0,2.62,0,.015);
+ }
+ // Single-arm pantograph is a static visual assembly, not a live electrical system.
+ const pan=new THREE.Group();pan.name='Single-arm pantograph';pan.position.z=variant==='F8Z'?-5:0;root.add(pan);
+ box(pan,1.15,.11,1.08,m.frame,0,3.28,0,.045);
+ for(const s of [-1,1]){cyl(pan,.085,.14,m.rubber,s*.38,3.39,-.30);bar(pan,[s*.25,3.43,-.30],[s*.25,4.22,.36],.045,m.frame);bar(pan,[s*.25,4.22,.36],[s*.19,4.87,-.25],.035,m.steel)}
+ box(pan,1.50,.045,.13,m.black,0,4.90,-.25,.02,'Contact strip');
+ for(const z of [spec.length*.22,-spec.length*.22]){box(root,1.35,.19,1.75,m.white,0,3.30,z,.04,'Roof HVAC');for(let j=0;j<8;j++)box(root,.94,.014,.025,m.frame,0,3.402,z-.62+j*.17)}
+ root.userData={variant,spec,finish,revision:1,prototype:true};root.updateMatrixWorld(true);return root;
+}
