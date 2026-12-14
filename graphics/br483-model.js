@@ -143,7 +143,7 @@ export function createBR483Fleet(){
    if(isEnd&&z===2.35&&s===1&&x===.73)continue;
    seat(s,x,z,dir)
   }
-  for(const s of [-1,1])for(const z of (isEnd?[3.05,3.53,4.01,4.49,4.97]:[-8.40,-7.97,-7.54,-7.11,-6.68])){const q=new THREE.Group();q.name='Fold-up seat';q.position.set(s*1.22,0,z);q.rotation.y=-s*Math.PI/2;p.add(q);box(q,.45,.085,.39,upholstery,0,1.47,0,.04);box(q,.45,.50,.08,upholstery,0,1.77,-.20,.04)}
+  for(const s of [-1,1])for(const z of (isEnd?[2.98,3.43,3.88,4.33,4.78]:[-8.40,-7.97,-7.54,-7.11,-6.68])){const q=new THREE.Group();q.name='Fold-up seat';q.position.set(s*1.22,0,z);q.rotation.y=-s*Math.PI/2;p.add(q);box(q,.41,.085,.39,upholstery,0,1.47,0,.04);box(q,.41,.50,.08,upholstery,0,1.77,-.20,.04)}
   box(p,2.84,.045,hi-lo,m.wall,0,3.13,(lo+hi)/2,.01);
   for(const s of [-1,1]){
    let a=lo;for(const d of doors){const b=d-.68;if(b>a)box(p,.05,.67,b-a,m.wall,s*1.47,1.34,(a+b)/2,.01);a=d+.68}
