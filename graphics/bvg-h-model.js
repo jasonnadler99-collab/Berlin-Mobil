@@ -89,9 +89,9 @@ export function createH(){
      box(q,.020,.20,.030,m.black,s*1.326,1.46,.21,.005);
      // No saloon glazing extends beyond the partition into this cab aperture.
     }else if(door){
-     const d=new THREE.Group();d.name='Passenger doorway';d.position.z=z;p.add(d);
+     const d=new THREE.Group();d.name='Passenger doorway';d.position.z=z;d.userData={side:s,openingWidth:w};p.add(d);
      for(const k of [-1,1]){
-      const lw=w/2-.012,z=k*w/4;
+      const start=d.children.length,lw=w/2-.012,z=k*w/4;
       const windowShape=(margin,mirror=1)=>{const a=lw/2-margin,inner=s*k*mirror;const q=new THREE.Shape();q.moveTo(-a,.66);q.lineTo(a,.66);q.lineTo(a,inner===1?-.61:-.36);q.lineTo(-a,inner===-1?-.61:-.36);q.closePath();return q};
       const outer=rect(lw,1.76,.035);outer.holes.push(new THREE.Path(windowShape(.105).getPoints()));
       side(d,s,outer,m.yellow,1.315,1.83,z,false,'H door exterior leaf');
@@ -99,9 +99,9 @@ export function createH(){
       side(d,s,lining,m.wall,1.267,1.83,z,true,'H door interior leaf');
       const gasket=windowShape(.105);gasket.holes.push(new THREE.Path(windowShape(.132).getPoints().map(v=>new THREE.Vector2(v.x,v.y*.96))));
       side(d,s,gasket,m.rubber,1.319,1.83,z,false,'H tapered door gasket');
-      side(d,s,windowShape(.125),m.glass,1.29,1.83,z,false,'H tapered door glazing');
+      side(d,s,windowShape(.125),m.glass,1.29,1.83,z,false,'H tapered door glazing');for(const part of d.children.slice(start))part.userData.doorLeaf=k;
      }
-     box(d,.02,1.76,.018,m.rubber,s*1.318,1.83,0);
+     box(d,.02,1.76,.018,m.rubber,s*1.318,1.83,0).userData.doorSeal=true;
      // Visual reference: two circular controls near the meeting edge of a leaf.
      // Upper control's exact function/variant is intentionally not assigned.
      const green=std(0x279d54,.43),yellow=std(0xe9c12b,.45),dark=std(0x25282a,.36),red=std(0xb72328,.59);

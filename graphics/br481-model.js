@@ -52,9 +52,9 @@ export function createBR481(){
     sideShape(p,sign,roundedPath(o.w-.37,.76,.08),m.glass,inner,2.33,o.z).name='Driver access door glazing';
     box(p,.034,.25,.045,m.metal,sign*(outer+.012),1.83,o.z-.29,.012);
    }else if(o.door){
-    const leafW=o.w/2-.012;
+    const firstDoorPart=p.children.length,leafW=o.w/2-.012;
     for(const d of [-1,1]){
-     const z=o.z+d*o.w/4,w=leafW-(d===dir?.045:0);
+     const partStart=p.children.length,z=o.z+d*o.w/4,w=leafW-(d===dir?.045:0);
      const outerDoor=roundedPath(leafW,1.96,.025),window=roundedPath(w-.20,1.03,.095);
      const hole=new THREE.Path(window.getPoints(12).map(v=>new THREE.Vector2(v.x,v.y+.19)));
      outerDoor.holes.push(hole);
@@ -64,11 +64,12 @@ export function createBR481(){
      const seal=roundedPath(w-.20,1.03,.095);seal.holes.push(new THREE.Path(roundedPath(w-.27,.96,.08).getPoints(12)));
      sideShape(p,sign,seal,m.rubber,outer-.006,2.19,z);
      sideShape(p,sign,roundedPath(w-.27,.96,.08),m.glass,inner,2.19,z);
+     for(const part of p.children.slice(partStart))part.userData.doorLeaf=d;
     }
-    box(p,.022,1.96,.018,m.rubber,sign*outer,2.0,o.z);
+    box(p,.022,1.96,.018,m.rubber,sign*outer,2.0,o.z).userData.doorSeal=true;
     cylinder(p,.034,.034,.018,m.metal,sign*outer,1.69,o.z+.54,'x',20);
-    cylinder(p,.024,.024,.019,standard(0x35a54c,.4),sign*(outer+.008),1.69,o.z+.54,'x',20);
-    box(p,.10,.032,o.w,m.metal,sign*1.51,1.01,o.z);
+    const request=cylinder(p,.024,.024,.019,standard(0x35a54c,.4),sign*(outer+.008),1.69,o.z+.54,'x',20);request.name='Exterior door button';request.userData.control='entry-request';const close=cylinder(p,.021,.021,.020,standard(0x4c5560,.5),sign*(inner-.018),1.69,o.z-.54,'x',20);close.name='Passenger close button';close.userData.control='local-close';
+    box(p,.10,.032,o.w,m.metal,sign*1.51,1.01,o.z);const doorway=new THREE.Group();doorway.name='Passenger doorway';doorway.userData={side:sign,center:o.z,openingWidth:o.w};const parts=p.children.slice(firstDoorPart);p.add(doorway);for(const part of parts)doorway.add(part);
    }else{
     panel(l,r,1.02,1.61,m.red);
     const skin=new THREE.Shape([new THREE.Vector2(-o.w/2,-.69),new THREE.Vector2(o.w/2,-.69),new THREE.Vector2(o.w/2,.69),new THREE.Vector2(-o.w/2,.69)]);

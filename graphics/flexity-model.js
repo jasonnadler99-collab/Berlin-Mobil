@@ -102,14 +102,14 @@ export function createFlexity(variant='F8Z'){
   box(g,1.95,.045,1.02,m.wall,0,2.69,-1.17,.02);
  }
  function door(p,s,z){
-  const d=new THREE.Group();d.name='Passenger doorway';d.position.z=z;d.userData.side=s;p.add(d);
+  const d=new THREE.Group();d.name='Passenger doorway';d.position.z=z;d.userData.side=s;d.userData.openingWidth=1.30;p.add(d);
   for(const k of [-1,1]){
-   const w=.642,localZ=k*.325;
+   const start=d.children.length,w=.642,localZ=k*.325;
    side(d,s,hole(rect(w,2.02,.035),w-.16,1.63,.085,0,.07),m.black,1.194,1.305,localZ,false,'Door exterior leaf');
    side(d,s,hole(rect(w,2.02,.035),w-.16,1.63,.085,0,.07),m.frame,1.16,1.305,localZ,true,'Door interior leaf');
-   side(d,s,rect(w-.16,1.63,.085),m.glass,1.177,1.375,localZ,false,'Door glazing');
+   side(d,s,rect(w-.16,1.63,.085),m.glass,1.177,1.375,localZ,false,'Door glazing');for(const part of d.children.slice(start))part.userData.doorLeaf=k;
   }
-  box(d,.02,2.02,.02,m.rubber,s*1.195,1.305,0);
+  box(d,.02,2.02,.02,m.rubber,s*1.195,1.305,0).userData.doorSeal=true;
   // BVG: green interior request combines stop/door request; exterior requests entry.
   // Hardware shape/placement estimated; metadata describes intended virtual control only.
   const buttonDark=std(0x273033,.55),blue=std(0x2876b3,.42);

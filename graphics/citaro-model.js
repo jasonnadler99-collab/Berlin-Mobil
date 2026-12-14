@@ -30,8 +30,8 @@ export function createCitaro(){
  function lowerPanel(p,s,a,b){if(b-a<.02)return;const localAxles=axles.filter(z=>z>a+.57&&z<b-.57);let start=a;for(const z of localAxles){const l=z-.66,h=z+.66;if(l>start)box(p,.055,.78,l-start,m.yellow,s*1.235,.76,(start+l)/2,.01);side(p,s,wheelArchShape(1.32,.90,0),m.yellow,1.265,.79,z,false,'Wheel arch bodywork');start=h}if(b>start)box(p,.055,.78,b-start,m.yellow,s*1.235,.76,(start+b)/2,.01)}
  function seat(p,x,z,y=.87,rot=0,fold=false){const q=new THREE.Group();q.name='Passenger seat';q.userData.folding=fold;q.position.set(x,0,z);q.rotation.y=rot;p.add(q);box(q,.435,.085,.425,fabric,0,y,0,.045);box(q,.43,.51,.115,fabric,0,y+.28,-.20,.045);box(q,.44,.49,.044,m.frame,0,y+.28,-.255,.03);if(!fold)box(q,.27,.39,.27,m.wall,0,y-.245,0,.025);else box(q,.32,.10,.08,m.steel,0,y-.13,-.23,.01);for(const x of [-.14,.14])bar(q,[x,y+.46,-.20],[x,y+.60,-.20],.021,m.pole);bar(q,[-.14,y+.60,-.20],[.14,y+.60,-.20],.021,m.pole);return q}
  function door(p,z,index){const d=new THREE.Group();d.name='Passenger doorway';d.position.z=z;d.userData={side:right,index,componentId:'citaro-door-'+index,openingWidth:1.25};p.add(d);
-  for(const k of [-1,1]){const w=.636,q=k*.325;side(d,right,hole(rect(w,2.00,.035),w-.13,1.70,.065,0,.055),m.black,1.263,1.34,q,false,'Door exterior leaf');side(d,right,hole(rect(w,2.00,.035),w-.13,1.70,.065,0,.055),m.frame,1.219,1.34,q,true,'Door interior leaf');side(d,right,rect(w-.13,1.70,.065),m.glass,1.243,1.395,q,false,'Door glazing');}
-  box(d,.02,2,.022,m.rubber,-1.265,1.34,0);box(d,.22,.035,1.30,m.steel,-1.145,.3025,0,.006,'Entry sill');
+  for(const k of [-1,1]){const start=d.children.length,w=.636,q=k*.325;side(d,right,hole(rect(w,2.00,.035),w-.13,1.70,.065,0,.055),m.black,1.263,1.34,q,false,'Door exterior leaf');side(d,right,hole(rect(w,2.00,.035),w-.13,1.70,.065,0,.055),m.frame,1.219,1.34,q,true,'Door interior leaf');side(d,right,rect(w-.13,1.70,.065),m.glass,1.243,1.395,q,false,'Door glazing');for(const part of d.children.slice(start))part.userData.doorLeaf=k;}
+  box(d,.02,2,.022,m.rubber,-1.265,1.34,0).userData.doorSeal=true;box(d,.22,.035,1.30,m.steel,-1.145,.3025,0,.006,'Entry sill');
   for(const k of [-1,1]){bar(d,[-.94,.39,k*.77],[-.94,2.54,k*.77],.023,m.pole);for(let n=0;n<9;n++)cyl(d,.027,.014,m.pole,-.94,1.05+n*.027,k*.77).name='Tactile grip rib'}
   box(d,.032,.035,1.29,m.red,-1.218,2.38,0,.005,'Door closing warning LED');
   const keepClear=label(d,'TÜRRAUM FREIHALTEN',.74,.19,-.64,.373,0,0,null,'#f3d54b','Door clearance floor marking');keepClear.rotation.x=-Math.PI/2;keepClear.rotation.z=Math.PI/2;
@@ -61,7 +61,7 @@ export function createCitaro(){
    const intervals=[];let edge=endA;for(const z of doors.slice().sort((x,y)=>x-y)){intervals.push([edge,z-.65]);edge=z+.65}intervals.push([edge,endB]);
    for(const [lo,hi] of intervals){const l=hi-lo;if(l<.01)continue;lowerPanel(p,s,lo,hi);const n=Math.max(1,Math.round(l/1.52)),step=l/n;for(let j=0;j<n;j++){const z=lo+(j+.5)*step,w=step-.035;if(w<.05)continue;const cab=isFront&&s===1&&z>6.85;box(p,.034,1.37,.036,m.black,s*1.24,1.955,lo+j*step,.004,'Window pillar');side(p,s,hole(rect(w,1.37,.028),Math.max(.02,w-.095),1.25,.04),m.black,glassX,1.955,z,false,'Window frame');side(p,s,rect(Math.max(.02,w-.095),1.25,.04),cab?m.wind:m.glass,1.239,1.955,z,false,cab?'Driver side glazing':'Saloon glazing');side(p,s,hole(rect(w,1.37,.028),Math.max(.02,w-.095),1.25,.04),m.wall,1.204,1.955,z,true,'Inner window surround');}box(p,.037,.24,l,m.black,s*1.237,2.755,(lo+hi)/2,.01,'Black upper window band');box(p,.045,.15,l,m.yellow,s*1.23,1.21,(lo+hi)/2,.01);box(p,.018,.025,l,m.black,s*1.269,1.292,(lo+hi)/2,.004,'Window sill gasket');for(const q of axles.filter(q=>q>lo+.66&&q<hi-.66)){side(p,s,hole(rect(1.28,.17,.025),1.22,.11,.015),m.rubber,1.264,1.18,q,false,'Wheel arch upper seam')}}
    for(const z of doors){door(p,z,doorZ.indexOf(z)+1);box(p,.05,.39,1.30,m.black,-1.235,2.55,z,.01);box(p,.025,.025,1.29,m.amber,-1.264,2.365,z,.004,'Door warning strip')}
-   for(const [lo,hi] of intervals)if(hi-lo>.03){box(p,.04,.64,hi-lo,m.wall,s*1.186,.68,(lo+hi)/2,.01);if(hi-lo>.70){const zz=(lo+hi)/2;for(const z of [lo+.08,hi-.08]){if(axles.every(a=>Math.abs(a-z)>.75))box(p,.012,.39,.015,m.frame,s*1.264,.76,z,.003,'Vertical service seam')}if(axles.every(a=>Math.abs(a-zz)>1.0)){box(p,.014,.018,Math.max(.35,hi-lo-.16),m.frame,s*1.265,.55,zz,.003,'Side service panel seam');box(p,.022,.035,.15,m.black,s*1.269,.96,zz,.004,'Service hatch handle')}}}
+   for(const [lo,hi] of intervals)if(hi-lo>.03){{let q=lo;for(const z of axles.filter(z=>z>lo+.57&&z<hi-.57)){if(z-.60>q)box(p,.04,.64,z-.60-q,m.wall,s*1.186,.68,(q+z-.60)/2,.01);q=z+.60}if(hi>q)box(p,.04,.64,hi-q,m.wall,s*1.186,.68,(q+hi)/2,.01);}if(hi-lo>.70){const zz=(lo+hi)/2;for(const z of [lo+.08,hi-.08]){if(axles.every(a=>Math.abs(a-z)>.75))box(p,.012,.39,.015,m.frame,s*1.264,.76,z,.003,'Vertical service seam')}if(axles.every(a=>Math.abs(a-zz)>1.0)){box(p,.014,.018,Math.max(.35,hi-lo-.16),m.frame,s*1.265,.55,zz,.003,'Side service panel seam');box(p,.022,.035,.15,m.black,s*1.269,.96,zz,.004,'Service hatch handle')}}}
    bar(p,[s*.83,2.48,a+.12],[s*.83,2.48,b-.25],.02,m.pole);
    for(let z=a+.45;z<b-.6;z+=.91){if(isFront&&z>6.85)continue;const o=add(p,new THREE.TorusGeometry(.056,.010,8,14),m.rubber,s*.83,2.31,z);o.name='Hand strap';bar(p,[s*.83,2.48,z],[s*.83,2.38,z],.01,m.rubber);}
    label(p,'BVG',.30,.13,s*1.27,1.04,isFront?5.0:-4.3,s*Math.PI/2,null,'#26282a','Vehicle marking');if(isFront){label(p,'4801',.25,.105,s*1.27,.90,8.52,s*Math.PI/2,null,'#26282a','Fleet number');label(p,'M27  Pankow',.98,.17,s*1.265,2.69,5.06,s*Math.PI/2,'#141b20','#f7f5de','Side destination display')}
@@ -75,7 +75,7 @@ export function createCitaro(){
    seat(p,s*x,z,overWheel?1.26:isFront?.89:1.01,0,false);
   }
   if(!isFront)for(const x of [-.78,-.26,.26,.78])seat(p,x,-8.60,1.16,0,false);
-  for(const z of axles.filter(z=>z>a&&z<b))for(const s of [-1,1])box(p,.64,.65,1.18,m.wall,s*.90,.695,z,.12,'Interior wheel housing');
+  for(const z of axles.filter(z=>z>a&&z<b))for(const s of [-1,1])box(p,.59,.65,1.18,m.frame,s*.87,.695,z,.12,'Interior wheel housing');
   if(!isFront){const stepFront=doorZ[2]-.65-.08,stepRear=rear+.05;box(p,1.99,.15,stepFront-stepRear,m.floor,0,.415,(stepFront+stepRear)/2,.025,'Rear raised floor');box(p,1.99,.035,.045,m.pole,0,.49,stepFront-.025,.005,'Rear step edge')}
   if(isFront){for(const z of [1.60,1.08])seat(p,-.90,z,.84,Math.PI/2,true);const mark=label(p,'♿',.57,.57,-.61,.375,3.80,0,null,'#f3d54b','Accessible bay marking');mark.rotation.x=-Math.PI/2;const direction=label(p,'↑',.20,.32,-.61,.376,4.25,0,null,'#f3d54b','Wheelchair direction marking');direction.rotation.x=-Math.PI/2;bar(p,[-1.11,.75,3.7],[-1.11,.75,4.45],.027,m.pole);box(p,.14,.59,.78,m.wall,-1.11,.69,4.15,.06,'Wheelchair backrest');box(p,.72,.18,.075,m.black,-.42,2.39,3.30,.025,'Accessible passenger monitor');label(p,'M27  Pankow',.66,.14,-.42,2.39,3.345,0,'#10181d','#e9d694','Accessible passenger information');}
   for(const z of (isFront?[5.9,1.7,-.8]:[-3.3,-5.5,-8.4]))for(const s of [-1,1]){bar(p,[s*.68,.36,z],[s*.68,2.55,z],.022,m.pole);const q=new THREE.Group();q.name='Saloon stop request';q.position.set(s*.68,1.27,z);q.userData.control='stop-request';p.add(q);box(q,.065,.105,.085,m.green,0,0,0,.012);cyl(q,.028,.018,m.green,-s*.038,0,0,'x');label(q,'STOP',.055,.028,-s*.05,0,0,-s*Math.PI/2,null,'#fff');}
@@ -90,20 +90,20 @@ export function createCitaro(){
   const g=new THREE.Group();g.name='Citaro front';g.position.z=front;root.add(g);
   const profile=(x,y)=>-.22*(x/1.275)**2-.035*Math.max(0,y-1.10)-.09*Math.max(0,.70-y);
   function face(shape,mat,y,d,name){
-   const flat=new THREE.ShapeGeometry(shape,14),a=flat.attributes.position,idx=flat.index,v=[],n=[];
+   const flat=new THREE.ShapeGeometry(shape,14),a=flat.attributes.position,idx=flat.index,v=[],n=[],uv=[];flat.computeBoundingBox();const bounds=flat.boundingBox;
    const at=i=>[a.getX(i),a.getY(i)+y],mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
-   const push=([xx,yy])=>{v.push(xx,yy,profile(xx,yy)+d);n.push(...new THREE.Vector3(.44*xx/(1.275**2),yy>1.10?.035:yy<.70?-.09:0,1).normalize().toArray())};
+   const push=([xx,yy])=>{v.push(xx,yy,profile(xx,yy)+d);uv.push((xx-bounds.min.x)/Math.max(.001,bounds.max.x-bounds.min.x),(yy-y-bounds.min.y)/Math.max(.001,bounds.max.y-bounds.min.y));n.push(...new THREE.Vector3(.44*xx/(1.275**2),yy>1.10?.035:yy<.70?-.09:0,1).normalize().toArray())};
    function split(a,b,c,k){if(!k){push(a);push(b);push(c);return}const ab=mid(a,b),bc=mid(b,c),ca=mid(c,a);split(a,ab,ca,k-1);split(ab,b,bc,k-1);split(ca,bc,c,k-1);split(ab,bc,ca,k-1)}
    for(let i=0;i<idx.count;i+=3)split(at(idx.getX(i)),at(idx.getX(i+1)),at(idx.getX(i+2)),2);
-   flat.dispose();const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(v,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));return add(g,geo,mat,0,0,0,name);
+   flat.dispose();const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(v,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));return add(g,geo,mat,0,0,0,name);
   }
   // Actual GN18 visual references: broad black front band, separate destination above windshield,
   // rounded yellow bumper and swept lamp housings. Local curvature is estimated.
   face(hole(rect(2.51,2.76,.14),2.29,1.94,.075,0,.37),m.yellow,1.60,0,'Yellow front surround');
   face(hole(rect(2.29,1.94,.075),2.16,1.37,.055,0,-.17),m.black,1.97,.012,'Black windshield mask');
   face(rect(2.16,1.37,.055),m.wind,1.80,.019,'Windscreen');
-  const dest=label(g,'M27  Pankow',2.03,.22,0,2.68,profile(0,2.68)+.031,0,'#141b20','#fffdf1','Front destination display');dest.rotation.x=.035;
-  face(rect(2.48,.20,.08),m.yellow,.34,.022,'Yellow front bumper');
+  const dest=label(g,'M27  Pankow',1.91,.20,0,2.68,0,0,'#141b20','#fffdf1','Front destination display');const destMat=dest.material;g.remove(dest);dest.geometry.dispose();face(rect(1.91,.20,.02),destMat,2.68,.016,'Front destination display');
+  face(rect(2.48,.20,.08),m.yellow,.34,.012,'Yellow front bumper');
   face(rect(1.68,.085,.025),m.black,.30,.029,'Lower intake');
   const poly=pts=>new THREE.Shape(pts.map(([x,y])=>new THREE.Vector2(x,y)));
   for(const s of [-1,1]){

@@ -39,14 +39,14 @@ export function createBR483Fleet(){
    panel(edge,a,1,1.56,m.red);panel(edge,a,1.56,3.25,m.yellow);
    panel(a,b,3.08,3.25,m.yellow);
    if(type==='door'){
-    const door=new THREE.Group();door.name='Passenger doorway';door.position.z=z;p.add(door);
+    const door=new THREE.Group();door.name='Passenger doorway';door.position.z=z;door.userData={side:s,openingWidth:w};p.add(door);
     for(const k of [-1,1]){
-     const z=k*w/4,lw=w/2-.012,shape=hole(rect(lw,2.06,.035),lw-.20,1.61,.12,0,.03);
+     const start=door.children.length,z=k*w/4,lw=w/2-.012,shape=hole(rect(lw,2.06,.035),lw-.20,1.61,.12,0,.03);
      side(door,s,shape,m.black,1.565,2.04,z);side(door,s,hole(rect(lw,2.06,.035),lw-.20,1.61,.12,0,.03),m.red,1.513,2.04,z,true);
      side(door,s,rect(lw-.20,1.61,.12),m.glass,1.535,2.07,z);
-     box(door,.020,.032,lw-.16,m.green,s*1.568,3.04,z,.006);
+     box(door,.020,.032,lw-.16,m.green,s*1.568,3.04,z,.006);for(const part of door.children.slice(start))part.userData.doorLeaf=k;
     }
-    box(door,.026,2.05,.021,m.rubber,s*1.565,2.04,0);
+    box(door,.026,2.05,.021,m.rubber,s*1.565,2.04,0).userData.doorSeal=true;
     // Series interior photo: round opening button on the narrow central door stile.
     const buttonZ=-s*.065;
     cyl(door,.041,.018,m.black,s*1.574,1.72,buttonZ,'x');
