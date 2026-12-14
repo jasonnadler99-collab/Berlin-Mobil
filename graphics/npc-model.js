@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import {rigNPC} from './npc-rig.js?v=3';
-import {MOBILITY_AIDS,createMobilityAid} from './npc-aids.js?v=2';
+import {rigNPC} from './npc-rig.js?v=4';
+import {MOBILITY_AIDS,createMobilityAid} from './npc-aids.js?v=3';
 import {NPC_ITEMS,NPC_SEASONS,addNPCItem} from './npc-accessories.js?v=1';
 import {batchNPC} from './npc-batch.js?v=1';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -76,7 +76,7 @@ export function createNPC(input={},detail='high',withRig=true){
   else{loft(root,sleeveMat,armRings.map(([y,x,z,rx,rz])=>[y,x,z,rx*1.09,rz*1.08]),'Long sleeve');if(!low)loft(root,trim,[[wrist,s*shoulderX*1.47,.007,armR*.61,armR*.62],[wrist+H*.019,s*shoulderX*1.46,.006,armR*.65,armR*.65]],'Cuff')}
   const hx=s*shoulderX*1.48,hy=wrist-H*.035;
   ell(root,skin,hx,hy,.009,H*.020,H*.044,H*.015,'Hand');
-  if(high){for(let j=0;j<4;j++)ell(root,skin,hx+(j-1.5)*H*.008,hy-H*(.025+(j===0||j===3?.002:.009)),.011,H*.005,H*.017,H*.006,'Finger');ell(root,skin,hx-s*H*.019,hy-H*.001,.019,H*.008,H*.022,H*.009,'Thumb')}
+  if(high){for(let j=0;j<4;j++){const x=hx+(j-1.5)*H*.008,len=[.014,.020,.019,.015][j]*H,y=hy-H*.032-len*.4;ell(root,skin,x,y,.011,H*.0044,len*.66,H*.0048,'Finger');ell(root,skin,x,y-len*.52,.012,H*.0039,len*.38,H*.0042,'Finger')}const thumb=ell(root,skin,hx-s*H*.019,hy-H*.005,.019,H*.007,H*.018,H*.008,'Thumb');thumb.rotation.z=s*.32;}
   const legX=hipW*.51,ankle=H*.068,footLength=H*.135;
   loft(root,pants,[[ankle,s*legX*.94,0,H*.034*build,H*.032],[H*.14,s*legX*.97,0,H*.040*build,H*.037],[knee,s*legX,.005,H*.042*build,H*.041],[hip-H*.085,s*legX,0,H*.058*build,H*.055],[hip,s*legX*.84,0,H*.061*build,H*.060]],'Trouser leg');
   box(root,sole,s*legX*.94,H*.016,H*.037,H*.075*build,H*.032,footLength,H*.013,'Shoe sole');

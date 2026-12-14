@@ -18,11 +18,11 @@ export function createMobilityAid(kind,H=1.72,hip=.89,detail='high'){
   for(const s of [-1,1]){const x=s*(half+.045);bar([x,seatY-.08,back],[x,seatY-.12,front],.019);bar([x,seatY-.12,front],[x,wr*.40,.35],.018);bar([x,seatY-.05,back],[x,seatY+.36,back],.018);bar([x,seatY+.36,back],[x,seatY+.36,back-.11],.018,dark);box(x,seatY+.17,.01,.055,.05,.31,dark,'Armrest');wheel(s*(half+.09),wr,-.08,wr,true);wheel(x,.075,.36,.075);box(s*half*.52,.085,.38,.16,.03,.20,dark,'Footrest');}
   bar([-half,seatY-.13,back],[half,seatY-.13,front],.017);bar([half,seatY-.13,back],[-half,seatY-.13,front],.017);
  }else if(kind==='rollator'){
-  const y=H*.54;for(const s of [-1,1]){const x=s*.25;for(const z of [.32,.78])wheel(x,.095,z,.095);bar([x,.11,.32],[x,y,.42],.019,blue);bar([x,.11,.78],[x,y,.42],.019,blue);bar([x,y,.42],[x,y,.29],.023,dark);}bar([-.25,y-.15,.57],[.25,y-.15,.57],.016);box(0,y-.20,.55,.42,.045,.29,fabric,'Rollator seat');box(0,y-.37,.57,.38,.24,.31,fabric,'Rollator bag');
+  const y=H*.54;g.userData.grips=[[-.25,y,.355],[.25,y,.355]];for(const s of [-1,1]){const x=s*.25;for(const z of [.32,.78])wheel(x,.095,z,.095);bar([x,.11,.32],[x,y,.42],.019,blue);bar([x,.11,.78],[x,y,.42],.019,blue);bar([x,y,.42],[x,y,.29],.023,dark);}bar([-.25,y-.15,.57],[.25,y-.15,.57],.016);box(0,y-.20,.55,.42,.045,.29,fabric,'Rollator seat');box(0,y-.37,.57,.38,.24,.31,fabric,'Rollator bag');
  }else if(kind==='cane'){
   const x=H*.22,y=H*.48;bar([x,.035,.10],[x,y,.04],.012,metal);bar([x,y,.04],[x,y,-.09],.023,dark);box(x,.025,.10,.045,.05,.045,rubber,'Cane tip');
  }else{
-  const y=H*.55;for(const s of [-1,1]){const x=s*.25;for(const z of [.45,1.02])wheel(x,.10,z,.10);bar([x,.12,.45],[x,y,.35],.019);bar([x,.12,1.02],[x,y,.35],.019);bar([x,.12,.45],[x,.49,.79],.017)}bar([-.25,y,.35],[.25,y,.35],.024,dark);box(0,.54,.79,.43,.09,.66,fabric,'Stroller bassinet');box(0,.67,1.06,.43,.28,.10,blue,'Stroller hood');for(const s of [-1,1])box(s*.21,.65,.79,.05,.22,.60,blue,'Stroller side');box(0,.27,.76,.39,.18,.46,fabric,'Storage basket');
+  const y=H*.55;g.userData.grips=[[-.21,y,.35],[.21,y,.35]];for(const s of [-1,1]){const x=s*.25;for(const z of [.45,1.02])wheel(x,.10,z,.10);bar([x,.12,.45],[x,y,.35],.019);bar([x,.12,1.02],[x,y,.35],.019);bar([x,.12,.45],[x,.49,.79],.017)}bar([-.25,y,.35],[.25,y,.35],.024,dark);box(0,.54,.79,.43,.09,.66,fabric,'Stroller bassinet');box(0,.67,1.06,.43,.28,.10,blue,'Stroller hood');for(const s of [-1,1])box(s*.21,.65,.79,.05,.22,.60,blue,'Stroller side');box(0,.27,.76,.39,.18,.46,fabric,'Storage basket');
  }
  return g;
 }

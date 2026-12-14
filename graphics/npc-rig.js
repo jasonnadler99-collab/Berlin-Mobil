@@ -23,13 +23,13 @@ export function rigNPC(root,D){
 }
 // CCD reach in world space; constrained by finite iterations and the available limb length.
 function reach(root,b,k,target){
- const end=b['hand'+k],point=new THREE.Vector3(...target);
+ const end=b['hand'+k],point=new THREE.Vector3(...target),palm=()=>{const hand=end.children.find(o=>o.name==='Hand');return hand?hand.getWorldPosition(new THREE.Vector3()):end.getWorldPosition(new THREE.Vector3())};
  for(let i=0;i<8;i++){for(const joint of [b['forearm'+k],b['upperArm'+k]]){
-  root.updateMatrixWorld(true);const pivot=joint.getWorldPosition(new THREE.Vector3()),a=end.getWorldPosition(new THREE.Vector3()).sub(pivot),v=point.clone().sub(pivot);
+  root.updateMatrixWorld(true);const pivot=joint.getWorldPosition(new THREE.Vector3()),a=palm().sub(pivot),v=point.clone().sub(pivot);
   if(a.lengthSq()<1e-8||v.lengthSq()<1e-8)continue;
   const q=new THREE.Quaternion().setFromUnitVectors(a.normalize(),v.normalize()),parent=joint.parent.getWorldQuaternion(new THREE.Quaternion());joint.quaternion.premultiply(parent.clone().invert().multiply(q).multiply(parent));
  }}
- root.updateMatrixWorld(true);return end.getWorldPosition(new THREE.Vector3()).distanceTo(point)
+ root.updateMatrixWorld(true);return palm().distanceTo(point)
 }
 export function poseNPC(root,action='idle',time=0,targets=null){
  const r=root.userData.rig;if(!r||!NPC_ACTIONS.includes(action))return false;
@@ -47,6 +47,6 @@ export function poseNPC(root,action='idle',time=0,targets=null){
  if(aid==='none'&&targets&&['press','hold'].includes(action)){const goal=action==='press'?targets.buttonTarget:targets.gripTarget;const u=action==='press'?THREE.MathUtils.smoothstep(t,.12,.75)*(1-THREE.MathUtils.smoothstep(t,1.65,2.2)):1;const start=b.handR.getWorldPosition(new THREE.Vector3());const target=start.lerp(new THREE.Vector3(...goal),u);root.userData.contactError=reach(root,b,'R',target.toArray());contact=u>.96&&root.userData.contactError<.06;}
  const phone=root.getObjectByName('Action phone');if(phone)phone.visible=['phone','call'].includes(action);
  const item=root.getObjectByName('Personal item');if(item)item.visible=!['phone','call','press','hold'].includes(action)||item.userData.kind==='headphones';
- const equipment=root.getObjectByName('Mobility aid');if(equipment){const distance=move?(action==='walk'?t*.65:travel/2.4*1.10):0;equipment.traverse(o=>{if(o.userData.wheelRadius)o.rotation.x=(action==='exit'?-1:1)*distance/o.userData.wheelRadius})}
+ const equipment=root.getObjectByName('Mobility aid');if(equipment){if(equipment.userData.grips){root.updateMatrixWorld(true);const errors=equipment.userData.grips.map((p,i)=>reach(root,b,i===0?'L':'R',equipment.localToWorld(new THREE.Vector3(...p)).toArray()));root.userData.gripError=Math.max(...errors)}else root.userData.gripError=null;const distance=move?(action==='walk'?t*.65:travel/2.4*1.10):0;equipment.traverse(o=>{if(o.userData.wheelRadius)o.rotation.x=(action==='exit'?-1:1)*distance/o.userData.wheelRadius})}
  root.userData.contact=contact;root.updateMatrixWorld(true);r.skeleton.update();return true;
 }
