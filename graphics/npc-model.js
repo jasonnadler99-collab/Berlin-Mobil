@@ -87,7 +87,7 @@ export function createNPC(input={},detail='high'){
  const baseRings=[[0,.10,.12,-.015],[.09,.22,.22,.015],[.21,.32,.30,.015],[.39,.355,.35,0],[.55,.365,.36,-.015],[.72,.35,.37,-.028],[.86,.27,.31,-.035],[.96,.14,.19,-.04],[1,.006,.006,-.04]];
  const fw=(.94+(p.face%4)*.045)*(child?1.06:1),fd=.94+((p.face*5)%7)*.021;
  function profile(y){let i=0;while(i<baseRings.length-2&&y>baseRings[i+1][0])i++;const a=baseRings[i],b=baseRings[i+1],f=THREE.MathUtils.clamp((y-a[0])/(b[0]-a[0]),0,1);return [THREE.MathUtils.lerp(a[1],b[1],f)*fw,THREE.MathUtils.lerp(a[2],b[2],f)*fd,THREE.MathUtils.lerp(a[3],b[3],f)]}
- const gauss=(x,y,cx,cy,wx,wy)=>Math.exp(-((x-cx)/wx)**2-((y-cy)/wy)**2);
+ const gauss=(x,y,cx,cy,wx,wy)=>Math.exp(-(((x-cx)/wx)**2+((y-cy)/wy)**2));
  function faceZ(x,y){const [rx,rz,offset]=profile(y),base=offset+rz*Math.sqrt(Math.max(0,1-(x/Math.max(.001,rx))**2));return base+.075*gauss(x,y,0,.43,.075,.16)+.087*gauss(x,y,0,.38,.085,.065)+.026*gauss(x,y,0,.26,.12,.064)-.034*(gauss(x,y,.147,.55,.09,.07)+gauss(x,y,-.147,.55,.09,.07))+.023*(gauss(x,y,.24,.43,.09,.10)+gauss(x,y,-.24,.43,.09,.10))}
  const head=new THREE.Group();head.name='Head';head.position.y=chin;root.add(head);
  const headN=high?52:medium?22:10,headR=high?46:medium?18:10,vertices=[],indices=[],colors=[];
