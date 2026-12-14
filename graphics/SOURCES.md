@@ -1,0 +1,9 @@
+# Berlin Mobil 2.0 Graphics Lab — Quellen und Status
+- Three.js r180 (MIT), pinned CDN module: https://github.com/mrdoob/three.js/tree/r180 ; https://threejs.org/docs/pages/WebGLRenderer.html .
+- Bestehende echte Poly Haven 2K/4K-Diffuse und 2K-Normalmaps, CC0; siehe ../assets/textures/CREDITS-081.json und ../assets/textures/hd/CREDITS.json.
+- HDRI Bloem Train Track Cloudy: https://polyhaven.com/a/bloem_train_track_cloudy (CC0), externe 2K-HDR-Datei. Aufnahme nicht in Berlin; dient ausschließlich als Lichtumgebung und Hintergrund im Teststudio. Bei Netzwerkfehler neutraler Studio-Hintergrund.
+- Neue Teststation: eigene vereinfachte Geometrie, keine vermessene Berliner Station. Schotter nutzt vorläufig eine Asphalt-Fototextur. Kein Fotorealismus-Nachweis.
+- Berliner 3D-Mesh 2025: https://daten.berlin.de/datensaetze/3d-meshmodell-berlin ; OBJ mit Texturen, gesonderte Lizenzbedingungen. Noch nicht importiert.
+- BR 481: https://3dmodels.org/3d-models/db-class-481-berlin-s-bahn-train/ ; BR 483/484: https://www.turbosquid.com/3d-models/3d-berlin-sbahn-station-iii-3d-model-2307075 ; hochwertige kommerzielle Kandidaten, keine Freigabe zur öffentlichen Weitergabe nachgewiesen. Nicht importiert und nicht gekauft.
+- Detaillierter DSB Vectron von Darren Wilden: https://dwinnovation.dk/dsb/docs/vectron/README.html (CC BY-NC 4.0, kein Berliner Fahrzeug; nicht Teil des Projekts). Nur Referenz für Asset-Qualität.
+- Lokaler GLB-Import: keine Übertragung auf Server. Nur Dateien mit passenden Nutzungsrechten verwenden. Alte Modelle werden nicht geladen. Keine Fahrmechanik. Originale Fahrzeuge/Führerstände und Stadtmesh fehlen.

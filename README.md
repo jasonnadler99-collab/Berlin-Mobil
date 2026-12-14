@@ -1,3 +1,9 @@
+# Berlin Mobil 2.0 – Graphics Lab
+
+Grafikprototyp als neue Startseite. Alte Simulation unter `legacy.html` und `archive/pre-photorealistic-094`. Neue Three.js/WebGL2-Pipeline, bestehende 2K/4K-Fototexturen, HDR-Lichtumgebung, frei bewegliche Kamera, lokale GLB-Importe und echte QHD/UHD-Bildausgabe. Keine alten Fahrzeugmodelle, kein Fahrbetrieb in diesem Prototyp. Originalgetreue Fahrzeug- und Stadtmodelle sind noch nicht integriert; Teststation ist eine freie Nachbildung. Siehe [Quellen](graphics/SOURCES.md).
+
+---
+
 # Berlin Mobil – Die Simulation
 
 Version 0.7.1 · Steuerung und Betriebsfunk
