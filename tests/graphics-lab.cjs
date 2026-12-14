@@ -26,11 +26,16 @@ await p.locator('#panelToggle').click();await p.locator('[data-pose=overview]').
 await p.locator('canvas').screenshot({path:'artifacts/graphics/br481-mobile-half.png'});
 await p.setViewportSize(previousViewport);
 }
-assert.deepEqual(errs,[]);assert.deepEqual(shaderErrors,[]);console.log(name,'BR481 reconstructed geometry, material finish, pixel comparison and cameras passed',br);await p.goto('http://127.0.0.1:8080/graphics/br483.html');await p.waitForFunction(()=>window.br483Studio?.ready,{},{timeout:90000});
+assert.deepEqual(errs,[]);assert.deepEqual(shaderErrors,[]);console.log(name,'BR481 reconstructed geometry, material finish, pixel comparison and cameras passed',br);await p.goto('http://127.0.0.1:8080/graphics/br483.html');await p.waitForFunction(()=>window.br483Studio?.ready,{},{timeout:90000});assert.equal(await p.evaluate(()=>br483Studio.revision),3);
 for(const n of [2,4]){
  await p.locator('#consist').selectOption(String(n));const s=await p.evaluate(()=>{const s=br483Studio;return {cars:s.cars,cabs:s.cabs,doorways:s.doorways,bogies:s.bogies,gangways:s.gangways,passageClear:s.passageClear,size:s.size,glass:s.glass,fixedSeats:s.fixedSeats,foldSeats:s.foldSeats,handStraps:s.handStraps,vestibules:s.vestibules,upperLamps:s.upperLamps}});
  assert.equal(s.cars,n);assert.equal(s.cabs,2);assert.equal(s.doorways,n*6);assert.equal(s.bogies,n*2);assert.equal(s.gangways,n-1);assert.equal(s.passageClear,true);assert(Math.abs(s.size[2]-n*18.4)<.15);assert(Math.abs(s.size[0]-3.14)<.08);assert(Math.abs(s.size[1]-3.60)<.1);assert(s.glass>12);assert.equal(s.fixedSeats,n===2?62:150);assert.equal(s.foldSeats,n===2?20:40);assert.equal(s.vestibules,n*3);assert.equal(s.upperLamps,2);assert(s.handStraps>n*10);
  if(name==='chromium'){for(const pose of ['front','side','interior','cab',...(n===4?['middle']:[])]){await p.evaluate(v=>br483Studio.setPose(v),pose);await p.locator('canvas').screenshot({path:'artifacts/graphics/br483-'+n+'-'+pose+'.png'})}}
+}
+if(name==='chromium'){
+const mobile=await b.newPage({viewport:{width:390,height:650},deviceScaleFactor:3,hasTouch:true});
+await mobile.route('https://cdn.jsdelivr.net/npm/three@0.180.0/**',async route=>{let rel=route.request().url().split('three@0.180.0/')[1];await route.fulfill({path:path.resolve('node_modules/three',rel),contentType:'text/javascript',headers:{'access-control-allow-origin':'*'}})});
+try{await mobile.goto('http://127.0.0.1:8080/graphics/br483.html');await mobile.waitForFunction(()=>window.br483Studio?.ready,{},{timeout:90000});assert.equal(await mobile.evaluate(()=>br483Studio.pixelRatio),2);assert.equal(await mobile.evaluate(()=>br483Studio.activePose),'portrait');assert.equal(await mobile.locator('#panelBody').isHidden(),true);await mobile.locator('canvas').screenshot({path:'artifacts/graphics/br483-mobile-detail.png'});await mobile.locator('#consist').selectOption('4');await mobile.evaluate(()=>br483Studio.setPose('overview'));const frame=await mobile.evaluate(()=>br483Studio.framing);assert(frame.xMax<.95&&frame.yMax<.95&&frame.allInDepth,JSON.stringify(frame));}finally{await mobile.close()}
 }
 assert.deepEqual(errs,[]);assert.deepEqual(shaderErrors,[]);console.log(name,'BR483/484 distinct 2/4 car formations and open gangways passed');
 }finally{await b.close()}}})().catch(e=>{console.error(e);process.exitCode=1});
