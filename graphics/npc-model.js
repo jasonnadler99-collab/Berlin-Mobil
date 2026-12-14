@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {rigNPC} from './npc-rig.js?v=1';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 // Independent procedural character meshes. No externally licensed meshes or real-person likenesses.
 export const NPC_OPTIONS=Object.freeze({
@@ -30,12 +31,12 @@ export function normalizeNPC(input={}){
  if(p.age==='child'||p.age==='teen')p.beard='none';
  return p;
 }
-export function createNPC(input={},detail='high'){
+export function createNPC(input={},detail='high',withRig=true){
  const p=normalizeNPC(input);if(!DETAIL_LEVELS.includes(detail))throw Error('Unknown detail level');
  const high=detail==='high',medium=detail==='medium',low=detail==='low',segments=high?28:medium?12:7;
  const H=p.height,build={slim:.90,regular:1,broad:1.13}[p.build],child=p.age==='child',senior=p.age==='senior';
  const headH=H*({child:.185,teen:.151,adult:.137,senior:.139}[p.age]),chin=H-headH,shoulder=chin-H*.048,hip=H*(child?.47:.52),waist=H*.615,knee=H*.276;
- const root=new THREE.Group();root.name='NPC '+p.id;root.userData={profile:p,detail,revision:2,staticPose:true};
+ const root=new THREE.Group();root.name='NPC '+p.id;root.userData={profile:p,detail,revision:3,staticPose:true};
  const std=(color,roughness=.85)=>new THREE.MeshStandardMaterial({color,roughness,metalness:0});
  const skin=std(skinColors[p.skin],.74),lip=std(new THREE.Color(skinColors[p.skin]).lerp(new THREE.Color(0x9e514d),.34),.75),hair=std(hairColors[p.hairColor],.79),cloth=std(clothColors[p.topColor],.94),trim=std(new THREE.Color(clothColors[p.topColor]).multiplyScalar(.72),.91),seam=std(new THREE.Color(clothColors[p.topColor]).multiplyScalar(.82),.94),pants=std({jeans:0x344c60,chinos:0x837665,cargo:0x4c5149,joggers:0x53545b}[p.trousers],.94),pantsSeam=std(new THREE.Color(pants.color).multiplyScalar(.73),.92),shoe=std(p.shoes==='boots'?0x3b342e:0x393e43,.86),sole=std(p.shoes==='boots'?0x242323:0xc2c3bd,.93),eyeWhite=std(0xe4e1d8,.45),iris=std(p.face%3===0?0x51402c:p.face%3===1?0x506775:0x5d6750,.41),pupil=std(0x151718,.42),dark=std(0x292b2d,.79),bagMat=std(0x3f454a,.95),metal=new THREE.MeshStandardMaterial({color:0x797d80,roughness:.48,metalness:.55});
  // Original procedural material maps, generated once per character and disposed with it.
@@ -124,14 +125,14 @@ export function createNPC(input={},detail='high'){
  if(p.glasses!=='none'&&!low){for(const s of [-1,1]){const x=s*.148*headH,y=.55*headH,z=fz(s*.148,.55,.048);if(p.glasses==='round'){const o=add(head,new THREE.TorusGeometry(.093*headH,.008*headH,6,high?24:12),dark,x,y,z,'Glasses frame');o.scale.y=.74}else{tube(head,dark,[[x-.10*headH,y-.064*headH,z],[x+.10*headH,y-.064*headH,z],[x+.10*headH,y+.064*headH,z],[x-.10*headH,y+.064*headH,z],[x-.10*headH,y-.064*headH,z]],.008*headH,'Glasses frame')}tube(head,dark,[[x+s*.093*headH,y,z],[s*.33*headH,y,-.015*headH]],.006*headH,'Glasses temple')}tube(head,dark,[[-.055*headH,.56*headH,fz(0,.56,.05)],[0,.575*headH,fz(0,.575,.05)],[.055*headH,.56*headH,fz(0,.56,.05)]],.006*headH,'Glasses bridge')}
  if(p.bag==='backpack'){box(root,bagMat,0,waist+H*.045,-depth-H*.045,H*.19*build,H*.25,H*.10,H*.032,'Backpack');if(!low){box(root,trim,0,waist-H*.015,-depth-H*.096,H*.15,H*.08,H*.012,H*.01,'Backpack pocket');for(const s of [-1,1])tube(root,bagMat,[[s*torsoW*.65,shoulder-H*.02,-depth*.65],[s*torsoW*.74,shoulder-H*.02,depth*.45],[s*torsoW*.76,chestY,depth],[s*torsoW*.72,waist,depth*.82]],H*.008,'Backpack strap')}}
  if(p.bag==='handbag'){box(root,bagMat,torsoW*1.37,hip-H*.045,0,H*.14,H*.15,H*.07,H*.02,'Handbag');if(!low)tube(root,bagMat,[[torsoW*1.42,hip+H*.03,.02],[torsoW*.83,shoulder-H*.01,.03],[torsoW*1.03,waist,-.04],[torsoW*1.42,hip+H*.03,-.02]],H*.006,'Shoulder strap')}
- root.updateMatrixWorld(true);return root;
+ root.updateMatrixWorld(true);if(withRig)rigNPC(root,{H,hip,shoulder,chin,shoulderX,armLength,hipW,knee});return root;
 }
 export function meshStats(root){let meshes=0,triangles=0;root.traverse(o=>{if(o.isMesh){meshes++;triangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3}});return {meshes,triangles:Math.round(triangles)}}
-export function disposeNPC(root){const gs=new Set(),ms=new Set();root.traverse(o=>{if(o.isMesh){gs.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material])ms.add(m)}});for(const g of gs)g.dispose();const textures=new Set();for(const m of ms){for(const key of ['map','bumpMap','normalMap','roughnessMap'])if(m[key])textures.add(m[key]);m.dispose()}for(const t of textures)t.dispose()}
+export function disposeNPC(root){const gs=new Set(),ms=new Set();root.traverse(o=>{if(o.isMesh){gs.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material])ms.add(m)}});root.userData.rig?.skeleton.dispose();for(const g of gs)g.dispose();const textures=new Set();for(const m of ms){for(const key of ['map','bumpMap','normalMap','roughnessMap'])if(m[key])textures.add(m[key]);m.dispose()}for(const t of textures)t.dispose()}
 export function createNPCCrowd(count=24){
  count=Math.max(1,Math.min(60,Math.floor(Number(count)||24)));const root=new THREE.Group();root.name='NPC crowd';
  // Templates shared between clones. Every instance uses medium/low LOD; close individual preview uses high.
- const templates=NPC_PRESETS.map(p=>[createNPC(p,'medium'),createNPC(p,'low')]);
+ const templates=NPC_PRESETS.map(p=>[createNPC(p,'medium',false),createNPC(p,'low',false)]);
  for(let i=0;i<count;i++){const lod=new THREE.LOD(),[mid,far]=templates[i%templates.length];lod.addLevel(mid.clone(true),0);lod.addLevel(far.clone(true),5.5,.10);lod.position.set((i%6-2.5)*1.03,0,Math.floor(i/6)*1.22-1.7);lod.rotation.y=((i*137)%360-180)*Math.PI/180;root.add(lod)}
  root.userData={count,templates,detail:'auto'};root.updateMatrixWorld(true);return root;
 }
