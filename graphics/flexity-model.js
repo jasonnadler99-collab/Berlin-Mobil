@@ -25,7 +25,14 @@ export function createFlexity(variant='F8Z'){
  function skin(p,a,b,mat,name){const v=[],ix=[];for(let i=0;i<a.length;i++)v.push(...a[i],...b[i]);for(let i=0;i<a.length-1;i++){const j=i*2;ix.push(j,j+1,j+2,j+2,j+1,j+3)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();return add(p,g,mat,0,0,0,name)}
  const decalCache=new Map();
  function decal(p,text,w,h,x,y,z,rot=0,color='#20282a'){
-  const key=text+color;if(!decalCache.has(key)){const cv=document.createElement('canvas');cv.width=512;cv.height=128;const ctx=cv.getContext('2d');ctx.clearRect(0,0,512,128);ctx.font='600 80px sans-serif';ctx.fillStyle=color;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,256,64,490);const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;decalCache.set(key,new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}))}
+  const key=text+color;if(!decalCache.has(key)){const cv=document.createElement('canvas');cv.width=512;cv.height=128;const ctx=cv.getContext('2d');ctx.clearRect(0,0,512,128);ctx.font='600 80px sans-serif';ctx.fillStyle=color;ctx.textAlign='center';ctx.textBaseline='middle';if(text==='wheelchair-icon'||text==='buggy-icon'){
+   ctx.save();ctx.translate(256,64);ctx.scale(1.7,1);ctx.strokeStyle=color;ctx.lineWidth=7;ctx.lineCap='round';ctx.lineJoin='round';
+   const line=(points)=>{ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke()};
+   const circle=(x,y,r)=>{ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke()};
+   if(text==='wheelchair-icon'){circle(-12,18,23);ctx.beginPath();ctx.arc(-12,-38,7,0,Math.PI*2);ctx.fill();line([[-12,-23],[-7,2],[18,2],[33,29],[43,29]]);line([[-8,-10],[13,-10]])}
+   else{circle(-24,33,8);circle(24,33,8);line([[-39,-34],[-29,-34],[-13,19],[27,19],[39,-10],[-21,-10]]);ctx.beginPath();ctx.arc(4,-11,25,Math.PI,0);ctx.stroke()}
+   ctx.restore();
+  }else ctx.fillText(text,256,64,490);const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;decalCache.set(key,new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}))}
   const o=add(p,new THREE.PlaneGeometry(w,h),decalCache.get(key),x,y,z,'Vehicle marking');o.rotation.y=rot;return o
  }
  const shell=m.yellow.clone();shell.side=THREE.DoubleSide;const roof=m.white.clone();roof.side=THREE.DoubleSide;finish.apply(shell,{dirt:.23,micro:.12});finish.apply(roof,{dirt:.25,micro:.12});
@@ -186,7 +193,7 @@ export function createFlexity(variant='F8Z'){
   if(end)cab(p,b,tail);
   if(!end||!tail)sign(p,'M10 Hauptbahnhof',.83,.14,0,2.46,a+.31);
   if(hasDoors&&!end){
-   for(const s of [-1,1]){const marker=decal(p,s===1?'♿':'♧',.49,.47,s*.61,.361,dz+.05,0,'#e7c228');marker.rotation.x=-Math.PI/2;marker.name='Accessible floor marking';decal(p,s===1?'Rollstuhl':'Kinderwagen',.54,.12,s*1.203,.82,dz+.88,s*Math.PI/2);}
+   for(const s of [-1,1]){const marker=decal(p,s===1?'wheelchair-icon':'buggy-icon',.49,.47,s*.61,.361,dz+.05,0,'#e7c228');marker.rotation.x=-Math.PI/2;marker.name='Accessible floor marking';decal(p,s===1?'Rollstuhl':'Kinderwagen',.54,.12,s*1.203,.82,dz+.88,s*Math.PI/2);}
    for(const s of [-1,1])box(p,.045,.30,.38,m.glass,s*1.05,1.68,dz+.88,.014,'Vestibule screen');
   }
   if(index===1){const machine=new THREE.Group();machine.name='Ticket machine';machine.position.set(-1.04,1.33,.99);p.add(machine);box(machine,.24,.64,.36,m.pole,0,0,0,.035);box(machine,.018,.50,.30,m.wall,.128,0,0,.012);const screen=sign(machine,'Tickets',.23,.15,.142,.12,0,Math.PI/2);box(machine,.018,.06,.22,m.black,.145,-.20,0,.009);bar(machine,[-.06,-.32,0],[-.06,-.69,0],.025,m.steel);}
