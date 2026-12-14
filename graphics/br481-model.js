@@ -8,7 +8,7 @@ export function createBR481(){
  const root=new THREE.Group();root.name='BR 481/482 – own reconstruction';
  const standard=(color,roughness=.6,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
  const lacquer=(color)=>new THREE.MeshPhysicalMaterial({color,roughness:.36,metalness:.18,clearcoat:.65,clearcoatRoughness:.27});
- const m={yellow:lacquer(0xdca448),red:lacquer(0x922c29),roof:standard(0x686b69,.73,.45),black:standard(0x1d2325,.43,.12),rubber:standard(0x171b1b,.94),metal:standard(0x92999b,.32,.82),wheel:standard(0x424749,.48,.75),frame:standard(0x363a39,.73,.45),floor:standard(0x777e81,.92),wall:standard(0xc3c6c3,.84),seat:standard(0x22456b,.94),glass:new THREE.MeshPhysicalMaterial({color:0x9ab3bb,roughness:.1,metalness:0,transparent:true,opacity:.32,depthWrite:false,side:THREE.DoubleSide,clearcoat:1}),wind:new THREE.MeshPhysicalMaterial({color:0x263e48,roughness:.12,metalness:.25,transparent:true,opacity:.76,depthWrite:false,side:THREE.DoubleSide,clearcoat:1}),lamp:new THREE.MeshStandardMaterial({color:0xfff1d4,emissive:0xffe6bc,emissiveIntensity:1.7,roughness:.23}),tail:new THREE.MeshStandardMaterial({color:0x9d1618,emissive:0x8c1010,emissiveIntensity:.3}),screen:standard(0x151f20,.3),led:new THREE.MeshBasicMaterial({color:0xe9aa36})};
+ const m={yellow:lacquer(0xdcc080),red:lacquer(0xb51d32),roof:standard(0x686b69,.73,.45),black:standard(0x1d2325,.43,.12),rubber:standard(0x171b1b,.94),metal:standard(0x92999b,.32,.82),wheel:standard(0x424749,.48,.75),frame:standard(0x363a39,.73,.45),floor:standard(0x777e81,.92),wall:standard(0xc3c6c3,.84),seat:standard(0x22456b,.94),glass:new THREE.MeshPhysicalMaterial({color:0x9ab3bb,roughness:.1,metalness:0,transparent:true,opacity:.32,depthWrite:false,side:THREE.DoubleSide,clearcoat:1}),wind:new THREE.MeshPhysicalMaterial({color:0x263e48,roughness:.12,metalness:.25,transparent:true,opacity:.76,depthWrite:false,side:THREE.DoubleSide,clearcoat:1}),lamp:new THREE.MeshStandardMaterial({color:0xfff1d4,emissive:0xffe6bc,emissiveIntensity:1.7,roughness:.23}),tail:new THREE.MeshStandardMaterial({color:0x9d1618,emissive:0x8c1010,emissiveIntensity:.3}),screen:standard(0x151f20,.3),led:new THREE.MeshBasicMaterial({color:0xe9aa36})};
  const cache=new Map();
  function add(p,g,mat,x=0,y=0,z=0){const o=new THREE.Mesh(g,mat);o.position.set(x,y,z);o.castShadow=!mat.transparent;o.receiveShadow=true;p.add(o);return o}
  function box(p,w,h,d,mat,x,y,z,r=0){const k=[w,h,d,r].join('/');if(!cache.has(k))cache.set(k,r?new RoundedBoxGeometry(w,h,d,2,Math.min(r,w/2,h/2,d/2)):new THREE.BoxGeometry(w,h,d));return add(p,cache.get(k),mat,x,y,z)}
@@ -16,60 +16,97 @@ export function createBR481(){
  function bar(p,a,b,r,mat){const v=new THREE.Vector3(...a),w=new THREE.Vector3(...b),d=w.clone().sub(v);const o=cylinder(p,r,r,d.length(),mat,...v.add(w).multiplyScalar(.5).toArray());o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return o}
  function shell(p,rings,mat){const a=[],ix=[];for(const ring of rings)for(const v of ring)a.push(...v);const n=rings[0].length;for(let i=0;i<rings.length-1;i++)for(let j=0;j<n-1;j++){let k=i*n+j;ix.push(k,k+1,k+n,k+1,k+n+1,k+n)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(a,3));g.setIndex(ix);g.computeVertexNormals();return add(p,g,mat)}
  // Open side apertures: the interior is visible through separate glazing, no opaque box behind it.
- function side(p,sign,z0,z1){
-  const x=sign*1.52;
-  box(p,.10,.46,z1-z0,m.red,x,1.22,(z0+z1)/2,.035);
-  box(p,.10,.39,z1-z0,m.yellow,x,2.95,(z0+z1)/2,.025);
-  const doors=[-5.8,0,5.8],openings=[];
-  for(const z of doors)openings.push({z,w:1.36,door:true});
-  for(const z of [-8,-3.95,-2.05,2.05,3.95,8])if(z-0.7>z0&&z+0.7<z1)openings.push({z,w:1.55,door:false});
+ // Shape-defined recessed glazing and doors, with full-height cutouts in the side skin.
+ function roundedPath(w,h,r){const p=new THREE.Shape(),x=-w/2,y=-h/2;p.moveTo(x+r,y);p.lineTo(x+w-r,y);p.quadraticCurveTo(x+w,y,x+w,y+r);p.lineTo(x+w,y+h-r);p.quadraticCurveTo(x+w,y+h,x+w-r,y+h);p.lineTo(x+r,y+h);p.quadraticCurveTo(x,y+h,x,y+h-r);p.lineTo(x,y+r);p.quadraticCurveTo(x,y,x+r,y);p.closePath();return p}
+ function sideShape(p,sign,shape,mat,x,y,z){const g=new THREE.ShapeGeometry(shape,12);const o=add(p,g,mat,sign*x,y,z);o.rotation.y=sign*Math.PI/2;return o}
+ function side(p,sign,z0,z1,dir){
+  const outer=1.568,inner=1.546,doors=[-5.8,0,5.8],openings=[];
+  for(const z of doors)openings.push({z,w:1.42,door:true});
+  for(const z of [-7.65,-3.88,-1.98,1.98,3.88,7.65]){
+   if(z-.77>z0&&z+.77<z1)openings.push({z,w:1.54,door:false});
+  }
   openings.sort((a,b)=>a.z-b.z);
+  function panel(l,r,lo,hi,mat){if(r-l>.001)box(p,.055,hi-lo,r-l,mat,sign*1.537,(lo+hi)/2,(l+r)/2)}
   let edge=z0;
   for(const o of openings){const l=o.z-o.w/2,r=o.z+o.w/2;if(l<edge||r>z1)continue;
-   if(l-edge>.001)box(p,.10,1.34,l-edge,m.yellow,x,2.085,(edge+l)/2,.025);
+   panel(edge,l,1.02,1.61,m.red);panel(edge,l,1.61,3.12,m.yellow);
+   panel(l,r,2.99,3.12,m.yellow);
    if(o.door){
-    // Separate black sliding door leaves, recessed joint and window seals.
-    box(p,.105,.62,o.w,m.black,x,1.61,o.z,.04);
-    box(p,.105,.24,o.w,m.black,x,2.635,o.z,.025);
-    for(const d of [-1,1]){box(p,.11,.86,.075,m.black,x,2.10,o.z+d*(o.w/2-.04),.02);box(p,.065,.84,.57,m.glass,x-sign*.025,2.11,o.z+d*.33,.05)}
-    box(p,.115,1.57,.035,m.rubber,x+sign*.012,1.91,o.z);
-    cylinder(p,.043,.043,.025,m.metal,x+sign*.074,1.72,o.z+.54,'x',16);
-    cylinder(p,.026,.026,.028,m.led,x+sign*.082,1.72,o.z+.54,'x',16);
-    box(p,.15,.035,o.w,m.metal,x,1.00,o.z,.015);
+    const leafW=o.w/2-.012;
+    for(const d of [-1,1]){
+     const z=o.z+d*o.w/4,w=leafW-(d===dir?.045:0);
+     const outerDoor=roundedPath(leafW,1.96,.025),window=roundedPath(w-.20,1.03,.095);
+     const hole=new THREE.Path(window.getPoints(12).map(v=>new THREE.Vector2(v.x,v.y+.19)));
+     outerDoor.holes.push(hole);
+     sideShape(p,sign,outerDoor,m.black,outer-.009,2.0,z);
+     const seal=roundedPath(w-.20,1.03,.095);seal.holes.push(new THREE.Path(roundedPath(w-.27,.96,.08).getPoints(12)));
+     sideShape(p,sign,seal,m.rubber,outer-.006,2.19,z);
+     sideShape(p,sign,roundedPath(w-.27,.96,.08),m.glass,inner,2.19,z);
+    }
+    box(p,.022,1.96,.018,m.rubber,sign*outer,2.0,o.z);
+    cylinder(p,.034,.034,.018,m.metal,sign*outer,1.69,o.z+.54,'x',20);
+    cylinder(p,.022,.022,.019,m.led,sign*(outer+.008),1.69,o.z+.54,'x',20);
+    box(p,.10,.032,o.w,m.metal,sign*1.51,1.01,o.z);
    }else{
-    box(p,.10,.23,o.w,m.yellow,x,1.53,o.z,.02);
-    box(p,.11,.085,o.w,m.rubber,x,2.71,o.z,.02);
-    box(p,.11,.075,o.w,m.rubber,x,1.69,o.z,.02);
-    for(const d of [-1,1])box(p,.11,1.02,.067,m.rubber,x,2.20,o.z+d*(o.w/2-.032),.02);
-    box(p,.045,.94,o.w-.13,m.glass,x-sign*.03,2.20,o.z,.055);
+    panel(l,r,1.02,1.61,m.red);
+    const skin=new THREE.Shape([new THREE.Vector2(-o.w/2,-.69),new THREE.Vector2(o.w/2,-.69),new THREE.Vector2(o.w/2,.69),new THREE.Vector2(-o.w/2,.69)]);
+    skin.holes.push(new THREE.Path(roundedPath(o.w-.06,1.12,.12).getPoints(12)));
+    sideShape(p,sign,skin,m.yellow,outer,2.30,o.z);
+    const seal=roundedPath(o.w-.06,1.12,.12);seal.holes.push(new THREE.Path(roundedPath(o.w-.17,1.01,.087).getPoints(12)));
+    sideShape(p,sign,seal,m.rubber,outer+.001,2.30,o.z);
+    sideShape(p,sign,roundedPath(o.w-.17,1.01,.087),m.glass,inner,2.30,o.z);
    }
    edge=r;
   }
-  if(z1-edge>.001)box(p,.10,1.34,z1-edge,m.yellow,x,2.085,(edge+z1)/2,.025);
-  // Narrow aluminum rain channel and continuous red/yellow separation.
-  box(p,.025,.042,z1-z0,m.metal,sign*1.56,3.11,(z0+z1)/2,.01);
+  panel(edge,z1,1.02,1.61,m.red);panel(edge,z1,1.61,3.12,m.yellow);
+  box(p,.025,.032,z1-z0,m.rubber,sign*1.555,3.10,(z0+z1)/2);
+  box(p,.045,.045,z1-z0,m.red,sign*1.53,1.00,(z0+z1)/2,.01);
  }
  function cab(p,z,dir,main){
   const front=new THREE.Group();front.position.z=z;front.rotation.y=dir===1?0:Math.PI;p.add(front);
   // Curved front plane: side corners and upper screen slope backwards, not a flat cube.
-  const profile=(x,y)=>.70-.17*Math.pow(Math.abs(x)/1.50,2)-.13*Math.max(0,y-2.45);
-  function face(points,mat,offset=0,holes=[]){const shape=new THREE.Shape(points.map(v=>new THREE.Vector2(...v)));for(const hole of holes)shape.holes.push(new THREE.Path(hole.map(v=>new THREE.Vector2(...v))));const g=new THREE.ShapeGeometry(shape,16),a=g.attributes.position;for(let i=0;i<a.count;i++)a.setZ(i,profile(a.getX(i),a.getY(i))+offset);a.needsUpdate=true;g.computeVertexNormals();return add(front,g,mat)}
-  const outline=[[-1.40,1.03],[-1.49,1.37],[-1.48,2.84],[-1.29,3.13],[-.91,3.31],[.91,3.31],[1.29,3.13],[1.48,2.84],[1.49,1.37],[1.40,1.03]];
-  const mask=[[-1.28,1.97],[-1.35,2.19],[-1.30,2.84],[-1.12,3.04],[-.88,3.09],[.88,3.09],[1.12,3.04],[1.30,2.84],[1.35,2.19],[1.28,1.97],[.94,1.87],[-.94,1.87]];
-  const glass=[[-1.12,2.13],[-1.19,2.31],[-1.13,2.79],[-.99,2.96],[.99,2.96],[1.13,2.79],[1.19,2.31],[1.12,2.13]];
-  // A shaped black surround with a real glazed opening.
-  face(outline,m.yellow,0,[mask]);face(mask,m.black,.012,[glass]);face(glass,m.wind,.027);
-  face([[-1.39,1.06],[-1.45,1.38],[-1.43,1.56],[1.43,1.56],[1.45,1.38],[1.39,1.06]],m.red,.016);
-  for(const x of [-1.06,1.06]){
-   cylinder(front,.125,.125,.038,m.black,x,1.73,profile(x,1.73)+.028,'z');
-   cylinder(front,.087,.087,.044,main?m.lamp:m.tail,x,1.73,profile(x,1.73)+.045,'z');
-   cylinder(front,.04,.04,.04,m.tail,x*.78,1.73,profile(x*.78,1.73)+.031,'z');
+  const profile=(x,y)=>.70-.23*Math.pow(Math.abs(x)/1.50,2)-.22*Math.max(0,y-2.13)-.08*Math.max(0,1.3-y);
+  // Rounded outlines and tessellated surfaces: curved glass and lacquer use the same analytic profile.
+  function path(points){const q=new THREE.Shape();const n=points.length;for(let i=0;i<n;i++){const a=points[(i+n-1)%n],b=points[i],c=points[(i+1)%n];const p=[b[0]+(a[0]-b[0])*.20,b[1]+(a[1]-b[1])*.20],r=[b[0]+(c[0]-b[0])*.20,b[1]+(c[1]-b[1])*.20];if(i===0)q.moveTo(...p);else q.lineTo(...p);q.quadraticCurveTo(...b,...r)}q.closePath();return q}
+  function face(points,mat,offset=0,holes=[]){
+   const shape=path(points);for(const h of holes)shape.holes.push(new THREE.Path(path(h).getPoints(12)));
+   const flat=new THREE.ShapeGeometry(shape,12),pos=flat.attributes.position,idx=flat.index,vertices=[],normals=[];
+   const push=(x,y)=>{vertices.push(x,y,profile(x,y)+offset);const dx=-.46*x/(1.50*1.50),dy=y>2.13?-.22:y<1.3?.08:0;normals.push(...new THREE.Vector3(-dx,-dy,1).normalize().toArray())};
+   function split(a,b,c,depth){if(!depth){push(...a);push(...b);push(...c);return}const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],ab=mid(a,b),bc=mid(b,c),ca=mid(c,a);split(a,ab,ca,depth-1);split(ab,b,bc,depth-1);split(ca,bc,c,depth-1);split(ab,bc,ca,depth-1)}
+   const at=i=>[pos.getX(i),pos.getY(i)];for(let i=0;i<idx.count;i+=3)split(at(idx.getX(i)),at(idx.getX(i+1)),at(idx.getX(i+2)),3);
+   flat.dispose();const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));return add(front,g,mat)
   }
-  box(front,1.04,.22,.025,m.screen,0,3.035,profile(0,3.035)+.029,.025);
+  const outline=[[-1.42,1.59],[-1.53,1.86],[-1.49,2.90],[-1.33,3.17],[-1.06,3.31],[1.06,3.31],[1.33,3.17],[1.49,2.90],[1.53,1.86],[1.42,1.59],[.47,1.53],[0,1.66],[-.47,1.53]];
+  const mask=[[-1.30,1.81],[-1.38,1.99],[-1.34,2.94],[-1.20,3.13],[1.20,3.13],[1.34,2.94],[1.38,1.99],[1.30,1.81],[.47,1.73],[0,1.86],[-.47,1.73]];
+  const glass=[[-1.24,1.88],[-1.30,2.00],[-1.27,2.90],[-1.15,3.06],[1.15,3.06],[1.27,2.90],[1.30,2.00],[1.24,1.88],[.47,1.80],[0,1.93],[-.47,1.80]];
+  if(main){
+   face(outline,m.yellow,0,[mask]);face(mask,m.rubber,.008,[glass]);face(glass,m.wind,.014);
+   for(const x of [-1.12,1.12]){
+    cylinder(front,.116,.116,.025,m.black,x,2.01,profile(x,2.01)+.026,'z');
+    cylinder(front,.086,.086,.032,m.lamp,x,2.01,profile(x,2.01)+.042,'z');
+   }
+  }else{
+   // BR 482 has a small auxiliary cab rather than the full driver's windscreen.
+   const aux=[[-.53,2.05],[-.53,2.91],[.53,2.91],[.53,2.05]];
+   face(outline,m.yellow,0,[aux]);face(aux,m.wind,.012);
+   for(const x of [-1.12,1.12])cylinder(front,.066,.066,.027,m.tail,x,1.90,profile(x,1.90)+.030,'z');
+  }
+  const redOutline=[[-1.40,1.02],[-1.52,1.28],[-1.42,1.59],[-.47,1.53],[0,1.66],[.47,1.53],[1.42,1.59],[1.52,1.28],[1.40,1.02],[.57,1.02],[.57,1.38],[-.57,1.38],[-.57,1.02]];
+  face(redOutline,m.red);
+  face([[-1.40,1.02],[-1.21,.66],[-.56,.60],[-.56,1.02]],m.frame);
+  face([[1.40,1.02],[1.21,.66],[.56,.60],[.56,1.02]],m.frame);
+  box(front,1.05,.34,.18,m.frame,0,.98,.44,.03);
+  for(const x of [-1.04,1.04]){
+   box(front,.48,.21,.17,m.rubber,x,1.19,profile(x,1.19)+.035,.10);
+   for(let i=0;i<7;i++)box(front,.38,.012,.023,m.metal,x,1.10+i*.025,profile(x,1.19)+.123,.005);
+  }
+  box(front,.37,.22,.30,m.metal,0,.81,.70,.055);
+  cylinder(front,.082,.082,.18,m.frame,.075,.82,.76,'z',24);
+  if(main)box(front,1.10,.17,.025,m.screen,0,2.99,profile(0,2.99)+.028,.02);
   // Procedural destination display, original text, no copied photo or logos.
-  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=96;const ctx=canvas.getContext('2d');ctx.fillStyle='#111b1b';ctx.fillRect(0,0,512,96);ctx.font='bold 64px sans-serif';ctx.fillStyle='#ffb43e';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(main?'S  481':'482',256,50);const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
-  add(front,new THREE.PlaneGeometry(.96,.18),new THREE.MeshBasicMaterial({map:tex}),0,3.035,profile(0,3.035)+.045);
-  for(const x of [-.40,.40]){bar(front,[x,2.12,profile(x,2.12)+.045],[x+.23,2.76,profile(x+.23,2.76)+.045],.012,m.rubber);bar(front,[x-.16,2.38,profile(x-.16,2.38)+.048],[x+.24,2.71,profile(x+.24,2.71)+.048],.009,m.rubber)}
+  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=96;const ctx=canvas.getContext('2d');ctx.fillStyle='#111b1b';ctx.fillRect(0,0,512,96);ctx.font='bold 64px sans-serif';ctx.fillStyle='#ffb43e';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('S5  Westkreuz',256,50);const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
+  if(main)add(front,new THREE.PlaneGeometry(1.02,.15),new THREE.MeshBasicMaterial({map:tex}),0,2.99,profile(0,2.99)+.046);else tex.dispose();
+  if(main){bar(front,[0,1.88,profile(0,1.88)+.055],[-.72,2.45,profile(-.72,2.45)+.055],.014,m.rubber);bar(front,[-.72,2.09,profile(-.72,2.09)+.055],[-.72,2.76,profile(-.72,2.76)+.055],.010,m.rubber)}
   box(front,2.55,.18,.38,m.frame,0,.85,.39,.07);
   // Connect tapered front to the side and roof, using open side glass strips.
   for(const side of [-1,1]){
@@ -84,7 +121,7 @@ export function createBR481(){
   const p=new THREE.Group();p.position.z=center;root.add(p);
   const outer=8.40,inner=-8.60,z0=dir===1?inner:-outer,z1=dir===1?outer:-inner;
   box(p,2.94,.18,z1-z0,m.floor,0,.99,(z0+z1)/2,.035);
-  for(const sideSign of [-1,1])side(p,sideSign,z0,z1);
+  for(const sideSign of [-1,1])side(p,sideSign,z0,z1,dir);
   // Crowned roof, continuous curved sections and equipment housings.
   const cross=[[-1.57,3.13],[-1.48,3.26],[-1.27,3.40],[-.85,3.50],[0,3.54],[.85,3.50],[1.27,3.40],[1.48,3.26],[1.57,3.13]];
   shell(p,[z0,z1].map(z=>cross.map(([x,y])=>[x,y,z])),m.roof).material.side=THREE.DoubleSide;
@@ -122,6 +159,6 @@ export function createBR481(){
  // Flexible inter-car passage with folds, and physical couplers.
  for(let i=0;i<11;i++){const z=-.32+i*.064;box(root,1.76,.10,.055,m.rubber,0,3.10,z,.018);for(const x of [-.85,.85])box(root,.10,2.0,.055,m.rubber,x,2.10,z,.018)}
  for(const dir of [-1,1])box(root,.34,.23,.38,m.frame,0,.60,dir*18.21,.04);
- root.userData={...BR481_DIMENSIONS,prototype:true,source:'S-Bahn Berlin official fleet specifications; independently estimated details'};
+ root.userData={...BR481_DIMENSIONS,prototype:true,exteriorRevision:2,source:'S-Bahn Berlin official fleet specifications; independently estimated details'};
  return root;
 }
