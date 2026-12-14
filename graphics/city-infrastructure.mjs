@@ -1,7 +1,11 @@
 // Estimated elevations and traffic logic for mapped infrastructure, not surveyed operating data.
 export function elevation(tags={}){
- const layer=Math.max(-3,Math.min(3,Number(tags.layer)||0)),tunnel=tags.tunnel&&tags.tunnel!=='no'||tags.location==='underground',bridge=tags.bridge&&tags.bridge!=='no';
- return {level:layer|| (tunnel?-1:bridge?1:0),height:layer?layer*5:tunnel?-5:bridge?5:0,tunnel:!!tunnel,bridge:!!bridge};
+ const layer=Math.max(-3,Math.min(3,Number(tags.layer)||0));
+ const tunnel=(!!tags.tunnel&&tags.tunnel!=='no'&&tags.tunnel!=='building_passage')||tags.location==='underground';
+ const bridge=!!tags.bridge&&tags.bridge!=='no';
+ // OSM layer specifies stacking order, not absolute height or even a bridge.
+ const height=tunnel?-5*Math.max(1,Math.abs(Math.min(0,layer))):bridge?5:0;
+ return {level:layer||(tunnel?-1:bridge?1:0),height,tunnel,bridge};
 }
 export function signalPhase(clock,axis,offset=0){
  const t=((clock+offset)%40+40)%40,phase=axis===1?(t+20)%40:t;return phase<15?'green':phase<18?'amber':'red';
