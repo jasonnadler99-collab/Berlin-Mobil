@@ -9,7 +9,7 @@ export function createBR483Fleet(){
  const finish=makeVehicleFinish(),cache=new Map();
  const std=(color,roughness=.7,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
  const paint=color=>new THREE.MeshPhysicalMaterial({color,roughness:.31,metalness:.08,clearcoat:.76,clearcoatRoughness:.22});
- const m={yellow:paint(0xdfc38c),red:paint(0xb51e38),black:std(0x171c20,.36,.15),roof:std(0x969b9a,.69,.32),rubber:std(0x242729,.91),frame:std(0x52595d,.67,.45),steel:std(0xa6afb2,.34,.82),wheel:std(0x41474a,.5,.75),wall:std(0xe4e5e0,.82),floor:std(0x666a6b,.92),blue:std(0x22528b,.63),seatback:std(0x6a737a,.72),glass:new THREE.MeshPhysicalMaterial({color:0xb0c3cb,transparent:true,opacity:.26,depthWrite:false,side:THREE.DoubleSide,roughness:.09,clearcoat:1}),wind:new THREE.MeshPhysicalMaterial({color:0x527481,transparent:true,opacity:.43,depthWrite:false,side:THREE.DoubleSide,roughness:.09,clearcoat:1}),light:new THREE.MeshStandardMaterial({color:0xf5f3e8,emissive:0xf5f3e8,emissiveIntensity:.75}),head:new THREE.MeshStandardMaterial({color:0xfff8ed,emissive:0xfff3da,emissiveIntensity:2}),tail:new THREE.MeshStandardMaterial({color:0xd32330,emissive:0xb81520,emissiveIntensity:.9}),green:new THREE.MeshBasicMaterial({color:0x44c77b}),amber:new THREE.MeshBasicMaterial({color:0xf4ad3c})};
+ const m={yellow:paint(0xd5ad65),red:paint(0xa81832),black:std(0x171c20,.36,.15),roof:std(0x969b9a,.69,.32),rubber:std(0x242729,.91),frame:std(0x52595d,.67,.45),steel:std(0xa6afb2,.34,.82),wheel:std(0x41474a,.5,.75),wall:std(0xe4e5e0,.82),floor:std(0x666a6b,.92),blue:std(0x22528b,.63),seatback:std(0x6a737a,.72),glass:new THREE.MeshPhysicalMaterial({color:0xb0c3cb,transparent:true,opacity:.26,depthWrite:false,side:THREE.DoubleSide,roughness:.09,clearcoat:1}),wind:new THREE.MeshPhysicalMaterial({color:0x263e48,transparent:true,opacity:.68,depthWrite:false,side:THREE.DoubleSide,roughness:.09,clearcoat:1}),light:new THREE.MeshStandardMaterial({color:0xf5f3e8,emissive:0xf5f3e8,emissiveIntensity:.75}),head:new THREE.MeshStandardMaterial({color:0xfff8ed,emissive:0xfff3da,emissiveIntensity:2}),tail:new THREE.MeshStandardMaterial({color:0xd32330,emissive:0xb81520,emissiveIntensity:.9}),green:new THREE.MeshBasicMaterial({color:0x44c77b}),amber:new THREE.MeshBasicMaterial({color:0xf4ad3c})};
  for(const [key,dirt] of [['yellow',.24],['red',.42],['black',.25],['roof',.45],['frame',.55],['wheel',.5],['steel',.18]])finish.apply(m[key],{dirt,micro:.12,roof:key==='roof'?.9:0});
  function add(p,g,mat,x=0,y=0,z=0,name=''){const o=new THREE.Mesh(g,mat);o.position.set(x,y,z);o.name=name;o.castShadow=!mat.transparent;o.receiveShadow=true;p.add(o);return o}
  function box(p,w,h,d,mat,x,y,z,r=0,name=''){const k=[w,h,d,r].join('/');if(!cache.has(k))cache.set(k,r?new RoundedBoxGeometry(w,h,d,2,Math.min(r,w/2,h/2,d/2)):new THREE.BoxGeometry(w,h,d));return add(p,cache.get(k),mat,x,y,z,name)}
@@ -76,6 +76,7 @@ export function createBR483Fleet(){
   front(hole(rect(3.12,2.05,.20),2.52,1.90,.13,0,-.015),m.yellow,0,2.55,0);
   front(hole(rect(2.52,1.90,.13),2.30,1.48,.10,0,.15),m.black,0,2.535,.008,'Front mask');
   front(rect(2.30,1.48,.10),m.wind,0,2.685,.012,'Windscreen');
+  front(hole(rect(2.35,1.53,.115),2.30,1.48,.10),m.rubber,0,2.685,.018,'Windscreen gasket');
   front(hole(rect(3.10,.86,.12),.86,.52,.06,0,.01),m.yellow,0,1.14,0,'Gold lower nose');
   front(hole(rect(2.45,.42,.09),2.22,.31,.06),m.black,0,1.78,.018,'Lower light surround');
   // Side pillars and upper cap provide depth; no solid block behind the glass.
@@ -176,7 +177,7 @@ export function createBR483Fleet(){
    for(let j=0;j<9;j++){const v=-.24+j*.06;for(const s of [-1,1])box(g,.11,2.09,.055,m.rubber,s*.78,2.04,v,.018);box(g,1.66,.11,.055,m.rubber,0,3.10,v,.015)}
    for(let j=0;j<9;j++)box(g,1.31,.012,.025,m.steel,0,1.003,-.24+j*.06);
   }
-  root.userData={cars:count,nominalLength:count*pitch,finish,prototype:true,exteriorRevision:2,interiorRevision:2};root.updateMatrixWorld(true);return root;
+  root.userData={cars:count,nominalLength:count*pitch,finish,prototype:true,exteriorRevision:3,interiorRevision:2};root.updateMatrixWorld(true);return root;
  }
  return {2:build(2),4:build(4),finish};
 }
