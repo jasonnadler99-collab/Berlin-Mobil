@@ -62,7 +62,7 @@ export function createCitaro(){
    if(isFront&&s===right&&z>=1.55&&z<=4.6)continue;
    seat(p,s*x,z,isFront&&z>1.3?.89:1.01,0,false);
   }
-  if(!isFront){box(p,1.99,.15,1.58,m.floor,0,.415,-8.25,.025,'Rear raised floor');box(p,1.99,.035,.06,m.pole,0,.49,-7.46,.005,'Rear step edge')}
+  if(!isFront){const stepFront=doorZ[2]-.65-.08,stepRear=rear+.05;box(p,1.99,.15,stepFront-stepRear,m.floor,0,.415,(stepFront+stepRear)/2,.025,'Rear raised floor');box(p,1.99,.035,.045,m.pole,0,.49,stepFront-.025,.005,'Rear step edge')}
   if(isFront){for(const z of [1.50,.99])seat(p,-.88,z,.84,Math.PI/2,true);const mark=label(p,'♿',.57,.57,-.61,.345,3.80,0,null,'#f3d54b','Accessible bay marking');mark.rotation.x=-Math.PI/2;bar(p,[-1.11,.75,3.7],[-1.11,.75,4.45],.027,m.pole);box(p,.14,.59,.78,m.wall,-1.11,.69,4.15,.06,'Wheelchair backrest');}
   for(const z of (isFront?[5.9,1.7,-.8]:[-3.3,-5.5,-8.4]))for(const s of [-1,1]){bar(p,[s*.68,.36,z],[s*.68,2.55,z],.022,m.pole);const q=new THREE.Group();q.name='Saloon stop request';q.position.set(s*.68,1.27,z);q.userData.control='stop-request';p.add(q);box(q,.065,.105,.085,m.green,0,0,0,.012);cyl(q,.028,.018,m.green,-s*.038,0,0,'x');label(q,'STOP',.055,.028,-s*.05,0,0,-s*Math.PI/2,null,'#fff');}
   for(const s of [-1,1])box(p,.32,.18,b-a-.1,m.wall,s*.98,2.56,(a+b)/2,.065,'Ceiling air duct');
