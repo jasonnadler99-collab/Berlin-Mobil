@@ -1,3 +1,4 @@
+import {planTrip,TRAINING_GRAPH} from './gameplay.mjs';
 // Model-based driving core. Values are game approximations, not operating instructions.
 export const PROFILES=Object.freeze({
  br481:{name:'BR 481/482',rail:true,accel:.94,brake:1.10,max:100,localClose:true,auto:0,width:3.14,floor:1,length:36.8,route:'S-Bahn'},
@@ -14,7 +15,7 @@ export function createOperation(type,doorSpecs,seatCount=24){
  const s={type,profile,doors,seatCount,lever:0,steer:0,speed:0,x:0,z:0,yaw:0,accel:0,time:0,release:0,parking:true,emergency:false,stop:0,atStop:true,stopRequest:false,passengers:[],nextPassenger:0,served:0,transfers:0,clock:0,seed:2718,notice:'Bereit · Feststellbremse lösen'};
  s.random=()=>{s.seed=(Math.imul(s.seed,1664525)+1013904223)>>>0;return s.seed/4294967296};spawn(s,0);return s;
 }
-function spawn(s,station){if(station>=STOPS.length-1)return;for(let i=0;i<5+station;i++){const destination=station+1+Math.floor(s.random()*(STOPS.length-station-1));s.passengers.push({id:s.nextPassenger++,origin:station,destination,transfer:destination===2&&s.random()<.55,route:destination===2?'Umstieg':'Direktfahrt',state:'waiting',seat:-1,door:-1,progress:0})}}
+function spawn(s,station){if(station>=STOPS.length-1)return;for(let i=0;i<5+station;i++){const destination=station+1+Math.floor(s.random()*(STOPS.length-station-1));s.passengers.push({id:s.nextPassenger++,origin:station,destination,transfer:destination===2&&s.random()<.55,route:destination===2?'Umstieg':'Direktfahrt',itinerary:planTrip(TRAINING_GRAPH,STOPS[station].name,STOPS[destination].name)?.legs||[],state:'waiting',seat:-1,door:-1,progress:0})}}
 export function safeSide(s){return s.profile.rail?STOPS[s.stop].side:-1}
 export function locked(s){return s.release===0&&s.doors.every(d=>d.state==='locked'&&d.progress===0)}
 export function setLever(s,value){s.lever=clamp(Number(value)||0,-1,1);if(s.lever>0&&(s.parking||s.emergency||!locked(s))){s.lever=0;s.notice='Anfahrt gesperrt: Bremse oder Türen';return false}return true}
@@ -35,7 +36,9 @@ function doorStep(s,dt){for(const d of s.doors){d.blocked=Math.max(0,d.blocked-d
  if(d.state==='released'&&s.release!==d.side)d.state='locked';
 }}
 function peopleStep(s,dt){
- for(const p of s.passengers){if(p.state==='boarding'||p.state==='alighting'){const d=s.doors[p.door];if(!d||d.progress<.9){p.progress=0;p.state=p.state==='boarding'?'waiting':p.seat<0?'standing':'seated';continue}d.blocked=.35;p.progress+=dt/1.4;if(p.progress>=1){if(p.state==='alighting'){p.state=p.transfer?'transfer':'arrived';p.seat=-1;s.served++;if(p.transfer)s.transfers++}else{const used=new Set(s.passengers.filter(q=>['seated','boarding','alighting'].includes(q.state)&&q!==p).map(q=>q.seat));let seat=-1;for(let i=0;i<s.seatCount;i++)if(!used.has(i)){seat=i;break}p.seat=seat;p.state=seat<0?'standing':'seated'}p.progress=1}}
+ for(const p of s.passengers)if(p.state==='transfer'&&s.time>=p.transferReady){p.state='arrived';p.connectionCompleted=true}
+
+ for(const p of s.passengers){if(p.state==='boarding'||p.state==='alighting'){const d=s.doors[p.door];if(!d||d.progress<.9){p.progress=0;p.state=p.state==='boarding'?'waiting':p.seat<0?'standing':'seated';continue}d.blocked=.35;p.progress+=dt/1.4;if(p.progress>=1){if(p.state==='alighting'){p.state=p.transfer?'transfer':'arrived';if(p.transfer){p.connection=planTrip(TRAINING_GRAPH,STOPS[s.stop].name,'Anschluss')?.legs||[];p.transferReady=s.time+90}p.seat=-1;s.served++;if(p.transfer)s.transfers++}else{const used=new Set(s.passengers.filter(q=>['seated','boarding','alighting'].includes(q.state)&&q!==p).map(q=>q.seat));if(Number.isInteger(s.playerSeat)&&s.playerSeat>=0)used.add(s.playerSeat);let seat=-1;for(let i=0;i<s.seatCount;i++)if(!used.has(i)){seat=i;break}p.seat=seat;p.state=seat<0?'standing':'seated'}p.progress=1}}
  }
  if(!s.atStop||!s.release)return;s.clock+=dt;if(s.clock<.45)return;s.clock=0;
  const candidates=s.doors.filter(d=>d.side===s.release);if(!candidates.length)return;
