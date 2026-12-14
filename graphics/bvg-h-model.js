@@ -18,15 +18,18 @@ export function createH(){
  const canvas=document.createElement('canvas');canvas.width=canvas.height=256;const ctx=canvas.getContext('2d');ctx.fillStyle='#414447';ctx.fillRect(0,0,256,256);let seed=480;for(let i=0;i<900;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const x=seed%256;seed=(Math.imul(seed,1664525)+1013904223)>>>0;const y=seed%256;ctx.fillStyle=['#a2a3a1','#777c7d','#d3d0c8'][i%3];ctx.fillRect(x,y,2+i%4,1+i%3)}const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;tex.wrapS=tex.wrapT=THREE.RepeatWrapping;const fabric=std(0xffffff,.94);fabric.map=tex;
  function display(p,text,w,h,x,y,z,rot=0){const c=document.createElement('canvas');c.width=512;c.height=96;const g=c.getContext('2d');g.fillStyle='#141b20';g.fillRect(0,0,512,96);g.fillStyle='#f0e2bc';g.font='bold 54px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(text,256,48);const map=new THREE.CanvasTexture(c);map.colorSpace=THREE.SRGBColorSpace;const o=add(p,new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map}),x,y,z);o.rotation.y=rot;return o}
  const pitch=16.4,end=7.95;
+ const shellPaint=m.yellow.clone();shellPaint.side=THREE.DoubleSide;finish.apply(shellPaint,{dirt:.21,micro:.12});
+ function skin(p,a,b,mat,name){const v=[],ix=[];for(let i=0;i<a.length;i++)v.push(...a[i],...b[i]);for(let i=0;i<a.length-1;i++){const j=i*2;ix.push(j,j+1,j+2,j+2,j+1,j+3)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();return add(p,g,mat,0,0,0,name)}
  function front(p,tail){
   const g=new THREE.Group();g.name='Full driver cab';g.position.z=end;p.add(g);
   // H front: broad black three-part mask, center emergency door, yellow tapered cheeks.
   const shape=pts=>new THREE.Shape(pts.map(([x,y])=>new THREE.Vector2(x,y)));
-  const f=(s,mat,z=.06,name='')=>add(g,new THREE.ShapeGeometry(s,12),mat,0,0,z,name);
+  const profile=(x,y)=>.06-.025*(x/1.325)**2-.075*Math.max(0,y-1.6);
+  const f=(s,mat,z=.06,name='')=>{const geom=new THREE.ShapeGeometry(s,12),pos=geom.attributes.position;for(let i=0;i<pos.count;i++)pos.setZ(i,profile(pos.getX(i),pos.getY(i))+z-.06);geom.computeVertexNormals();return add(g,geom,mat,0,0,0,name)};
   const outline=shape([[-1.30,.99],[-1.31,2.52],[-1.14,3.04],[-.91,3.12],[.91,3.12],[1.14,3.04],[1.31,2.52],[1.30,.99]]);
   const mask=shape([[-1.12,1.08],[-1.16,2.48],[-.98,2.96],[.98,2.96],[1.16,2.48],[1.12,1.08]]);
   outline.holes.push(new THREE.Path(mask.getPoints()));f(outline,m.yellow,.06,'Yellow cab surround');
-  const center=rect(.67,1.84,.045);const centerAt=center.getPoints().map(v=>new THREE.Vector2(v.x,v.y+2.03));mask.holes.push(new THREE.Path(centerAt));
+  const center=rect(.67,1.06,.045);const centerAt=center.getPoints().map(v=>new THREE.Vector2(v.x,v.y+2.32));mask.holes.push(new THREE.Path(centerAt));
   for(const s of [-1,1]){
    const win=shape([[s*.39,1.67],[s*1.03,1.89],[s*1.04,2.53],[s*.91,2.71],[s*.39,2.71]]);
    mask.holes.push(new THREE.Path(win.getPoints()));f(win,m.wind,.075,'Cab side windscreen');
@@ -35,13 +38,21 @@ export function createH(){
    bar(g,[s*.50,2.10,.10],[s*.84,2.60,.10],.012,m.rubber);
   }
   f(mask,m.black,.071,'Front mask');
-  const door=hole(rect(.67,1.84,.045),.52,1.06,.035,0,.29);add(g,new THREE.ShapeGeometry(door,12),m.black,0,2.03,.080,'Front emergency door');
-  add(g,new THREE.ShapeGeometry(rect(.52,1.06,.035),12),m.wind,0,2.32,.086);
-  display(g,tail?'':'U5  Hönow',1.45,.17,0,2.86,.091);
+  f(new THREE.Shape(centerAt),m.wind,.078,'Central removable windscreen');
+  const dest=display(g,tail?'':'U5  Hönow',1.45,.14,0,2.91,profile(0,2.91)+.025);dest.rotation.x=.075;
+  for(const s of [-1,1]){
+   const ys=[.99,1.6,2.52,2.83];const xx=y=>s*(y>2.52?1.31-(y-2.52)*.33:1.30);
+   skin(g,ys.map(y=>[s*1.3225,y,-.27]),ys.map(y=>[xx(y),y,profile(xx(y),y)]),shellPaint,'Cab side transition');
+  }
+  const roof=[[-1.325,2.83],[-1.25,2.98],[-1.03,3.08],[-.60,3.13],[0,3.15],[.60,3.13],[1.03,3.08],[1.25,2.98],[1.325,2.83]];
+  skin(g,roof.map(([x,y])=>[x,y,-.27]),roof.map(([x,y])=>[x*.99,y-.03,profile(x*.99,y-.03)]),shellPaint,'Cab roof transition');
   box(g,2.62,.16,.33,m.frame,0,.96,.08,.05);
   box(g,.33,.22,.46,m.steel,0,.65,.19,.04,'Outer coupler');
   cyl(g,.095,.16,m.frame,0,.65,.32,'z');
-  box(g,2.36,1.99,.075,m.wall,0,1.95,-1.94,.015);
+  // H series glazed partition: open window apertures, not an opaque wall.
+  const partition=rect(2.36,1.99,.025);for(const x of [-.78,0,.78])hole(partition,.66,1.04,.04,x,.36);
+  const wall=add(g,new THREE.ShapeGeometry(partition,12),m.wall,0,1.95,-1.94,'Glazed cab partition');wall.material.side=THREE.DoubleSide;
+  for(const x of [-.78,0,.78])add(g,new THREE.ShapeGeometry(rect(.66,1.04,.04),12),m.glass,x,2.31,-1.94,'Cab partition glazing');
   box(g,2.20,.17,.55,m.frame,0,1.54,-.27,.04);
   box(g,1.94,.30,.10,m.black,0,1.76,-.10,.03);
   for(const x of [-.60,0,.60])box(g,.43,.20,.025,m.steel,x,1.79,-.17,.012);
@@ -57,7 +68,7 @@ export function createH(){
   for(const s of [-1,1]){
    const opens=ds.map(z=>({z,w:1.6,door:true}));const ranges=[];let edge=-end;
    for(const z of ds){ranges.push([edge,z-.8]);edge=z+.8}ranges.push([edge,end]);
-   for(const [a,b] of ranges){const w=Math.min(b-a-.30,2.30);if(w>.4)opens.push({z:(a+b)/2,w,door:false})}
+   for(const [a,b] of ranges){const stop=cab?Math.min(b,end-.27):b;const w=Math.min(stop-a-.30,2.30);if(w>.4)opens.push({z:(a+stop)/2,w,door:false})}
    opens.sort((a,b)=>a.z-b.z);
    const panel=(a,b,y0,y1,mat)=>{if(b-a>.001)box(p,.055,y1-y0,b-a,mat,s*1.295,(y0+y1)/2,(a+b)/2)};
    edge=-end;
@@ -71,10 +82,12 @@ export function createH(){
      side(p,s,hole(rect(w,.98,.02),w-.12,.88,.07),m.black,1.318,2.15,z);
      side(p,s,rect(w-.12,.88,.07),m.glass,1.29,2.15,z);
     }edge=b;
-   }panel(edge,end,.95,2.83,m.yellow);
+   }panel(edge,cab?end-.27:end,.95,2.83,m.yellow);
    const seatRanges=[];let start=lo;for(const z of ds){seatRanges.push([start,z-.84]);start=z+.84}seatRanges.push([start,hi]);
    const counts=cab?[3,5,5,3]:[4,5,5,4];
-   for(let j=0;j<seatRanges.length;j++){const [a,b]=seatRanges[j],n=counts[j],step=(b-a)/n;for(let k=0;k<n;k++){const q=new THREE.Group();q.name='Longitudinal seat';q.position.set(s*1.04,0,a+(k+.5)*step);p.add(q);box(q,.46,.095,Math.min(.45,step-.018),fabric,0,1.36,0,.035);box(q,.10,.53,Math.min(.45,step-.018),fabric,s*.20,1.64,0,.035);box(q,.35,.08,Math.min(.45,step-.018),m.frame,0,1.27,0,.02)}}
+   for(let j=0;j<seatRanges.length;j++){const [a,b]=seatRanges[j],n=counts[j],step=(b-a)/n;for(let k=0;k<n;k++){const q=new THREE.Group();q.name=(j===0||j===3)&&k<(cab?1:2)?'Folding longitudinal seat':'Longitudinal seat';q.position.set(s*1.04,0,a+(k+.5)*step);p.add(q);box(q,.46,.095,Math.min(.45,step-.018),fabric,0,1.36,0,.035);box(q,.10,.53,Math.min(.45,step-.018),fabric,s*.20,1.64,0,.035);box(q,.35,.08,Math.min(.45,step-.018),m.frame,0,1.27,0,.02);if(q.name==='Folding longitudinal seat')box(q,.075,.12,Math.min(.38,step-.03),m.steel,s*.19,1.24,0,.01,'Folding seat hinge');else bar(q,[s*.18,1.26,0],[s*.21,.98,0],.025,m.steel)}}
+   // Interior lower wall panels and window ledges are aligned with the actual apertures.
+   let sillStart=lo;for(const z of ds){const b=z-.84;if(b>sillStart)box(p,.055,.69,b-sillStart,m.wall,s*1.25,1.30,(sillStart+b)/2,.01);sillStart=z+.84}if(hi>sillStart)box(p,.055,.69,hi-sillStart,m.wall,s*1.25,1.30,(sillStart+hi)/2,.01);
    bar(p,[s*.86,2.60,lo+.18],[s*.86,2.60,hi-.18],.019,m.pole);
    for(const z of ds)for(const dz of [-.85,.85]){const k=z+dz;bar(p,[s*1.11,.96,k],[s*.82,1.15,k],.022,m.pole);bar(p,[s*.82,1.15,k],[s*.82,2.62,k],.022,m.pole);box(p,.35,.85,.025,m.glass,s*1.08,1.91,k,.008)}
    box(p,.10,.025,hi-lo,m.light,s*.99,2.69,(hi+lo)/2,.01);
@@ -82,16 +95,16 @@ export function createH(){
   }
   box(p,2.45,.06,hi-lo,m.wall,0,2.77,(hi+lo)/2,.015);
   const cross=[[-1.325,2.83],[-1.25,2.98],[-1.03,3.08],[-.60,3.13],[0,3.15],[.60,3.13],[1.03,3.08],[1.25,2.98],[1.325,2.83]],v=[],ix=[];
-  for(const z of [-end,end])for(const [x,y] of cross)v.push(x,y,z);for(let i=0;i<8;i++)ix.push(i,i+9,i+1,i+1,i+9,i+10);const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(v,3));geo.setIndex(ix);geo.computeVertexNormals();m.roof.side=THREE.DoubleSide;add(p,geo,m.roof);
+  for(const z of [-end,cab?end-.27:end])for(const [x,y] of cross)v.push(x,y,z);for(let i=0;i<8;i++)ix.push(i,i+9,i+1,i+1,i+9,i+10);const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(v,3));geo.setIndex(ix);geo.computeVertexNormals();m.roof.side=THREE.DoubleSide;add(p,geo,m.roof);
   box(p,2.35,.17,15.6,m.frame,0,.71,0,.035);
   for(const z of [-2.9,0,2.9])box(p,1.55,.37,1.35,m.frame,0,.48,z,.04);
   for(const z of [-4.75,4.75]){const b=new THREE.Group();b.name='Bogie';b.position.z=z;p.add(b);box(b,1.96,.21,2.25,m.frame,0,.54,0,.04);for(const d of [-.9,.9]){cyl(b,.065,1.85,m.steel,0,.36,d,'x');for(const s of [-1,1]){cyl(b,.36,.13,m.frame,s*.78,.36,d,'x');cyl(b,.31,.025,m.steel,s*.85,.36,d,'x');cyl(b,.12,.19,m.rubber,s*.96,.67,d);}}for(const s of [-1,1])box(b,.17,.08,.28,m.frame,s*1.20,.29,0,.02)}
-  const open=z=>{for(const s of [-1,1])box(p,.56,1.86,.13,m.wall,s*.99,1.88,z,.02);box(p,1.43,.20,.14,m.wall,0,2.78,z,.025)};
+  const open=z=>{for(const s of [-1,1])box(p,.32,1.86,.13,m.wall,s*1.13,1.88,z,.02);box(p,1.94,.20,.14,m.wall,0,2.78,z,.025)};
   open(-end);if(cab)front(p,tail);else open(end);
   display(p,'U5  Hönow',.95,.15,0,2.62,-7.60,Math.PI);
  }
  const root=new THREE.Group();root.name='BVG H97 six-car unit';
  for(let i=0;i<6;i++)car(root,i);
- for(let i=1;i<6;i++){const g=new THREE.Group();g.name='Open gangway';g.position.z=(3-i)*pitch;root.add(g);box(g,1.43,.09,.56,m.floor,0,.905,0,.015);for(let j=0;j<9;j++){const z=-.24+j*.06;for(const s of [-1,1])box(g,.10,1.84,.055,m.rubber,s*.77,1.91,z,.012);box(g,1.63,.09,.055,m.rubber,0,2.83,z,.012)}}
- root.userData={cars:6,finish,prototype:true,exteriorRevision:1};root.updateMatrixWorld(true);return root;
+ for(let i=1;i<6;i++){const g=new THREE.Group();g.name='Open gangway';g.position.z=(3-i)*pitch;root.add(g);box(g,1.98,.09,.56,m.floor,0,.905,0,.015);box(g,1.98,.07,.56,m.wall,0,2.77,0,.012);for(let j=0;j<9;j++){const z=-.24+j*.06;for(const s of [-1,1])box(g,.10,1.84,.055,m.rubber,s*1.04,1.91,z,.012);box(g,2.18,.09,.055,m.rubber,0,2.83,z,.012)}for(const s of [-1,1])box(g,.035,1.75,.54,m.wall,s*.99,1.85,0,.012,'Gangway interior lining')}
+ root.userData={cars:6,finish,prototype:true,exteriorRevision:2};root.updateMatrixWorld(true);return root;
 }
