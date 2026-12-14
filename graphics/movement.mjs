@@ -4,7 +4,7 @@ export function resetMotion(m){Object.assign(m,createMotion())}
 export function movePlayer(m,state,input,dt,move){
  if(!state||!Number.isFinite(dt)||dt<=0)return state;
  dt=Math.min(.1,dt);let f=Math.max(-1,Math.min(1,Number(input.forward)||0)),s=Math.max(-1,Math.min(1,Number(input.side)||0));const norm=Math.max(1,Math.hypot(f,s));f/=norm;s/=norm;
- const limit=input.run?3.2:1.55,yaw=Number(state.yaw)||0,tx=(Math.sin(yaw)*f+Math.cos(yaw)*s)*limit,tz=(Math.cos(yaw)*f-Math.sin(yaw)*s)*limit;
+ const limit=input.run?3.2:1.55,yaw=Number(state.yaw)||0,tx=(Math.sin(yaw)*f-Math.cos(yaw)*s)*limit,tz=(Math.cos(yaw)*f+Math.sin(yaw)*s)*limit;
  const count=Math.ceil(dt/(1/60)),step=dt/count;
  for(let i=0;i<count;i++){
   const deltaX=tx-m.vx,deltaZ=tz-m.vz,d=Math.hypot(deltaX,deltaZ),amount=(f||s?8:14)*step,k=d?Math.min(1,amount/d):0;m.vx+=deltaX*k;m.vz+=deltaZ*k;
