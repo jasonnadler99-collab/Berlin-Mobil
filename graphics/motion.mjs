@@ -1,3 +1,4 @@
+import {roadGrip} from './dynamics.mjs';
 // Kinematic transport motion. Distances are metres, angles radians and time seconds.
 // The geographic path is not a surveyed railhead alignment; never extrapolate past its endpoints.
 export const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -30,11 +31,11 @@ export function roadMotion(s,dt,speed){
  // Middle axle is the tractor reference; front wheels steer separately. Rear section follows the hinge.
  const requested=clamp(s.steer||0,-1,1)*(.48/(1+speed*.11));
  s.steerAngle=approach(s.steerAngle||0,requested,1.25,dt);
- const old=s.yaw||0,rate=speed*Math.tan(s.steerAngle)/5.90;
+ const grip=roadGrip(speed,s.steerAngle,s.surface);s.lateral=grip.lateral;const old=s.yaw||0,rate=speed*Math.tan(grip.angle)/5.90;
  const next=clamp(old+rate*dt,-.45,.45),mid=old+angleDelta(next,old)/2,pivot=.3575;
  s.x=clamp(s.x+Math.sin(mid)*speed*dt+pivot*(Math.sin(old)-Math.sin(next)),-3.8,3.8);
  s.z+=Math.cos(mid)*speed*dt+pivot*(Math.cos(old)-Math.cos(next));s.yaw=next;
- const actualRate=angleDelta(next,old)/Math.max(dt,1e-6);
+ const actualRate=angleDelta(next,old)/Math.max(dt,1e-6);s.lateral=actualRate*speed;
  // Trailer yaw from no-slip rear axle approximation. Joint is 2.4075m behind middle axle.
  const a=s.articulation||0,L=3.5825,hinge=2.4075;
  const rearRate=(-speed*Math.sin(a)-hinge*actualRate*Math.cos(a))/L;
