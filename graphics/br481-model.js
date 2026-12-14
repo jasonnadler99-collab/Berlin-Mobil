@@ -60,6 +60,7 @@ export function createBR481(){
      outerDoor.holes.push(hole);
      sideShape(p,sign,outerDoor,m.black,outer-.009,2.0,z);
      const insideDoor=roundedPath(leafW,1.96,.025);insideDoor.holes.push(new THREE.Path(window.getPoints(12).map(v=>new THREE.Vector2(v.x,v.y+.19))));const lining=sideShape(p,sign,insideDoor,m.red,inner-.010,2.0,z);lining.rotation.y+=Math.PI;lining.name='Red inner door leaf';
+     const insideSeal=roundedPath(w-.20,1.03,.095);insideSeal.holes.push(new THREE.Path(roundedPath(w-.27,.96,.08).getPoints(12)));const gasket=sideShape(p,sign,insideSeal,m.rubber,inner-.013,2.19,z);gasket.rotation.y+=Math.PI;gasket.name='Interior door window seal';
      const seal=roundedPath(w-.20,1.03,.095);seal.holes.push(new THREE.Path(roundedPath(w-.27,.96,.08).getPoints(12)));
      sideShape(p,sign,seal,m.rubber,outer-.006,2.19,z);
      sideShape(p,sign,roundedPath(w-.27,.96,.08),m.glass,inner,2.19,z);
@@ -76,6 +77,9 @@ export function createBR481(){
     const seal=roundedPath(o.w-.06,1.12,.12);seal.holes.push(new THREE.Path(roundedPath(o.w-.17,1.01,.087).getPoints(12)));
     sideShape(p,sign,seal,m.rubber,outer+.001,2.30,o.z);
     sideShape(p,sign,roundedPath(o.w-.17,1.01,.087),m.glass,inner,2.30,o.z);
+    const lining=roundedPath(o.w,1.38,.025);lining.holes.push(new THREE.Path(roundedPath(o.w-.17,1.01,.087).getPoints(12)));
+    const surround=sideShape(p,sign,lining,m.wall,inner-.018,2.30,o.z);surround.rotation.y+=Math.PI;surround.name='Interior window surround';
+    const sill=box(p,.12,.038,o.w-.12,m.wall,sign*1.49,1.755,o.z,.014);sill.name='Interior window sill';
    }
    edge=r;
   }
@@ -105,7 +109,7 @@ export function createBR481(){
    face(outline,m.yellow,0,[mask]);face(mask,m.black,.008,[upperGlass]);face(upperGlass,m.wind,.014).name='BR481 upper windscreen';
    for(const x of [-1.12,1.12]){
     cylinder(front,.116,.116,.025,m.black,x,2.01,profile(x,2.01)+.026,'z');
-    cylinder(front,.086,.086,.032,m.lamp,x,2.01,profile(x,2.01)+.042,'z');
+    const lamp=cylinder(front,.086,.086,.032,m.lamp,x,2.01,profile(x,2.01)+.042,'z');lamp.name='Main cab lamp';
    }
   }else{
    // BR 482 has a small auxiliary cab rather than the full driver's windscreen.
@@ -115,7 +119,7 @@ export function createBR481(){
    face(endOutline,m.yellow,0,[seal]).name='BR482 end skin';face(seal,m.rubber,.008,[aux]);face(aux,m.wind,.014).name='BR482 auxiliary window';
    for(const x of [-1.17,1.17]){
     cylinder(front,.105,.105,.025,m.black,x,1.87,profile(x,1.87)+.023,'z');
-    cylinder(front,.066,.066,.028,m.tail,x,1.87,profile(x,1.87)+.039,'z');
+    const lamp=cylinder(front,.066,.066,.028,m.tail,x,1.87,profile(x,1.87)+.039,'z');lamp.name='Auxiliary cab lamp';
    }
    for(const x of [-.79,.79]){
     const trim=box(front,.018,1.16,.014,m.rubber,x,2.35,profile(x,2.35)+.013,.003);trim.rotation.y=Math.atan(.30*x*x*x/Math.pow(1.50,4));
@@ -140,8 +144,13 @@ export function createBR481(){
   if(main)box(front,1.10,.17,.025,m.screen,0,2.99,profile(0,2.99)+.028,.02);
   // Procedural destination display, original text, no copied photo or logos.
   const canvas=document.createElement('canvas');canvas.width=512;canvas.height=96;const ctx=canvas.getContext('2d');ctx.fillStyle='#111b1b';ctx.fillRect(0,0,512,96);ctx.font='bold 64px sans-serif';ctx.fillStyle='#ffb43e';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('S5  Westkreuz',256,50);const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
-  if(main)add(front,new THREE.PlaneGeometry(1.02,.15),new THREE.MeshBasicMaterial({map:tex}),0,2.99,profile(0,2.99)+.046);else tex.dispose();
-  if(main){bar(front,[0,1.88,profile(0,1.88)+.055],[-.72,2.45,profile(-.72,2.45)+.055],.014,m.rubber);bar(front,[-.72,2.09,profile(-.72,2.09)+.055],[-.72,2.76,profile(-.72,2.76)+.055],.010,m.rubber)}
+  if(main){const display=add(front,new THREE.PlaneGeometry(1.02,.15),new THREE.MeshBasicMaterial({map:tex}),0,2.99,profile(0,2.99)+.046);display.name='Destination display'}else tex.dispose();
+  if(main){
+   const pivot=[-.20,2.34,profile(-.20,2.34)+.046],tip=[-.77,2.66,profile(-.77,2.66)+.046];
+   bar(front,pivot,tip,.014,m.rubber).name='Windscreen wiper arm';
+   const blade=[[-.80,2.42],[-.77,2.66],[-.74,2.90]];
+   for(let i=1;i<blade.length;i++){const a=blade[i-1],b=blade[i];bar(front,[...a,profile(...a)+.045],[...b,profile(...b)+.045],.010,m.rubber).name='Windscreen wiper blade'}
+  }
   box(front,2.55,.18,.38,m.frame,0,.85,.39,.07);
   // Interior built into the same vehicle, not a separate fake background.
   const inside=new THREE.Group();inside.name=main?'BR481 driver cab':'BR482 auxiliary station';front.add(inside);
@@ -315,7 +324,7 @@ export function createBR481(){
  box(root,1.44,.07,.86,m.wall,0,3.04,0,.012);
  for(let i=0;i<11;i++){const z=-.32+i*.064;box(root,1.76,.10,.055,m.rubber,0,3.10,z,.018);for(const x of [-.85,.85])box(root,.10,2.0,.055,m.rubber,x,2.10,z,.018)}
  for(const dir of [-1,1])box(root,.34,.23,.38,m.frame,0,.60,dir*18.21,.04);
- root.userData={...BR481_DIMENSIONS,prototype:true,exteriorRevision:3,interiorRevision:4,finish,source:'S-Bahn Berlin official fleet specifications; independently estimated details'};
+ root.userData={...BR481_DIMENSIONS,prototype:true,exteriorRevision:4,interiorRevision:5,finish,source:'S-Bahn Berlin official fleet specifications; independently estimated details'};
  return root;
 }
 
@@ -330,7 +339,20 @@ export function createConsist(cars=2,template=createBR481()){
   const u=new THREE.Group();u.name='Viertelzug';u.userData={quarter:true,reversed};
   // Clone object transforms only; reuse geometry, textures and material finish.
   for(const child of template.children)u.add(child.clone(true));
-  u.position.z=z;u.rotation.y=reversed?Math.PI:0;root.add(u);return u;
+  u.position.z=z;u.rotation.y=reversed?Math.PI:0;
+  u.traverse(o=>{
+   if(o.name==='Main cab lamp'||o.name==='Auxiliary cab lamp'){
+    const main=o.name==='Main cab lamp';
+    o.material=o.material.clone();
+    const mode=main?(reversed?'tail':'head'):(cars===4?'off':'tail');
+    o.userData.lampMode=mode;
+    o.material.color.setHex(mode==='head'?0xfff1d4:mode==='tail'?0x9d1618:0x432829);
+    o.material.emissive.setHex(mode==='head'?0xffe6bc:mode==='tail'?0xc11920:0x000000);
+    o.material.emissiveIntensity=mode==='head'?1.7:mode==='tail'?.75:0;
+   }
+   if(reversed&&o.name==='Destination display'){o.material=o.material.clone();o.material.map=null;o.material.color.setHex(0x111b1b);}
+  });
+  root.add(u);return u;
  }
  if(cars===2)unit(0,false);
  else{
