@@ -1,0 +1,52 @@
+/* Berlin Mobil: original simulator HUD layout, independent from other games. */
+:root{--ui:#101920e8;--edge:#8497a34d;--ink:#eef3f6;--muted:#a9bac6;--accent:#ebc35c;--safe-bottom:max(12px,env(safe-area-inset-bottom));--safe-top:max(12px,env(safe-area-inset-top))}
+#hud{position:fixed;inset:0;background:none;margin:0;padding:0;border:0;border-radius:0;pointer-events:none;text-shadow:none;color:var(--ink);z-index:2}
+#objective,#instrument,#driveControls,#gameToolbar,#more{background:var(--ui);border:1px solid var(--edge);border-radius:11px;box-shadow:0 6px 20px #0003}
+#objective{position:absolute;top:var(--safe-top);left:max(12px,env(safe-area-inset-left));width:min(330px,52vw);padding:12px 15px}
+.hud-kicker{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:10px;font-weight:750;letter-spacing:.13em;text-transform:uppercase}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#79cba6}
+#modeStatus{font-size:11px;color:var(--muted)}
+#distance{font-size:clamp(14px,2.1vw,20px);font-weight:760;margin:6px 0 2px}
+#station,#people,#notice,#careerHUD{font-size:11px;color:var(--muted);line-height:1.35}
+#notice{margin-top:5px;color:#e5ca86;overflow-wrap:anywhere}
+#mission{font-size:12px;color:#f2d47f}
+#careerHUD{max-width:none!important;color:var(--muted)!important}
+#routeStrip{height:3px;background:#a4b8c344;position:relative;margin:12px 4px 8px;border-radius:4px}
+#routeStrip i{position:absolute;top:-3px;width:8px;height:8px;border:1px solid #e8eef0;background:#344751;border-radius:50%;transform:translateX(-50%)}
+#routeFill{height:100%;width:0;background:var(--accent);border-radius:4px}
+#instrument{position:absolute;bottom:var(--safe-bottom);right:max(12px,env(safe-area-inset-right));width:244px;padding:8px 10px 9px}
+#driveState{font-size:10px;text-align:center;letter-spacing:.12em;color:var(--accent);font-weight:700}
+.instrument-main{display:flex;align-items:center;justify-content:center;gap:4px}
+#speedDial{width:150px;aspect-ratio:1;position:relative;flex:none}
+#speedDial svg{width:100%;height:100%;display:block;overflow:visible}
+.dial-base,#dialArc{fill:none;stroke-width:7;stroke-linecap:round}.dial-base{stroke:#5a6e7c77}#dialArc{stroke:var(--accent)}#dialNeedle{stroke:#e6edf2;stroke-width:2;stroke-linecap:round}
+.speed-read{position:absolute;inset:51% 0 auto;display:grid;justify-items:center;line-height:1;background:transparent}
+#speed{font-size:32px;font-weight:750;font-variant-numeric:tabular-nums;letter-spacing:-.06em}
+.speed-read small{font-size:10px;color:var(--muted);margin-top:3px}.dial-zero,#dialMax{position:absolute;bottom:12%;font-size:10px;color:var(--muted)}.dial-zero{left:16%}#dialMax{right:13%}
+.meter{display:grid;justify-items:center;gap:5px;width:31px;flex:none}.meter span{font-size:8px;color:var(--muted);letter-spacing:.02em}.meter strong{font-size:11px;font-variant-numeric:tabular-nums}
+.meter-track{width:8px;height:66px;background:#71859444;border-radius:3px;display:flex;align-items:end;overflow:hidden}.meter-track b{height:0;width:100%;background:#79cba6;border-radius:3px}#brakeFill{background:#e5a56b}
+.instrument-footer{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:10px;color:var(--muted)}
+#limit{display:inline-grid;place-items:center;min-width:31px;height:31px;padding:0 3px;border:2px solid #b8c5cc;border-radius:50%;color:var(--ink);font-weight:750;font-size:12px}
+#panel{position:fixed;inset:0;background:none;border:0;padding:0;max-width:none!important;width:auto!important;pointer-events:none;z-index:4}
+#gameToolbar,#driveControls,#more{pointer-events:auto}
+#gameToolbar{position:absolute;top:var(--safe-top);right:max(12px,env(safe-area-inset-right));display:flex;gap:4px;padding:5px}
+#panel button,#panel select,#panel input:not([type=range]){background:#273741;color:var(--ink);border:1px solid #667b885c;border-radius:6px;min-height:40px;padding:8px 10px;font:inherit}
+#panel button:hover{background:#3a4d5a}#panel button:active{background:#52636d}#panel button:disabled{opacity:.42}
+#panel kbd{font:10px system-ui;color:var(--muted);margin-left:3px;white-space:nowrap}
+#driveControls{position:absolute;left:max(12px,env(safe-area-inset-left));bottom:var(--safe-bottom);width:min(560px,calc(100vw - 280px));padding:8px 10px}
+#driveControls .row{margin:4px 0;gap:5px}#driveControls .control-head{justify-content:space-between}
+#controlHint{font-size:10px;color:var(--muted)}.lever-row{display:grid!important;grid-template-columns:42px minmax(74px,1fr) 42px auto auto;grid-template-rows:auto auto;align-items:center}
+.lever-label{grid-column:2;grid-row:1;display:flex;justify-content:space-between;font-size:10px;color:var(--muted)}
+#lever{grid-column:2;grid-row:2;width:100%;min-width:0;margin:0;accent-color:var(--accent);height:34px}
+#brakeDown{grid-column:1;grid-row:2}#powerUp{grid-column:3;grid-row:2}#neutral{grid-column:4;grid-row:2}#park{grid-column:5;grid-row:2;font-weight:650}#emergency{color:#ffd9d4!important;border-color:#ab514e!important;background:#653536!important}
+#more{position:absolute;top:calc(var(--safe-top) + 60px);right:max(12px,env(safe-area-inset-right));width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 130px);overflow:auto;padding:16px;z-index:5}
+.settings-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--edge);padding-bottom:8px}.settings-head h2{margin:0;font-size:17px}
+#more .row{border-bottom:1px solid #8497a329;padding:8px 0;gap:6px}#more label{font-size:12px;color:var(--muted)}#more small{color:var(--muted);line-height:1.5}#more p{font-size:12px}
+body.compact #hud,body.compact #driveControls{display:none!important}body.compact #gameToolbar{opacity:.86}
+body.walking #instrument,body.auto-service #driveControls:not(:has(#walkPad:not([hidden]))){display:none}
+body.walking #driveControls{width:auto;max-width:calc(100vw - 24px)}body.walking #controlHint{display:none}
+#error{z-index:10}#pauseDialog{z-index:20}
+@media(pointer:coarse){#panel button{min-height:44px}#panel kbd{display:none}}
+@media(max-width:780px){#objective{width:min(285px,48vw);padding:9px 10px}#gameToolbar{max-width:47vw;flex-wrap:wrap;justify-content:flex-end}#gameToolbar button{padding:6px;min-height:36px;font-size:12px}#gameToolbar kbd{display:none}#instrument{width:190px;padding:6px}#speedDial{width:113px}#speed{font-size:25px}.meter-track{height:44px}.meter{width:27px}.meter span{font-size:7px}#driveControls{width:calc(100vw - 220px);padding:6px}#panel #driveControls button{font-size:12px;padding:6px}}
+@media(max-width:530px){#objective{width:55vw}#gameToolbar{max-width:38vw}#instrument{bottom:calc(var(--safe-bottom) + 156px);width:153px}#speedDial{width:91px}#speed{font-size:22px}.meter{width:22px}.meter span{font-size:6px}.meter-track{height:36px}#doorState{display:none}#driveControls{width:calc(100vw - 24px)}#controlHint{display:none}body.walking #instrument{display:none}}
+@media(max-height:500px) and (min-width:531px){#objective{padding:6px 9px;width:250px}#people,#careerHUD{display:none}#instrument{width:170px}#speedDial{width:100px}#speed{font-size:23px}.meter-track{height:40px}#driveControls{width:calc(100vw - 210px)}#panel #driveControls button{min-height:33px;padding:5px 8px}#more{max-height:calc(100dvh - 76px);top:54px}}
