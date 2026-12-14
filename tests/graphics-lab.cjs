@@ -15,4 +15,15 @@ assert.equal(half.cars,4);assert.equal(half.units,2);assert.deepEqual(half.order
 await p.locator('[data-pose=middle]').click();assert.equal(await p.evaluate(()=>br481Studio.activePose),'middle');
 if(name==='chromium'){await p.locator('canvas').screenshot({path:'artifacts/graphics/br481-half-middle.png'});await p.locator('[data-pose=overview]').click();await p.locator('canvas').screenshot({path:'artifacts/graphics/br481-half-overview.png'})}
 await p.locator('#consist').selectOption('2');assert.equal(await p.evaluate(()=>br481Studio.cars),2);assert.equal(await p.locator('#middlePose').isHidden(),true);assert(Math.abs(await p.evaluate(()=>br481Studio.size[2])-36.8)<.2);
+if(name==='chromium'){
+const previousViewport=p.viewportSize();await p.setViewportSize({width:390,height:650});await p.reload();await p.waitForFunction(()=>window.br481Studio?.ready);
+assert.equal(await p.locator('#panelBody').isHidden(),true);
+await p.locator('#consist').selectOption('4');
+const framed=await p.evaluate(()=>br481Studio.framing);assert(framed.xMax<.95&&framed.yMax<.95&&framed.allInDepth,JSON.stringify(framed));
+const bar=await p.locator('#controlsPanel').boundingBox();assert(bar.height<90,'Collapsed panel must not cover the train');
+await p.locator('#panelToggle').click();assert.equal(await p.locator('#panelBody').isVisible(),true);await p.locator('[data-pose=front]').click();assert.equal(await p.locator('#panelBody').isHidden(),true);
+await p.locator('#panelToggle').click();await p.locator('[data-pose=overview]').click();
+await p.locator('canvas').screenshot({path:'artifacts/graphics/br481-mobile-half.png'});
+await p.setViewportSize(previousViewport);
+}
 assert.deepEqual(errs,[]);assert.deepEqual(shaderErrors,[]);console.log(name,'BR481 reconstructed geometry, material finish, pixel comparison and cameras passed',br);}finally{await b.close()}}})().catch(e=>{console.error(e);process.exitCode=1});
