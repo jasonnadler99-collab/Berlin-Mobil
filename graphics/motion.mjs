@@ -8,11 +8,11 @@ export function pointAt(path,d){
  d=clamp(d,0,path.length);let lo=0,hi=path.dist.length-1;
  while(hi-lo>1){const m=(lo+hi)>>1;if(path.dist[m]<=d)lo=m;else hi=m}
  const a=path.points[lo],b=path.points[hi],t=(d-path.dist[lo])/Math.max(1e-8,path.dist[hi]-path.dist[lo]);
- return {x:a[0]+(b[0]-a[0])*t,z:a[1]+(b[1]-a[1])*t};
+ return {x:a[0]+(b[0]-a[0])*t,z:a[1]+(b[1]-a[1])*t,y:(a[2]||0)+((b[2]||0)-(a[2]||0))*t};
 }
 export function chord(path,d,half=1){
  const a=pointAt(path,d-half),b=pointAt(path,d+half);
- return {x:(a.x+b.x)/2,z:(a.z+b.z)/2,yaw:Math.atan2(b.x-a.x,b.z-a.z),length:Math.hypot(b.x-a.x,b.z-a.z)};
+ return {x:(a.x+b.x)/2,z:(a.z+b.z)/2,y:(a.y+b.y)/2,pitch:-Math.atan2(b.y-a.y,Math.hypot(b.x-a.x,b.z-a.z)),yaw:Math.atan2(b.x-a.x,b.z-a.z),length:Math.hypot(b.x-a.x,b.z-a.z)};
 }
 // Solve arc span for a fixed physical pivot spacing rather than stretching the wagon in a bend.
 // On unusably tight geometry the error is surfaced and the best finite fit is returned.
