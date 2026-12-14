@@ -77,12 +77,21 @@ export function createFlexity(variant='F8Z'){
   const partition=hole(rect(2.24,2.22,.025),1.42,.96,.04,0,.38);const bulk=add(g,new THREE.ShapeGeometry(partition,12),m.wall,0,1.48,-1.62,'Cab partition');bulk.material.side=THREE.DoubleSide;
   add(g,new THREE.ShapeGeometry(rect(1.42,.96,.04),12),m.glass,0,1.86,-1.62,'Cab partition glazing');
   box(g,1.95,.16,.60,m.frame,0,1.02,-.52,.06);
-  const panel=new THREE.Group();panel.position.set(0,1.23,-.27);panel.rotation.x=-.45;g.add(panel);
+  for(const s of [-1,1])box(g,.42,.18,.70,m.frame,s*.74,1.02,-.88,.065,'Cab side console');
+  box(g,.75,.68,.44,m.frame,0,.68,-.42,.045,'Cab desk pedestal');
+  const panel=new THREE.Group();panel.name='Inclined driver instrument panel';panel.position.set(0,1.23,-.27);panel.rotation.x=-.45;g.add(panel);
   box(panel,1.91,.37,.09,m.black,0,0,0,.03);
-  for(const x of [-.61,.26]){box(panel,.49,.28,.05,m.frame,x,0,-.061,.012);const o=sign(panel,x<0?'KAMERA':'0 km/h',.43,.21,x,0,-.093,Math.PI);o.name='Cab screen'}
+  for(const x of [-.61,.26]){
+   box(panel,.49,.28,.05,m.frame,x,0,-.061,.012);
+   const cv=document.createElement('canvas');cv.width=480;cv.height=240;const ctx=cv.getContext('2d');ctx.fillStyle='#192832';ctx.fillRect(0,0,480,240);ctx.fillStyle='#c1d9e3';ctx.font='20px sans-serif';ctx.fillText(x<0?'Fahrzeugübersicht':'Geschwindigkeit',18,29);
+   if(x<0){for(let i=0;i<5;i++){ctx.fillStyle='#405b67';ctx.fillRect(18+i*90,80,76,45)}ctx.fillStyle='#a1c8b0';ctx.fillText('Fahrzeugstatus',18,169)}else{ctx.strokeStyle='#c1d9e3';ctx.lineWidth=7;ctx.beginPath();ctx.arc(240,166,83,Math.PI,0);ctx.stroke();ctx.font='58px sans-serif';ctx.fillText('0',222,151);ctx.font='21px sans-serif';ctx.fillText('km/h',217,182)}
+   const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;const o=add(panel,new THREE.PlaneGeometry(.43,.21),new THREE.MeshBasicMaterial({map:tex}),x,0,-.093,'Cab screen');o.rotation.y=Math.PI
+  }
   for(const x of [-.31,-.15,.59,.75])for(const y of [-.08,.06])cyl(panel,.025,.024,y>0?m.green:m.steel,x,y,-.066,'z');
   bar(g,[-.48,1.10,-.62],[-.48,1.30,-.71],.024,m.steel);box(g,.09,.07,.08,m.black,-.48,1.30,-.71,.02,'Driving controller');
-  cyl(g,.19,.32,m.frame,0,.60,-1.04);box(g,.47,.12,.43,fabric,0,.82,-1.04,.05);box(g,.47,.59,.13,fabric,0,1.15,-1.24,.05);
+  box(g,.25,.19,.32,m.black,-.75,1.13,-.82,.035,'Controller base');
+  box(g,.07,.29,.05,m.black,.98,1.89,-1.20,.025,'Cab communication handset');
+  cyl(g,.19,.32,m.frame,0,.60,-1.04);box(g,.47,.12,.43,fabric,0,.82,-1.04,.05);box(g,.47,.59,.13,fabric,0,1.15,-1.24,.05);box(g,.30,.15,.11,fabric,0,1.50,-1.24,.035,'Driver headrest');for(const s of [-1,1]){box(g,.07,.13,.31,m.black,s*.27,.99,-1.03,.024);box(g,.055,.20,.07,m.frame,s*.27,.90,-1.19,.015)}
   box(g,1.95,.045,1.02,m.wall,0,2.69,-1.17,.02);
  }
  function door(p,s,z){
@@ -105,6 +114,7 @@ export function createFlexity(variant='F8Z'){
    const request=new THREE.Group();request.name=k===-s?'Interior door request':'Passenger stop request';request.position.set(s*.79,1.31,zz);d.add(request);
    box(request,.075,.16,.11,m.green,0,0,0,.014);
    box(request,.019,.082,.07,m.pole,-s*.045,0,0,.008);
+   decal(request,k===-s?'TÜR':'STOP',.065,.032,-s*.056,.054,0,-s*Math.PI/2,'#192529');
   }
   for(const k of [-1,1]){
    box(d,.085,2.27,.23,m.frame,s*1.12,1.50,k*.80,.022,'Dark entrance pillar');
@@ -114,6 +124,8 @@ export function createFlexity(variant='F8Z'){
   box(alarm,.04,.16,.12,m.red,0,0,0,.012);
   for(const k of [-1,1])bar(alarm,[-s*.03,-.065,k*.045],[-s*.052,-.125,k*.045],.010,m.red);
   bar(alarm,[-s*.052,-.125,-.045],[-s*.052,-.125,.045],.010,m.red);
+  decal(alarm,'Alarm',.10,.041,-s*.025,.034,0,-s*Math.PI/2,'#fff5ed');
+  const speaker=new THREE.Group();speaker.name='Passenger communication panel';speaker.position.set(s*1.065,1.84,-s*.80);d.add(speaker);box(speaker,.025,.15,.11,m.wall,0,0,0,.012);for(let i=0;i<5;i++)box(speaker,.006,.007,.075,m.black,-s*.017,.046-i*.016,0,.002);
   box(d,.033,.20,.12,m.red,s*1.065,2.10,s*.80,.012,'Emergency release placeholder');
   box(d,.008,.13,.08,m.wall,s*1.043,2.10,s*.80,.004);
   box(d,.19,.035,1.30,m.steel,s*1.095,.295,0,.006,'Low-floor threshold');
@@ -149,10 +161,10 @@ export function createFlexity(variant='F8Z'){
    if(rangesForSeats.length===1){const [lo,hi]=rangesForSeats[0];for(let j=0;j<rows;j++)seatZ.push(lo+(j+.5)*(hi-lo)/rows)}
    else seatZ=rangesForSeats.map(([lo,hi])=>(lo+hi)/2);
    for(const [j,z] of seatZ.entries())for(const x of [.53,.94]){
-    const q=new THREE.Group();q.name='Passenger seat';q.position.set(s*x,0,z);q.rotation.y=j%2?Math.PI:0;p.add(q);
+    const q=new THREE.Group();q.name='Passenger seat';const folding=index===1&&j===0;q.position.set(folding?s*1.01:s*x,0,folding?z+(x===.53?-.23:.23):z);q.rotation.y=folding?-s*Math.PI/2:j%2?Math.PI:0;p.add(q);if(folding){q.userData.folding=true;box(q,.31,.09,.09,m.steel,0,.64,-.20,.01,'Folding seat bracket')}
     const y=bogie?.93:.83;
     box(q,.39,.09,.40,fabric,0,y,0,.045);box(q,.39,.49,.11,fabric,0,y+.28,-.19,.04);
-    box(q,.40,.48,.045,m.frame,0,y+.28,-.25,.025);box(q,.34,.45,.34,m.wall,0,y-.26,0,.024);
+    box(q,.40,.48,.045,m.frame,0,y+.28,-.25,.025);if(!folding)box(q,.34,.45,.34,m.wall,0,y-.26,0,.024);
     for(const x of [-.14,.14])bar(q,[x,y+.46,-.17],[x,y+.60,-.17],.020,m.pole);bar(q,[-.14,y+.60,-.17],[.14,y+.60,-.17],.020,m.pole);
    }
    bar(p,[s*.81,2.43,a+.14],[s*.81,2.43,saloonEnd-.14],.018,m.pole);
@@ -173,7 +185,12 @@ export function createFlexity(variant='F8Z'){
   }
   if(end)cab(p,b,tail);
   if(!end||!tail)sign(p,'M10 Hauptbahnhof',.83,.14,0,2.46,a+.31);
-  if(hasDoors&&!end){box(p,.74,.008,.80,m.floor,0,.36,dz,.001,'Accessible area');}
+  if(hasDoors&&!end){
+   for(const s of [-1,1]){const marker=decal(p,s===1?'♿':'♧',.49,.47,s*.61,.361,dz+.05,0,'#e7c228');marker.rotation.x=-Math.PI/2;marker.name='Accessible floor marking';decal(p,s===1?'Rollstuhl':'Kinderwagen',.54,.12,s*1.203,.82,dz+.88,s*Math.PI/2);}
+   for(const s of [-1,1])box(p,.045,.30,.38,m.glass,s*1.05,1.68,dz+.88,.014,'Vestibule screen');
+  }
+  if(index===1){const machine=new THREE.Group();machine.name='Ticket machine';machine.position.set(-1.04,1.33,.99);p.add(machine);box(machine,.24,.64,.36,m.pole,0,0,0,.035);box(machine,.018,.50,.30,m.wall,.128,0,0,.012);const screen=sign(machine,'Tickets',.23,.15,.142,.12,0,Math.PI/2);box(machine,.018,.06,.22,m.black,.145,-.20,0,.009);bar(machine,[-.06,-.32,0],[-.06,-.69,0],.025,m.steel);}
+  if(index%2===0&&!end){const monitor=sign(p,'M10  Hauptbahnhof',.73,.19,0,2.47,a+.47,0);monitor.name='Passenger information screen';}
  }
  let cursor=spec.length/2;const joints=[];
  for(let i=0;i<lengths.length;i++){const L=lengths[i];module(i,L,cursor-L/2);cursor-=L;if(i<lengths.length-1){joints.push(cursor-gap/2);cursor-=gap}}
@@ -191,5 +208,5 @@ export function createFlexity(variant='F8Z'){
  box(pan,1.50,.045,.13,m.black,0,4.90,-.25,.02,'Contact strip');
  for(const q of root.children.filter(o=>o.userData.module&&o.name!=='Suspended module')){const z=q.position.z;box(root,1.55,.20,1.75,m.white,0,3.34,z,.055,'Roof HVAC');for(let j=0;j<9;j++)box(root,.98,.014,.025,m.frame,0,3.447,z-.68+j*.17);for(const s of [-1,1])box(root,.025,.085,1.31,m.frame,s*.78,3.34,z,.006,'Roof ventilation grille')}
  for(const s of [-1,1])bar(pan,[s*.49,3.33,-.43],[s*.49,3.33,.43],.022,m.steel);
- root.userData={variant,spec,finish,revision:3,prototype:true};root.updateMatrixWorld(true);return root;
+ root.userData={variant,spec,finish,revision:4,prototype:true};root.updateMatrixWorld(true);return root;
 }
