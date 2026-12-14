@@ -29,23 +29,35 @@ export function createFlexity(variant='F8Z'){
  const cross=[[-1.2,2.77],[-1.16,2.97],[-1.02,3.12],[-.65,3.22],[0,3.24],[.65,3.22],[1.02,3.12],[1.16,2.97],[1.2,2.77]];
  function cab(p,end,tail){
   const g=new THREE.Group();g.name='Flexity driver cab';g.position.z=end;p.add(g);
-  const profile=(x,y)=>-.11*(x/1.2)**2-.13*Math.max(0,y-1.10);
-  function face(shape,mat,x,y,d,name){const geo=new THREE.ShapeGeometry(shape,14),a=geo.attributes.position;for(let i=0;i<a.count;i++){const xx=a.getX(i)+x,yy=a.getY(i)+y;a.setXYZ(i,xx,yy,profile(xx,yy)+d)}geo.computeVertexNormals();return add(g,geo,mat,0,0,0,name)}
-  face(hole(rect(2.36,2.48,.18),2.13,1.71,.12,0,.26),m.yellow,0,1.61,0,'Cab composite surround');
-  face(hole(rect(2.13,1.71,.12),1.96,1.40,.07,0,.01),m.black,0,1.87,.012,'Black front mask');
-  face(rect(1.96,1.40,.07),m.wind,0,1.88,.018,'Panoramic windscreen');
-  face(rect(2.23,.20,.05),m.black,0,1.02,.024,'Headlamp band');
+  const profile=(x,y)=>-.19*(x/1.2)**2-.085*Math.max(0,y-1.10)-.09*Math.max(0,1.10-y);
+  function face(shape,mat,x,y,d,name){
+   const flat=new THREE.ShapeGeometry(shape,14),a=flat.attributes.position,idx=flat.index,v=[],normals=[];
+   const at=i=>[a.getX(i)+x,a.getY(i)+y],mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
+   const push=([xx,yy])=>{v.push(xx,yy,profile(xx,yy)+d);normals.push(...new THREE.Vector3(.38*xx/(1.2**2),yy>1.10?.085:-.09,1).normalize().toArray())};
+   function split(a,b,c,n){if(!n){push(a);push(b);push(c);return}const ab=mid(a,b),bc=mid(b,c),ca=mid(c,a);split(a,ab,ca,n-1);split(ab,b,bc,n-1);split(ca,bc,c,n-1);split(ab,bc,ca,n-1)}
+   for(let i=0;i<idx.count;i+=3)split(at(idx.getX(i)),at(idx.getX(i+1)),at(idx.getX(i+2)),2);
+   flat.dispose();const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(v,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));return add(g,geo,mat,0,0,0,name)
+  }
+  // Broad continuous black glass and light strip, distinct yellow apron and white cap.
+  face(hole(rect(2.36,2.43,.13),2.20,1.73,.08,0,.30),m.yellow,0,1.595,0,'Cab composite surround');
+  face(hole(rect(2.20,1.73,.08),2.07,1.43,.055,0,.055),m.black,0,1.895,.012,'Black front mask');
+  face(rect(2.07,1.43,.055),m.wind,0,1.95,.018,'Panoramic windscreen');
+  face(rect(2.25,.18,.035),m.black,0,1.035,.024,'Headlamp band');
+  const cap=new THREE.Shape([new THREE.Vector2(-1.18,2.75),new THREE.Vector2(-1.13,2.96),new THREE.Vector2(-.96,3.10),new THREE.Vector2(-.65,3.18),new THREE.Vector2(.65,3.18),new THREE.Vector2(.96,3.10),new THREE.Vector2(1.13,2.96),new THREE.Vector2(1.18,2.75)]);
+  face(cap,m.white,0,0,.012,'White front roof cap');
   for(const s of [-1,1]){
-   for(let j=0;j<3;j++){const x=s*(.73+j*.135);face(rect(.088,.064,.022),tail?m.tail:m.head,x,1.025,.032,'End lamp')}
+   face(rect(.69,.13,.025),m.steel,s*.72,1.035,.028,'Lamp cluster surround');
+   for(let j=0;j<4;j++){const x=s*(.48+j*.145);face(rect(.108,.083,.032),tail&&j>=2?m.tail:m.head,x,1.035,.036,'End lamp')}
    const yy=[.39,1.1,1.8,2.4,2.77];
    skin(g,yy.map(y=>[s*1.196,y,-.55]),yy.map(y=>[s*1.17,y,profile(s*1.17,y)]),shell,'Cab side blend');
    bar(g,[s*1.13,2.45,-.20],[s*1.185,2.53,-.13],.023,m.black);
-   box(g,.08,.23,.09,m.black,s*1.15,2.41,-.09,.025,'Exterior mirror');
+   box(g,.09,.31,.12,m.black,s*1.15,2.42,-.09,.035,'Exterior mirror');
   }
   skin(g,cross.map(([x,y])=>[x,y,-.55]),cross.map(([x,y])=>[x*.98,y-.07,profile(x*.98,y-.07)]),roof,'White roof brow');
-  face(rect(2.28,.32,.11),m.yellow,0,.59,.010,'Coupler service cover');
-  face(rect(1.35,.025,.004),m.rubber,0,.60,.024,'Service cover seam');
-  const dest=sign(g,tail?'M10':'M10  Hauptbahnhof',1.64,.15,0,2.49,profile(0,2.49)+.050);dest.rotation.x=.13;dest.name='Destination display';
+  face(rect(2.28,.54,.11),m.yellow,0,.66,.010,'Coupler service cover');
+  face(hole(rect(1.84,.46,.075),1.81,.43,.065),m.rubber,0,.67,.023,'Service cover seam');
+  for(const s of [-1,1])face(rect(.17,.032,.006),m.tail,s*.85,.48,.023,'Lower reflector');
+  const dest=sign(g,tail?'M10':'M10  Hauptbahnhof',1.82,.18,0,2.59,profile(0,2.59)+.050);dest.rotation.x=.13;dest.name='Destination display';
   bar(g,[.04,1.20,profile(.04,1.20)+.038],[.56,2.13,profile(.56,2.13)+.038],.011,m.black);
   bar(g,[.56,1.65,profile(.56,1.65)+.04],[.56,2.23,profile(.56,2.23)+.04],.009,m.black);
   const partition=hole(rect(2.24,2.22,.025),1.42,.96,.04,0,.38);const bulk=add(g,new THREE.ShapeGeometry(partition,12),m.wall,0,1.48,-1.62,'Cab partition');bulk.material.side=THREE.DoubleSide;
@@ -57,7 +69,7 @@ export function createFlexity(variant='F8Z'){
   for(const x of [-.31,-.15,.59,.75])for(const y of [-.08,.06])cyl(panel,.025,.024,y>0?m.green:m.steel,x,y,-.066,'z');
   bar(g,[-.48,1.10,-.62],[-.48,1.30,-.71],.024,m.steel);box(g,.09,.07,.08,m.black,-.48,1.30,-.71,.02,'Driving controller');
   cyl(g,.19,.32,m.frame,0,.60,-1.04);box(g,.47,.12,.43,fabric,0,.82,-1.04,.05);box(g,.47,.59,.13,fabric,0,1.15,-1.24,.05);
-  box(g,1.95,.045,1.35,m.wall,0,2.69,-1.12,.02);
+  box(g,1.95,.045,1.02,m.wall,0,2.69,-1.17,.02);
  }
  function door(p,s,z){
   const d=new THREE.Group();d.name='Passenger doorway';d.position.z=z;d.userData.side=s;p.add(d);
@@ -68,25 +80,42 @@ export function createFlexity(variant='F8Z'){
    side(d,s,rect(w-.16,1.63,.085),m.glass,1.177,1.375,localZ,false,'Door glazing');
   }
   box(d,.02,2.02,.02,m.rubber,s*1.195,1.305,0);
-  // Controls are visual approximations from interior references, not operational.
-  const ext=cyl(d,.035,.02,m.green,s*1.186,1.31,-s*.59,'x');ext.name='Exterior door request';
-  const housing=box(d,.046,.15,.11,m.green,s*.80,1.29,-s*.79,.014,'Interior door request');box(d,.015,.07,.075,m.pole,s*.77,1.29,-s*.79,.006);
-  for(const k of [-1,1])bar(d,[s*.83,.39,k*.78],[s*.83,2.63,k*.78],.021,m.pole);
-  const alarm=box(d,.034,.17,.12,m.red,s*1.12,2.16,-s*.79,.01,'Passenger alarm housing');box(d,.018,.048,.075,m.red,s*1.09,2.09,-s*.79,.006);
-  box(d,.035,.20,.12,m.wall,s*1.12,1.84,s*.79,.012,'Emergency release placeholder');
+  // Photograph-based passenger controls, physically separated from the cab.
+  // Local dimensions are approximate; no operational simulation.
+  const ext=cyl(d,.035,.02,m.green,s*1.20,1.31,-s*.59,'x');ext.name='Exterior door request';
+  for(const k of [-1,1]){
+   const zz=k*.78;
+   bar(d,[s*1.03,.39,zz],[s*.79,.58,zz],.025,m.steel);
+   bar(d,[s*.79,.58,zz],[s*.79,2.48,zz],.024,m.pole);
+   bar(d,[s*.79,2.48,zz],[s*.79,2.63,zz],.022,m.steel);
+   const request=new THREE.Group();request.name=k===-s?'Interior door request':'Passenger stop request';request.position.set(s*.79,1.31,zz);d.add(request);
+   box(request,.075,.16,.11,m.green,0,0,0,.014);
+   box(request,.019,.082,.07,m.pole,-s*.045,0,0,.008);
+  }
+  for(const k of [-1,1]){
+   box(d,.085,2.27,.23,m.frame,s*1.12,1.50,k*.80,.022,'Dark entrance pillar');
+   box(d,.026,.55,.09,m.steel,s*1.069,1.27,k*.80,.008);
+  }
+  const alarm=new THREE.Group();alarm.name='Passenger alarm housing';alarm.position.set(s*1.065,2.20,-s*.80);d.add(alarm);
+  box(alarm,.04,.16,.12,m.red,0,0,0,.012);
+  for(const k of [-1,1])bar(alarm,[-s*.03,-.065,k*.045],[-s*.052,-.125,k*.045],.010,m.red);
+  bar(alarm,[-s*.052,-.125,-.045],[-s*.052,-.125,.045],.010,m.red);
+  box(d,.033,.20,.12,m.red,s*1.065,2.10,s*.80,.012,'Emergency release placeholder');
+  box(d,.008,.13,.08,m.wall,s*1.043,2.10,s*.80,.004);
   box(d,.19,.035,1.30,m.steel,s*1.095,.295,0,.006,'Low-floor threshold');
  }
  function module(index,L,center){
   const end=index===0||index===lengths.length-1,tail=index===lengths.length-1,bogie=index%2===0,hasDoors=end||!bogie;
   const p=new THREE.Group();p.name=end?'Cab module':bogie?'Bogie module':'Suspended module';p.userData.module=true;p.userData.length=L;p.position.z=center;p.rotation.y=tail?Math.PI:0;root.add(p);
   const a=-L/2,b=L/2,wallEnd=end?b-.55:b,saloonEnd=end?b-1.62:b;
-  const dz=end?b-2.37:0;
+  const dz=end?b-2.78:0; // keep all entrance equipment behind cab partition
+  p.userData.saloonEnd=saloonEnd;
   box(p,2.30,.10,L,m.floor,0,.305,0,.012,'Low floor');
   for(const s of [-1,1]){
    const windows=[],ranges=hasDoors?[[a,dz-.65],[dz+.65,saloonEnd]]:[[a,saloonEnd]];
    for(const [lo,hi] of ranges){const span=hi-lo;if(span<.52)continue;const n=span>3.1?2:1,step=span/n;for(let j=0;j<n;j++)windows.push({z:lo+(j+.5)*step,w:step-.20,type:'window'})}
    if(hasDoors)windows.push({z:dz,w:1.30,type:'door'});
-   if(end)windows.push({z:b-1.16,w:.73,type:'driver'});
+   if(end)windows.push({z:b-1.05,w:.85,type:'driver'});
    windows.sort((a,b)=>a.z-b.z);
    const panel=(a,b,y0,y1,mat)=>{if(b-a>.001)box(p,.055,y1-y0,b-a,mat,s*1.172,(y0+y1)/2,(a+b)/2)};
    let edge=a;
@@ -108,7 +137,7 @@ export function createFlexity(variant='F8Z'){
     const y=bogie?.93:.83;
     box(q,.39,.09,.40,fabric,0,y,0,.045);box(q,.39,.49,.11,fabric,0,y+.28,-.19,.04);
     box(q,.40,.48,.045,m.frame,0,y+.28,-.25,.025);box(q,.34,.45,.34,m.wall,0,y-.26,0,.024);
-    bar(q,[-.13,y+.48,-.17],[.13,y+.48,-.17],.015,m.steel);
+    for(const x of [-.14,.14])bar(q,[x,y+.46,-.17],[x,y+.60,-.17],.020,m.pole);bar(q,[-.14,y+.60,-.17],[.14,y+.60,-.17],.020,m.pole);
    }
    bar(p,[s*.81,2.43,a+.14],[s*.81,2.43,saloonEnd-.14],.018,m.pole);
    for(let z=a+.45;z<saloonEnd-.2;z+=.90){
@@ -116,7 +145,8 @@ export function createFlexity(variant='F8Z'){
    }
   }
   box(p,2.16,.06,saloonEnd-a,m.wall,0,2.63,(a+saloonEnd)/2,.016);
-  box(p,.31,.023,saloonEnd-a-.08,m.light,0,2.585,(a+saloonEnd)/2,.008,'Central ceiling light');
+  box(p,.43,.023,saloonEnd-a-.08,m.light,0,2.585,(a+saloonEnd)/2,.008,'Central ceiling light');
+  for(const s of [-1,1])box(p,.32,.22,saloonEnd-a-.04,m.wall,s*.91,2.53,(a+saloonEnd)/2,.085,'Curved ceiling duct');
   const roofA=cross.map(([x,y])=>[x,y,a]),roofB=cross.map(([x,y])=>[x,y,wallEnd]);skin(p,roofA,roofB,roof,'Roof shell');
   if(bogie){
    const b=new THREE.Group();b.name='Low-floor bogie';p.add(b);box(b,1.85,.13,1.9,m.frame,0,.30,0,.035);
@@ -136,8 +166,7 @@ export function createFlexity(variant='F8Z'){
   box(g,1.86,.075,.74,m.floor,0,.3175,0,.012,'Articulation floor');
   const ring=add(g,new THREE.CylinderGeometry(.83,.83,.009,48),m.floor,0,.359,0,'Turntable floor');
   for(let i=0;i<12;i++){const zz=-.33+i*.06;for(const s of [-1,1])box(g,.085,2.41,.054,m.rubber,s*1.11,1.55,zz,.016);box(g,2.30,.085,.054,m.rubber,0,2.78,zz,.014)}
-  for(const s of [-1,1])box(g,.055,2.17,.71,m.wall,s*.98,1.47,0,.025,'Inner bellows lining');
-  box(g,1.95,.06,.71,m.wall,0,2.62,0,.015);
+  for(let j=0;j<10;j++){const zz=-.315+j*.07;for(const s of [-1,1])box(g,.055,2.10,.058,m.frame,s*.98,1.42,zz,.016,'Inner bellows rib');box(g,1.96,.07,.058,m.frame,0,2.55,zz,.012,'Inner bellows roof rib');for(const s of [-1,1])bar(g,[s*.98,2.46,zz],[s*.83,2.55,zz],.033,m.frame)}
  }
  // Single-arm pantograph is a static visual assembly, not a live electrical system.
  const pan=new THREE.Group();pan.name='Single-arm pantograph';pan.position.z=variant==='F8Z'?-5:0;root.add(pan);
@@ -145,5 +174,5 @@ export function createFlexity(variant='F8Z'){
  for(const s of [-1,1]){cyl(pan,.085,.14,m.rubber,s*.38,3.39,-.30);bar(pan,[s*.25,3.43,-.30],[s*.25,4.22,.36],.045,m.frame);bar(pan,[s*.25,4.22,.36],[s*.19,4.87,-.25],.035,m.steel)}
  box(pan,1.50,.045,.13,m.black,0,4.90,-.25,.02,'Contact strip');
  for(const z of [spec.length*.22,-spec.length*.22]){box(root,1.35,.19,1.75,m.white,0,3.30,z,.04,'Roof HVAC');for(let j=0;j<8;j++)box(root,.94,.014,.025,m.frame,0,3.402,z-.62+j*.17)}
- root.userData={variant,spec,finish,revision:1,prototype:true};root.updateMatrixWorld(true);return root;
+ root.userData={variant,spec,finish,revision:2,prototype:true};root.updateMatrixWorld(true);return root;
 }
