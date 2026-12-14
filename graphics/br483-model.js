@@ -71,6 +71,9 @@ export function createBR483Fleet(){
    box(q,.06,.105,.15,m.black,0,0,0,.026);const lens=cyl(q,.024,.012,m.glass,s*.036,-.006,.025,'x');lens.name='Exterior camera lens';
   }
  }
+ function lettering(p,text,w,h,x,y,z,rotation=0){
+  const c=document.createElement('canvas');c.width=1024;c.height=192;const g=c.getContext('2d');g.clearRect(0,0,1024,192);g.font='600 106px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#f0eee6';g.fillText(text,512,96);const map=new THREE.CanvasTexture(c);map.colorSpace=THREE.SRGBColorSpace;const o=add(p,new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}),x,y,z,'Vehicle lettering');o.rotation.y=rotation;return o
+ }
  function cabFront(p,tail){
   // Independently estimated sloped and softly curved composite nose.
   const g=new THREE.Group();g.name='Full driver cab';g.position.z=end;p.add(g);
@@ -127,7 +130,12 @@ export function createBR483Fleet(){
   box(g,2.73,.19,.68,m.blue,0,1.69,-.39,.075);
   const panel=new THREE.Group();panel.position.set(0,1.96,-.12);panel.rotation.x=-.48;g.add(panel);
   box(panel,2.60,.46,.085,m.blue,0,0,0,.035);
-  for(const x of [-.67,.20]){box(panel,.62,.34,.07,m.black,x,.015,-.07,.025);box(panel,.51,.24,.018,m.seatback,x,.015,-.113,.012)}
+  for(const [i,x] of [-.67,.20].entries()){
+   box(panel,.62,.34,.07,m.black,x,.015,-.07,.025);
+   const cv=document.createElement('canvas');cv.width=512;cv.height=256;const ctx=cv.getContext('2d');ctx.fillStyle='#182a35';ctx.fillRect(0,0,512,256);ctx.fillStyle='#c1d9e2';ctx.font='22px sans-serif';ctx.fillText(i?'Fahrzeugstatus':'Geschwindigkeit',20,32);
+   if(!i){ctx.strokeStyle='#c4e5e8';ctx.lineWidth=7;ctx.beginPath();ctx.arc(245,180,90,Math.PI,0);ctx.stroke();ctx.font='56px sans-serif';ctx.fillText('0',230,165);ctx.font='20px sans-serif';ctx.fillText('km/h',225,192)}else{for(let k=0;k<4;k++){ctx.fillStyle='#426b80';ctx.fillRect(22,52+k*42,468,32);ctx.fillStyle='#c2dfb6';ctx.fillText(['Türen','Bremse','Bordnetz','Diagnose'][k],34,75+k*42)}}
+   const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;const screen=add(panel,new THREE.PlaneGeometry(.51,.24),new THREE.MeshBasicMaterial({map:tex}),x,.015,-.118,'Driver display');screen.rotation.y=Math.PI;
+  }
   for(const x of [-1.12,.67,.83,.99,1.13])for(const y of [-.10,.035,.15])cyl(panel,.034,.025,y===.15?m.tail:m.steel,x,y,-.07,'z');
   box(g,.48,.08,.28,m.black,.34,1.81,-.55,.03);bar(g,[.34,1.84,-.55],[.34,2.04,-.66],.021,m.steel);box(g,.07,.08,.09,m.black,.34,2.04,-.66,.025);
   cyl(g,.23,.12,m.frame,.27,1.06,-1.36);cyl(g,.08,.32,m.steel,.27,1.28,-1.36);box(g,.55,.13,.52,m.seatback,.27,1.48,-1.36,.06);box(g,.55,.66,.15,m.seatback,.27,1.87,-1.62,.06);
@@ -210,6 +218,11 @@ export function createBR483Fleet(){
     sign(p,'S41 Ring',.34,.14,s*1.411,2.82,dz+.93,-s*Math.PI/2);
   }}
   for(const z of [lo+1,0,hi-1]){const dome=add(p,new THREE.SphereGeometry(.055,16,10,0,Math.PI*2,0,Math.PI/2),m.black,0,3.08,z,'Interior CCTV');dome.rotation.x=Math.PI;}
+  for(const s of [-1,1]){
+   lettering(p,'S-Bahn Berlin',1.45,.19,s*1.567,1.31,-3.9,s*Math.PI/2);
+   lettering(p,(count===2?'483':'484')+' · Modell',1.05,.11,s*1.567,1.18,7.18,s*Math.PI/2);
+   for(const z of doors){const jamb=hole(rect(1.33,2.09,.035),1.30,2.06,.025);side(p,s,jamb,m.rubber,1.568,2.04,z,false,'Door perimeter gasket')}
+  }
   openEnd(p,-end);if(isEnd)cabFront(p,tail);else openEnd(p,end);
   if(!isEnd||index===0)sign(p,'Naechste Station',1.10,.17,0,2.97,-8.70);
  }
@@ -222,7 +235,7 @@ export function createBR483Fleet(){
    for(let j=0;j<9;j++){const v=-.24+j*.06;for(const s of [-1,1])box(g,.11,2.09,.055,m.rubber,s*.78,2.04,v,.018);box(g,1.66,.11,.055,m.rubber,0,3.10,v,.015)}
    for(let j=0;j<9;j++)box(g,1.31,.012,.025,m.steel,0,1.003,-.24+j*.06);
   }
-  root.userData={cars:count,nominalLength:count*pitch,finish,prototype:true,exteriorRevision:4,interiorRevision:2};root.updateMatrixWorld(true);return root;
+  root.userData={cars:count,nominalLength:count*pitch,finish,prototype:true,exteriorRevision:5,interiorRevision:3};root.updateMatrixWorld(true);return root;
  }
  return {2:build(2),4:build(4),finish};
 }
