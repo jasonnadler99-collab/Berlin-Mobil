@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import {rigNPC} from './npc-rig.js?v=2';
-import {MOBILITY_AIDS,createMobilityAid} from './npc-aids.js?v=1';
+import {rigNPC} from './npc-rig.js?v=3';
+import {MOBILITY_AIDS,createMobilityAid} from './npc-aids.js?v=2';
 import {NPC_ITEMS,NPC_SEASONS,addNPCItem} from './npc-accessories.js?v=1';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 // Independent procedural character meshes. No externally licensed meshes or real-person likenesses.
@@ -38,7 +38,7 @@ export function createNPC(input={},detail='high',withRig=true){
  const high=detail==='high',medium=detail==='medium',low=detail==='low',segments=high?28:medium?12:7;
  const H=p.height,build={slim:.90,regular:1,broad:1.13}[p.build],child=p.age==='child',senior=p.age==='senior';
  const headH=H*({child:.185,teen:.151,adult:.137,senior:.139}[p.age]),chin=H-headH,shoulder=chin-H*.048,hip=H*(child?.47:.52),waist=H*.615,knee=H*.276;
- const root=new THREE.Group();root.name='NPC '+p.id;root.userData={profile:p,detail,revision:5,staticPose:true};
+ const root=new THREE.Group();root.name='NPC '+p.id;root.userData={profile:p,detail,revision:6,staticPose:true};
  const std=(color,roughness=.85)=>new THREE.MeshStandardMaterial({color,roughness,metalness:0});
  const skin=std(skinColors[p.skin],.74),lip=std(new THREE.Color(skinColors[p.skin]).lerp(new THREE.Color(0x9e514d),.34),.75),hair=std(hairColors[p.hairColor],.79),cloth=std(clothColors[p.topColor],.94),trim=std(new THREE.Color(clothColors[p.topColor]).multiplyScalar(.72),.91),seam=std(new THREE.Color(clothColors[p.topColor]).multiplyScalar(.82),.94),pants=std({jeans:0x344c60,chinos:0x837665,cargo:0x4c5149,joggers:0x53545b}[p.trousers],.94),pantsSeam=std(new THREE.Color(pants.color).multiplyScalar(.73),.92),shoe=std(p.shoes==='boots'?0x3b342e:0x393e43,.86),sole=std(p.shoes==='boots'?0x242323:0xc2c3bd,.93),eyeWhite=std(0xe4e1d8,.45),iris=std(p.face%3===0?0x51402c:p.face%3===1?0x506775:0x5d6750,.41),pupil=std(0x151718,.42),dark=std(0x292b2d,.79),bagMat=std(0x3f454a,.95),metal=new THREE.MeshStandardMaterial({color:0x797d80,roughness:.48,metalness:.55});
  // Original procedural material maps, generated once per character and disposed with it.
@@ -131,7 +131,7 @@ export function createNPC(input={},detail='high',withRig=true){
  if(p.glasses!=='none'&&!low){for(const s of [-1,1]){const x=s*.148*headH,y=.55*headH,z=fz(s*.148,.55,.048);if(p.glasses==='round'){const o=add(head,new THREE.TorusGeometry(.093*headH,.008*headH,6,high?24:12),dark,x,y,z,'Glasses frame');o.scale.y=.74}else{tube(head,dark,[[x-.10*headH,y-.064*headH,z],[x+.10*headH,y-.064*headH,z],[x+.10*headH,y+.064*headH,z],[x-.10*headH,y+.064*headH,z],[x-.10*headH,y-.064*headH,z]],.008*headH,'Glasses frame')}tube(head,dark,[[x+s*.093*headH,y,z],[s*.33*headH,y,-.015*headH]],.006*headH,'Glasses temple')}tube(head,dark,[[-.055*headH,.56*headH,fz(0,.56,.05)],[0,.575*headH,fz(0,.575,.05)],[.055*headH,.56*headH,fz(0,.56,.05)]],.006*headH,'Glasses bridge')}
  if(p.bag==='backpack'){box(root,bagMat,0,waist+H*.045,-depth-H*.045,H*.19*build,H*.25,H*.10,H*.032,'Backpack');if(!low){box(root,trim,0,waist-H*.015,-depth-H*.096,H*.15,H*.08,H*.012,H*.01,'Backpack pocket');for(const s of [-1,1])tube(root,bagMat,[[s*torsoW*.65,shoulder-H*.02,-depth*.65],[s*torsoW*.74,shoulder-H*.02,depth*.45],[s*torsoW*.76,chestY,depth],[s*torsoW*.72,waist,depth*.82]],H*.008,'Backpack strap')}}
  if(p.bag==='handbag'){box(root,bagMat,torsoW*1.37,hip-H*.045,0,H*.14,H*.15,H*.07,H*.02,'Handbag');if(!low)tube(root,bagMat,[[torsoW*1.42,hip+H*.03,.02],[torsoW*.83,shoulder-H*.01,.03],[torsoW*1.03,waist,-.04],[torsoW*1.42,hip+H*.03,-.02]],H*.006,'Shoulder strap')}
- root.updateMatrixWorld(true);if(withRig){rigNPC(root,{H,hip,shoulder,chin,shoulderX,armLength,hipW,knee});if(p.aid!=='none')root.add(createMobilityAid(p.aid,H,hip,detail));addNPCItem(root,p,detail)}return root;
+ root.updateMatrixWorld(true);if(withRig){rigNPC(root,{H,hip,shoulder,chin,shoulderX,armLength,hipW,knee});if(p.aid!=='none')root.add(createMobilityAid(p.aid,H,hip,detail));addNPCItem(root,p,detail);const phone=box(root.userData.rig.byName.handR,dark,0,-H*.043,H*.025,H*.037,H*.075,H*.007,H*.003,'Action phone');phone.visible=false;const screen=box(phone,std(0x7d9bad,.35),0,0,H*.004,H*.031,H*.065,.001,0,'Phone screen')}return root;
 }
 export function randomNPC(seed=1){
  let state=(Number(seed)>>>0)||1;const next=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296},pick=arr=>arr[Math.floor(next()*arr.length)];
