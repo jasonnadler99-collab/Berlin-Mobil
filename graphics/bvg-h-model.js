@@ -40,7 +40,7 @@ export function createH(){
   }
   f(mask,m.black,.071,'Front mask');
   f(new THREE.Shape(centerAt),m.wind,.078,'Central removable windscreen');
-  const dest=display(g,tail?'':'U5  Hönow',1.45,.14,0,2.91,profile(0,2.91)+.025);dest.rotation.x=.075;
+  const dest=display(g,tail?'':'U5  Hönow',1.45,.14,0,2.91,profile(0,2.91)+.025);dest.rotation.x=.075;dest.name=tail?'Inactive destination display':'Destination display';
   for(const s of [-1,1]){
    const ys=[.99,1.6,2.52,2.83];const xx=y=>s*(y>2.52?1.31-(y-2.52)*.33:1.30);
    skin(g,ys.map(y=>[s*1.3225,y,-.27]),ys.map(y=>[xx(y),y,profile(xx(y),y)]),shellPaint,'Cab side transition');
