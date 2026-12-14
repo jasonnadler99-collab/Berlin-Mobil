@@ -12,12 +12,23 @@ export function signalPhase(clock,axis,offset=0){
 }
 export const axisFor=(a,b)=>Math.abs(b[0]-a[0])>=Math.abs(b[1]-a[1])?0:1;
 const key=(p,level=0)=>Math.round(p[0]*2)+':'+Math.round(p[1]*2)+':'+level;
+// Relative bridge approaches inferred from connected OSM road nodes; not terrain survey.
+// Heights taper along connected surface roads only, never across geometric crossings.
+export function roadGradeProfiles(ways,grade=.08){
+ const nodes=new Map(),profiles=new Map(),queue=[];
+ const node=p=>{const k=p[0].toFixed(5)+':'+p[1].toFixed(5);if(!nodes.has(k))nodes.set(k,{h:0,edges:[]});return nodes.get(k)};
+ for(const w of ways){const e=elevation(w.tags);if(e.tunnel||w.points.length<2)continue;const vertices=w.points.map(node);profiles.set(w.id,{vertices,bridge:e.bridge});for(let i=1;i<vertices.length;i++){const len=Math.hypot(w.points[i][0]-w.points[i-1][0],w.points[i][1]-w.points[i-1][1]);if(len<.001)continue;vertices[i-1].edges.push([vertices[i],len]);vertices[i].edges.push([vertices[i-1],len]);}if(e.bridge)for(const v of vertices){v.h=Math.max(v.h,e.height);queue.push(v);}}
+ for(let i=0;i<queue.length;i++){const v=queue[i];for(const [n,len] of v.edges){const h=Math.max(0,v.h-grade*len);if(h>n.h+.001){n.h=h;queue.push(n)}}}
+ return new Map([...profiles].map(([id,{vertices}])=>[id,vertices.map(v=>v.h)]));
+}
+export function gradeHeight(a,b,t){return a+(b-a)*Math.max(0,Math.min(1,t));}
+
 export function roadNetwork(roads,signals){
  const outgoing=new Map(),byId=new Map(),signalIndex=new Map();
  for(const s of signals)signalIndex.set(key([s.x,s.z]),s);
- const add=(a,b,lane)=>{const e={id:byId.size,a,b,len:lane.len,width:lane.width,limit:lane.limit,level:lane.level||0,y:lane.y||0,cycle:lane.cycle,axis:axisFor(a,b),signal:signalIndex.get(key(b,lane.level||0))||null};byId.set(e.id,e);const k=key(a,e.level);if(!outgoing.has(k))outgoing.set(k,[]);outgoing.get(k).push(e);};
- for(const lane of roads){if(lane.oneway!=='-1')add(lane.a,lane.b,lane);if(!['yes','1','true','-1'].includes(lane.oneway))add(lane.b,lane.a,lane);else if(lane.oneway==='-1')add(lane.b,lane.a,lane);}
- return {edges:[...byId.values()],next(e,seed=0){const items=(outgoing.get(key(e.b,e.level))||[]).filter(n=>n.cycle===e.cycle&&key(n.b,n.level)!==key(e.a,e.level));return items.length?items[Math.abs(seed)%items.length]:null;}};
+ const add=(a,b,lane,reverse=false)=>{const yA=reverse?lane.yB:lane.yA,yB=reverse?lane.yA:lane.yB,graded=Number.isFinite(yA)&&Number.isFinite(yB),startKey=graded?key(a,'h'+Math.round(yA*10)):key(a,lane.level||0),endKey=graded?key(b,'h'+Math.round(yB*10)):key(b,lane.level||0);const e={id:byId.size,a,b,len:lane.len,width:lane.width,limit:lane.limit,level:lane.level||0,y:lane.y||0,yA,yB,startKey,endKey,cycle:lane.cycle,axis:axisFor(a,b),signal:(!graded||Math.abs(yB)<.1)?signalIndex.get(key(b,lane.level||0))||null:null};byId.set(e.id,e);const k=startKey;if(!outgoing.has(k))outgoing.set(k,[]);outgoing.get(k).push(e);};
+ for(const lane of roads){if(lane.oneway!=='-1')add(lane.a,lane.b,lane);if(!['yes','1','true','-1'].includes(lane.oneway))add(lane.b,lane.a,lane,true);else if(lane.oneway==='-1')add(lane.b,lane.a,lane,true);}
+ return {edges:[...byId.values()],next(e,seed=0){const items=(outgoing.get(e.endKey)||[]).filter(n=>n.cycle===e.cycle&&n.endKey!==e.startKey);return items.length?items[Math.abs(seed)%items.length]:null;}};
 }
 export function advanceTraffic(agent,network,dt,clock,leaderGap=Infinity){
  const e=agent.edge,remaining=e.len-agent.distance,red=e.signal&&signalPhase(clock,e.axis,e.signal.offset)!=='green';
