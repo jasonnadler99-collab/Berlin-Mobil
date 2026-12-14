@@ -11,3 +11,16 @@ export function canSwitchRoute(stopped,route,requested){return stopped&&route===
 
 // Optional generic training supervision, not a reconstruction of actual train protection equipment.
 export function supervision(s,enabled,redAt){if(!enabled||!s.profile.rail||!Number.isFinite(redAt))return false;const remaining=redAt-s.z,required=s.speed*s.speed/(2*Math.max(.2,s.profile.brake*.8))+s.speed*.35+2;return remaining>=0&&remaining<=required&&s.speed>.035}
+
+// Fixed simulation block markers; distances are anchored to the route, not the train.
+// These are provisional game positions, not surveyed signal locations.
+export function fixedSignalPositions(routeLength,spacing=300){
+ if(!Number.isFinite(routeLength)||routeLength<=0||!Number.isFinite(spacing)||spacing<=0)return [];
+ const end=Math.max(0,routeLength-3),out=[];
+ for(let d=spacing;d<end-20;d+=spacing)out.push(d);
+ out.push(end);return out;
+}
+export function fixedSignalAspect(at,next,leader,length){
+ if(next==null)return 'halt';
+ return Number.isFinite(leader)&&leader+length/2>=at&&leader-length/2<next?'halt':'fahrt';
+}
