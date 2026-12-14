@@ -14,3 +14,13 @@ export function roadStyle(tags={}){
 }
 export function nearestPlace(points,x,z,max=250){let best=null,dist=max;for(const p of points){const d=Math.hypot(p.x-x,p.z-z);if(p.name&&d<dist){best=p;dist=d}}return best?{name:best.name,distance:Math.round(dist)}:null;}
 export function buildingTone(id){let h=2166136261;for(const c of String(id))h=Math.imul(h^c.charCodeAt(0),16777619);return (h>>>0)%6}
+
+ // Heights from explicit tags first; use type-specific estimates only when metadata is missing.
+ export function buildingHeight(b){
+ const t=b.tags||{},h=parseFloat(String(t.height||'').replace(',','.')),levels=parseFloat(t['building:levels']);
+ if(Number.isFinite(h)&&h>0)return Math.max(2,Math.min(150,h));
+ if(Number.isFinite(levels)&&levels>0)return Math.max(2,Math.min(150,levels*3));
+ const kind=t.building||'',estimated=/^(garage|garages|shed|hut|carport|roof|service)$/.test(kind)?3:/^(house|detached|semidetached_house|bungalow)$/.test(kind)?6:/^(apartments|residential|office|hotel)$/.test(kind)?12:9;
+ const stored=Number(b.h);
+ return Math.max(2,Math.min(150,Number.isFinite(stored)&&stored>0&&stored!==9?stored:estimated));
+ }
