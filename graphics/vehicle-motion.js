@@ -42,17 +42,19 @@ export function makeVehicleMotion(root,type){
   }
  }
  function spin(distance){for(const {o,q,r} of allWheels)o.quaternion.copy(q).premultiply(new THREE.Quaternion().setFromAxisAngle(X,distance/r));for(const w of roadWheels)w.roll.rotation.x=distance/.49}
+ let lastPath=null,lastD=NaN,lastArticulation=NaN;
  function straight(distance=0,steer=0,articulation=0){
+  const wasCurved=lastPath!==null;lastPath=null;
   root.updateWorldMatrix(true,false);
   const yaw=root.rotation.y;
   for(const p of parts){const rear=road&&p.z< -2.05;p.yaw=yaw+(rear?articulation:0);p.delta=rear?pivotDelta(root,-2.05,articulation):root.matrixWorld.clone();p.error=0;setWorld(p.o,mul(p.delta,p.m))}
   for(const p of parts)for(const b of p.bogies){setWorld(b.o,mul(p.delta,b.m));b.angle=0}
   for(const w of roadWheels)w.steering.rotation.y=w.front?steer:0;
-  if(road||joints.some(j=>Math.abs(j.angle)>1e-5))updateJoints();else for(const j of joints)j.angle=0;
+  if(wasCurved||(road&&Math.abs(articulation-lastArticulation)>1e-5)||!Number.isFinite(lastArticulation))updateJoints();lastArticulation=articulation;
   spin(distance);root.updateMatrixWorld(true)
  }
  function rail(path,d){
-  if(road)return;
+  if(road||lastPath===path&&lastD===d)return;lastPath=path;lastD=d;
   const center=pointAt(path,d),heading=chord(path,d,2).yaw;root.position.set(center.x,0,center.z);root.rotation.y=heading;root.updateWorldMatrix(true,false);
   for(const p of parts){const bs=p.bogies.slice().sort((a,b)=>a.z-b.z);let pose;
    if(bs.length>=2){const a=bs[0],b=bs.at(-1),mid=(a.z+b.z)/2,f=fitChord(path,d+mid,b.z-a.z);const offset=p.z-mid;pose={x:f.x+Math.sin(f.yaw)*offset,z:f.z+Math.cos(f.yaw)*offset,yaw:f.yaw,error:f.error};a.track=d+mid-f.span;b.track=d+mid+f.span}
@@ -72,7 +74,8 @@ export function makeVehicleMotion(root,type){
  function attach(o){root.updateMatrixWorld(true);const p=v().setFromMatrixPosition(rest(root,o));nearest(p.z).o.attach(o)}
  function point(p){return p.clone().applyMatrix4(frame(p.z))}
  function orientation(p){return new THREE.Quaternion().setFromRotationMatrix(frame(p.z))}
+ function toRest(p,z){return p.clone().applyMatrix4(frame(z).clone().invert())}
  function direction(p,dir){return dir.clone().transformDirection(frame(p.z))}
- function stats(){return {sections:parts.length,bogies:parts.reduce((n,p)=>n+p.bogies.length,0),joints:joints.length,wheels:allWheels.length+roadWheels.length,bodyAngles:parts.map(p=>p.yaw),bogieAngles:parts.flatMap(p=>p.bogies.map(b=>b.angle||0)),jointAngles:joints.map(j=>j.angle),pivotError:Math.max(...parts.map(p=>p.error))}}
- return {straight,rail,attach,point,direction,orientation,stats}
+ function stats(){let trackError=0;if(lastPath)for(const p of parts)for(const b of p.bogies){const q=pointAt(lastPath,b.track??lastD+b.z),a=b.o.getWorldPosition(v());trackError=Math.max(trackError,Math.hypot(a.x-q.x,a.z-q.z))}return {trackError,sections:parts.length,bogies:parts.reduce((n,p)=>n+p.bogies.length,0),joints:joints.length,wheels:allWheels.length+roadWheels.length,bodyAngles:parts.map(p=>p.yaw),bogieAngles:parts.flatMap(p=>p.bogies.map(b=>b.angle||0)),jointAngles:joints.map(j=>j.angle),pivotError:Math.max(...parts.map(p=>p.error))}}
+ return {straight,rail,attach,point,direction,orientation,toRest,stats}
 }
