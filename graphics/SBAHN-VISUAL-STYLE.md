@@ -1,0 +1,3 @@
+# Shared S-Bahn visual direction
+
+BR483/484 revision 6 is the rendering reference. Both S-Bahn workshops use graphics/sbahn-visual-style.js: identical ACES exposure, sun and ambient lighting, environment, background, ground, display resolution budget and base red/yellow paint response. Preserve individual vehicle geometry, roof shades, upholstery, livery layout, doors, and cab designs. No gameplay changes. The BR481 comparison uses the same front and near-view camera framing; mobile menu behavior is preserved. This establishes consistent rendering settings, not measured visual equivalence or photorealism.

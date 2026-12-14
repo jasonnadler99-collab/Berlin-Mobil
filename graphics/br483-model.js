@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {SBAHN_STYLE,createSBahnPaint} from './sbahn-visual-style.js?v=1';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {makeVehicleFinish} from './br481-finish.js';
 // Independent reconstruction; official dimensions, approximate local detail geometry.
@@ -8,8 +9,8 @@ export const BR483_DIMENSIONS=Object.freeze({length:36.8,width:3.14,height:3.60,
 export function createBR483Fleet(){
  const finish=makeVehicleFinish(),cache=new Map();
  const std=(color,roughness=.7,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
- const paint=color=>new THREE.MeshPhysicalMaterial({color,roughness:.31,metalness:.08,clearcoat:.76,clearcoatRoughness:.22});
- const m={yellow:paint(0xd5ad65),red:paint(0xa81832),black:std(0x171c20,.36,.15),roof:std(0x969b9a,.69,.32),rubber:std(0x242729,.91),frame:std(0x52595d,.67,.45),steel:std(0xa6afb2,.34,.82),wheel:std(0x41474a,.5,.75),wall:std(0xe4e5e0,.82),floor:std(0x666a6b,.92),blue:std(0x22528b,.63),seatback:std(0x6a737a,.72),glass:new THREE.MeshPhysicalMaterial({color:0xb0c3cb,transparent:true,opacity:.26,depthWrite:false,side:THREE.DoubleSide,roughness:.09,clearcoat:1}),wind:new THREE.MeshPhysicalMaterial({color:0x263e48,transparent:true,opacity:.68,depthWrite:false,side:THREE.DoubleSide,roughness:.09,clearcoat:1}),light:new THREE.MeshStandardMaterial({color:0xf5f3e8,emissive:0xf5f3e8,emissiveIntensity:.75}),head:new THREE.MeshStandardMaterial({color:0xfff8ed,emissive:0xfff3da,emissiveIntensity:2}),tail:new THREE.MeshStandardMaterial({color:0xd32330,emissive:0xb81520,emissiveIntensity:.9}),green:new THREE.MeshBasicMaterial({color:0x44c77b}),amber:new THREE.MeshBasicMaterial({color:0xf4ad3c})};
+ const paint=createSBahnPaint;
+ const m={yellow:paint(SBAHN_STYLE.yellow),red:paint(SBAHN_STYLE.red),black:std(0x171c20,.36,.15),roof:std(0x969b9a,.69,.32),rubber:std(0x242729,.91),frame:std(0x52595d,.67,.45),steel:std(0xa6afb2,.34,.82),wheel:std(0x41474a,.5,.75),wall:std(0xe4e5e0,.82),floor:std(0x666a6b,.92),blue:std(0x22528b,.63),seatback:std(0x6a737a,.72),glass:new THREE.MeshPhysicalMaterial({color:0xb0c3cb,transparent:true,opacity:.26,depthWrite:false,side:THREE.DoubleSide,roughness:.09,clearcoat:1}),wind:new THREE.MeshPhysicalMaterial({color:0x263e48,transparent:true,opacity:.68,depthWrite:false,side:THREE.DoubleSide,roughness:.09,clearcoat:1}),light:new THREE.MeshStandardMaterial({color:0xf5f3e8,emissive:0xf5f3e8,emissiveIntensity:.75}),head:new THREE.MeshStandardMaterial({color:0xfff8ed,emissive:0xfff3da,emissiveIntensity:2}),tail:new THREE.MeshStandardMaterial({color:0xd32330,emissive:0xb81520,emissiveIntensity:.9}),green:new THREE.MeshBasicMaterial({color:0x44c77b}),amber:new THREE.MeshBasicMaterial({color:0xf4ad3c})};
  for(const [key,dirt] of [['yellow',.24],['red',.42],['black',.25],['roof',.45],['frame',.55],['wheel',.5],['steel',.18]])finish.apply(m[key],{dirt,micro:.12,roof:key==='roof'?.9:0});
  function add(p,g,mat,x=0,y=0,z=0,name=''){const o=new THREE.Mesh(g,mat);o.position.set(x,y,z);o.name=name;o.castShadow=!mat.transparent;o.receiveShadow=true;p.add(o);return o}
  function box(p,w,h,d,mat,x,y,z,r=0,name=''){const k=[w,h,d,r].join('/');if(!cache.has(k))cache.set(k,r?new RoundedBoxGeometry(w,h,d,2,Math.min(r,w/2,h/2,d/2)):new THREE.BoxGeometry(w,h,d));return add(p,cache.get(k),mat,x,y,z,name)}
@@ -24,8 +25,8 @@ export function createBR483Fleet(){
  const noseProfile=(x,y)=>.066-.044*(x/1.57)**2-.095*Math.max(0,y-1.6);
  const roofCross=[[-1.57,3.25],[-1.46,3.40],[-1.25,3.49],[-.72,3.55],[0,3.57],[.72,3.55],[1.25,3.49],[1.46,3.40],[1.57,3.25]];
  function skin(p,a,b,mat,name){const v=[],ix=[];for(let i=0;i<a.length;i++)v.push(...a[i],...b[i]);for(let i=0;i<a.length-1;i++){const j=i*2;ix.push(j,j+1,j+2,j+2,j+1,j+3)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();return add(p,g,mat,0,0,0,name)}
- const nosePaint=paint(0xd5ad65);nosePaint.side=THREE.DoubleSide;finish.apply(nosePaint,{dirt:.24,micro:.12});
- const apronPaint=paint(0xa81832);apronPaint.side=THREE.DoubleSide;finish.apply(apronPaint,{dirt:.42,micro:.12});
+ const nosePaint=paint(SBAHN_STYLE.yellow);nosePaint.side=THREE.DoubleSide;finish.apply(nosePaint,{dirt:.24,micro:.12});
+ const apronPaint=paint(SBAHN_STYLE.red);apronPaint.side=THREE.DoubleSide;finish.apply(apronPaint,{dirt:.42,micro:.12});
  function sideWall(p,s,cab){
   const openings=doors.map(z=>({z,w:1.30,type:'door'}));
   for(const z of [-7.65,-3.84,-1.92,1.92,3.84])openings.push({z,w:1.55,type:'window'});

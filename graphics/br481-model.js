@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {SBAHN_STYLE,createSBahnPaint} from './sbahn-visual-style.js?v=1';
 import {makeVehicleFinish} from './br481-finish.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 
@@ -8,20 +9,19 @@ export const BR481_DIMENSIONS=Object.freeze({length:36.8,width:3.14,height:3.585
 export function createBR481(){
  const root=new THREE.Group();root.name='BR 481/482 – own reconstruction';
  const standard=(color,roughness=.6,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
- const lacquer=(color)=>new THREE.MeshPhysicalMaterial({color,roughness:.36,metalness:.18,clearcoat:.65,clearcoatRoughness:.27});
- const m={yellow:lacquer(0xdcc080),red:lacquer(0xb51d32),roof:standard(0x686b69,.73,.45),black:standard(0x1d2325,.43,.12),rubber:standard(0x171b1b,.94),metal:standard(0x92999b,.32,.82),wheel:standard(0x424749,.48,.75),frame:standard(0x363a39,.73,.45),floor:standard(0x777e81,.92),wall:standard(0xc3c6c3,.84),seat:standard(0x22456b,.94),glass:new THREE.MeshPhysicalMaterial({color:0x9ab3bb,roughness:.1,metalness:0,transparent:true,opacity:.32,depthWrite:false,side:THREE.DoubleSide,clearcoat:1}),wind:new THREE.MeshPhysicalMaterial({color:0x263e48,roughness:.12,metalness:.25,transparent:true,opacity:.76,depthWrite:false,side:THREE.DoubleSide,clearcoat:1}),lamp:new THREE.MeshStandardMaterial({color:0xfff1d4,emissive:0xffe6bc,emissiveIntensity:1.7,roughness:.23}),tail:new THREE.MeshStandardMaterial({color:0x9d1618,emissive:0x8c1010,emissiveIntensity:.3}),screen:standard(0x151f20,.3),led:new THREE.MeshBasicMaterial({color:0xe9aa36})};
+ const lacquer=createSBahnPaint;
+ const m={yellow:lacquer(SBAHN_STYLE.yellow),red:lacquer(SBAHN_STYLE.red),roof:standard(0x686b69,.73,.45),black:standard(0x1d2325,.43,.12),rubber:standard(0x171b1b,.94),metal:standard(0x92999b,.32,.82),wheel:standard(0x424749,.48,.75),frame:standard(0x363a39,.73,.45),floor:standard(0x777e81,.92),wall:standard(0xc3c6c3,.84),seat:standard(0x22456b,.94),glass:new THREE.MeshPhysicalMaterial({color:SBAHN_STYLE.glassColor,roughness:SBAHN_STYLE.glassRoughness,metalness:0,transparent:true,opacity:SBAHN_STYLE.glassOpacity,depthWrite:false,side:THREE.DoubleSide,clearcoat:1}),wind:new THREE.MeshPhysicalMaterial({color:SBAHN_STYLE.windColor,roughness:SBAHN_STYLE.glassRoughness,metalness:0,transparent:true,opacity:SBAHN_STYLE.windOpacity,depthWrite:false,side:THREE.DoubleSide,clearcoat:1}),lamp:new THREE.MeshStandardMaterial({color:0xfff1d4,emissive:0xffe6bc,emissiveIntensity:1.7,roughness:.23}),tail:new THREE.MeshStandardMaterial({color:0x9d1618,emissive:0x8c1010,emissiveIntensity:.3}),screen:standard(0x151f20,.3),led:new THREE.MeshBasicMaterial({color:0xe9aa36})};
  const finish=makeVehicleFinish();
  for(const [id,options] of Object.entries({
-  yellow:{dirt:.26,micro:.12,low:1.0},red:{dirt:.48,micro:.13,low:1.1},
-  black:{dirt:.34,micro:.17,low:.9},roof:{dirt:.52,micro:.23,low:.1,roof:1.25},
+  yellow:{dirt:.24,micro:.12},red:{dirt:.42,micro:.12},
+  black:{dirt:.25,micro:.12},roof:{dirt:.45,micro:.12,roof:.9},
   frame:{dirt:.60,micro:.26,low:1.1},wheel:{dirt:.54,micro:.25,low:1.0},
   metal:{dirt:.24,micro:.19,low:.8},rubber:{dirt:.34,micro:.22,low:.85},
   glass:{dirt:.18,micro:.035,low:.45,glass:1},wind:{dirt:.16,micro:.025,low:.3,glass:1}
  }))finish.apply(m[id],options);
  // Layered automotive-style coatings; preserve the real transparent openings.
- m.yellow.roughness=.29;m.red.roughness=.30;
- for(const mat of [m.yellow,m.red]){mat.metalness=.07;mat.clearcoat=.8;mat.clearcoatRoughness=.19;mat.ior=1.48}
- for(const mat of [m.glass,m.wind]){mat.ior=1.5;mat.clearcoat=.95;mat.clearcoatRoughness=.08;mat.roughness=.075;mat.metalness=0}
+ // Paint response is shared with the BR483/484; keep the original roof and trim colors.
+ for(const mat of [m.glass,m.wind]){mat.ior=1.5;mat.clearcoat=.95;mat.clearcoatRoughness=.08;mat.roughness=SBAHN_STYLE.glassRoughness;mat.metalness=0}
  const cache=new Map();
  function add(p,g,mat,x=0,y=0,z=0){const o=new THREE.Mesh(g,mat);o.position.set(x,y,z);o.castShadow=!mat.transparent;o.receiveShadow=true;p.add(o);return o}
  function box(p,w,h,d,mat,x,y,z,r=0){const k=[w,h,d,r].join('/');if(!cache.has(k))cache.set(k,r?new RoundedBoxGeometry(w,h,d,2,Math.min(r,w/2,h/2,d/2)):new THREE.BoxGeometry(w,h,d));return add(p,cache.get(k),mat,x,y,z)}
