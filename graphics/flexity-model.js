@@ -23,6 +23,11 @@ export function createFlexity(variant='F8Z'){
  const fabricCanvas=document.createElement('canvas');fabricCanvas.width=fabricCanvas.height=256;const fc=fabricCanvas.getContext('2d');fc.fillStyle='#25282a';fc.fillRect(0,0,256,256);let seed=217;for(let i=0;i<650;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const x=seed%256;seed=(Math.imul(seed,1664525)+1013904223)>>>0;const y=seed%256;fc.fillStyle=['#a5a7a5','#777a79','#d1d1ca'][i%3];fc.fillRect(x,y,2+i%4,2+i%3)}const map=new THREE.CanvasTexture(fabricCanvas);map.colorSpace=THREE.SRGBColorSpace;const fabric=std(0xffffff,.94);fabric.map=map;
  function sign(p,text,w,h,x,y,z,rot=0){const c=document.createElement('canvas');c.width=512;c.height=96;const ctx=c.getContext('2d');ctx.fillStyle='#10171c';ctx.fillRect(0,0,512,96);ctx.fillStyle='#fff6d8';ctx.font='bold 54px monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,256,48);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const o=add(p,new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex}),x,y,z);o.rotation.y=rot;return o}
  function skin(p,a,b,mat,name){const v=[],ix=[];for(let i=0;i<a.length;i++)v.push(...a[i],...b[i]);for(let i=0;i<a.length-1;i++){const j=i*2;ix.push(j,j+1,j+2,j+2,j+1,j+3)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();return add(p,g,mat,0,0,0,name)}
+ const decalCache=new Map();
+ function decal(p,text,w,h,x,y,z,rot=0,color='#20282a'){
+  const key=text+color;if(!decalCache.has(key)){const cv=document.createElement('canvas');cv.width=512;cv.height=128;const ctx=cv.getContext('2d');ctx.clearRect(0,0,512,128);ctx.font='600 80px sans-serif';ctx.fillStyle=color;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,256,64,490);const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;decalCache.set(key,new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}))}
+  const o=add(p,new THREE.PlaneGeometry(w,h),decalCache.get(key),x,y,z,'Vehicle marking');o.rotation.y=rot;return o
+ }
  const shell=m.yellow.clone();shell.side=THREE.DoubleSide;const roof=m.white.clone();roof.side=THREE.DoubleSide;finish.apply(shell,{dirt:.23,micro:.12});finish.apply(roof,{dirt:.25,micro:.12});
  const lengths=variant==='F8Z'?[6.825,5.15,4.05,3.75,4.05,5.15,6.825]:[6.825,5.15,4.05,5.15,6.825],gap=.70;
  const root=new THREE.Group();root.name='Flexity Berlin '+variant;
@@ -46,18 +51,27 @@ export function createFlexity(variant='F8Z'){
   const cap=new THREE.Shape([new THREE.Vector2(-1.18,2.75),new THREE.Vector2(-1.13,2.96),new THREE.Vector2(-.96,3.10),new THREE.Vector2(-.65,3.18),new THREE.Vector2(.65,3.18),new THREE.Vector2(.96,3.10),new THREE.Vector2(1.13,2.96),new THREE.Vector2(1.18,2.75)]);
   face(cap,m.white,0,0,.012,'White front roof cap');
   for(const s of [-1,1]){
-   face(rect(.69,.13,.025),m.steel,s*.72,1.035,.028,'Lamp cluster surround');
-   for(let j=0;j<4;j++){const x=s*(.48+j*.145);face(rect(.108,.083,.032),tail&&j>=2?m.tail:m.head,x,1.035,.036,'End lamp')}
-   const yy=[.39,1.1,1.8,2.4,2.77];
-   skin(g,yy.map(y=>[s*1.196,y,-.55]),yy.map(y=>[s*1.17,y,profile(s*1.17,y)]),shell,'Cab side blend');
+   face(rect(.73,.135,.026),m.black,s*.72,1.035,.028,'Lamp cluster surround');
+   for(let j=0;j<4;j++){const x=s*(.48+j*.145);face(rect(.108,.083,.032),tail?(j>=2?m.tail:m.black):(j===0?m.black:m.head),x,1.035,.036,'End lamp')}
+   const yy=[.39,1.10,1.22,2.61,2.77];
+   // Continuous wraparound glass band at the front corner, yellow skirt below it.
+   for(let j=0;j<yy.length-1;j++){
+    const ys=yy.slice(j,j+2),front=ys.map(y=>[s*1.17,y,profile(s*1.17,y)]),back=ys.map(y=>[s*1.196,y,-.55]);
+    skin(g,back,front,j===2?m.wind:j===1||j===3?m.black:shell,j===2?'Wraparound cab glazing':'Cab side blend');
+   }
+   bar(g,[s*1.18,1.22,-.55],[s*1.17,1.22,profile(s*1.17,1.22)],.015,m.black);
+   bar(g,[s*1.18,2.61,-.55],[s*1.17,2.61,profile(s*1.17,2.61)],.015,m.black);
    bar(g,[s*1.13,2.45,-.20],[s*1.185,2.53,-.13],.023,m.black);
    box(g,.09,.31,.12,m.black,s*1.15,2.42,-.09,.035,'Exterior mirror');
   }
   skin(g,cross.map(([x,y])=>[x,y,-.55]),cross.map(([x,y])=>[x*.98,y-.07,profile(x*.98,y-.07)]),roof,'White roof brow');
   face(rect(2.28,.54,.11),m.yellow,0,.66,.010,'Coupler service cover');
+  face(rect(2.28,.085,.025),m.black,0,.395,.018,'Lower bumper edge');
   face(hole(rect(1.84,.46,.075),1.81,.43,.065),m.rubber,0,.67,.023,'Service cover seam');
   for(const s of [-1,1])face(rect(.17,.032,.006),m.tail,s*.85,.48,.023,'Lower reflector');
-  const dest=sign(g,tail?'M10':'M10  Hauptbahnhof',1.82,.18,0,2.59,profile(0,2.59)+.050);dest.rotation.x=.13;dest.name='Destination display';
+  const dest=sign(g,tail?'M10  Warschauer Str.':'M10  Hauptbahnhof',1.82,.18,0,2.59,profile(0,2.59)+.050);dest.rotation.x=.085;dest.name='Destination display';
+  const number=decal(g,variant==='F8Z'?'9053':'4032',.25,.12,.87,.61,profile(.87,.61)+.044);number.rotation.y=.13;
+  decal(g,'BVG',.27,.10,0,.89,profile(0,.89)+.041);
   bar(g,[.04,1.20,profile(.04,1.20)+.038],[.56,2.13,profile(.56,2.13)+.038],.011,m.black);
   bar(g,[.56,1.65,profile(.56,1.65)+.04],[.56,2.23,profile(.56,2.23)+.04],.009,m.black);
   const partition=hole(rect(2.24,2.22,.025),1.42,.96,.04,0,.38);const bulk=add(g,new THREE.ShapeGeometry(partition,12),m.wall,0,1.48,-1.62,'Cab partition');bulk.material.side=THREE.DoubleSide;
@@ -115,16 +129,18 @@ export function createFlexity(variant='F8Z'){
    const windows=[],ranges=hasDoors?[[a,dz-.65],[dz+.65,saloonEnd]]:[[a,saloonEnd]];
    for(const [lo,hi] of ranges){const span=hi-lo;if(span<.52)continue;const n=span>3.1?2:1,step=span/n;for(let j=0;j<n;j++)windows.push({z:lo+(j+.5)*step,w:step-.20,type:'window'})}
    if(hasDoors)windows.push({z:dz,w:1.30,type:'door'});
-   if(end)windows.push({z:b-1.05,w:.85,type:'driver'});
+   if(end)windows.push({z:b-1.06,w:.92,type:'driver'});
    windows.sort((a,b)=>a.z-b.z);
    const panel=(a,b,y0,y1,mat)=>{if(b-a>.001)box(p,.055,y1-y0,b-a,mat,s*1.172,(y0+y1)/2,(a+b)/2)};
    let edge=a;
    for(const o of windows){
     const l=o.z-o.w/2,h=o.z+o.w/2;panel(edge,l,.38,2.77,m.yellow);
     if(o.type==='door'){panel(l,h,2.315,2.77,m.yellow);door(p,s,o.z)}
-    else{panel(l,h,.38,1.18,m.yellow);panel(l,h,2.48,2.77,m.yellow);side(p,s,hole(rect(o.w,1.30,.035),o.w-.12,1.18,.065),m.black,1.198,1.83,o.z,false,'Window frame');side(p,s,rect(o.w-.12,1.18,.065),o.type==='driver'?m.wind:m.glass,1.176,1.83,o.z,false,o.type==='driver'?'Driver side glazing':'Saloon glazing');side(p,s,hole(rect(o.w,1.30,.035),o.w-.12,1.18,.065),m.wall,1.144,1.83,o.z,true,'Inner window surround')}
+    else{const driver=o.type==='driver',lo=driver?1.22:1.04,hi=driver?2.61:2.48,cy=(lo+hi)/2,ht=hi-lo;panel(l,h,.38,lo,m.yellow);panel(l,h,hi,2.77,m.yellow);side(p,s,hole(rect(o.w,ht,.025),o.w-.105,ht-.10,.045),m.black,1.198,cy,o.z,false,'Window frame');side(p,s,rect(o.w-.105,ht-.10,.045),driver?m.wind:m.glass,1.176,cy,o.z,false,driver?'Driver side glazing':'Saloon glazing');side(p,s,hole(rect(o.w,ht,.025),o.w-.105,ht-.10,.045),m.wall,1.144,cy,o.z,true,'Inner window surround');if(!driver&&o.w>1.45)box(p,.024,ht-.08,.033,m.black,s*1.201,cy,o.z,.004,'Window mullion')}
     edge=h;
    }panel(edge,wallEnd,.38,2.77,m.yellow);
+   box(p,.038,.075,wallEnd-a,m.black,s*1.175,.375,(a+wallEnd)/2,.009,'Lower side skirt edge');
+   if(end){decal(p,'BVG',.28,.13,s*1.203,.94,b-1.43,s*Math.PI/2);decal(p,variant==='F8Z'?'9053':'4032',.27,.12,s*1.203,.69,b-1.43,s*Math.PI/2)}
    // Lower interior wall lining avoids the door openings.
    for(const [lo,hi] of ranges)if(hi-lo>.1)box(p,.048,.78,hi-lo,m.wall,s*1.12,.765,(lo+hi)/2,.01);
    const rangesForSeats=end?[[a+.18,dz-.80]]:hasDoors?[[a+.2,-.78],[.78,b-.2]]:[[a+.16,b-.16]];
@@ -152,7 +168,7 @@ export function createFlexity(variant='F8Z'){
    const b=new THREE.Group();b.name='Low-floor bogie';p.add(b);box(b,1.85,.13,1.9,m.frame,0,.30,0,.035);
    for(const z of [-.86,.86])for(const s of [-1,1]){cyl(b,.33,.13,m.wheel,s*.78,.33,z,'x');cyl(b,.28,.02,m.steel,s*.85,.33,z,'x');box(b,.19,.21,.27,m.frame,s*.97,.32,z,.025);cyl(b,.115,.10,m.rubber,s*.94,.47,z);for(let k=0;k<4;k++)cyl(b,.12,.017,m.steel,s*.94,.44+k*.035,z)}
    for(const s of [-1,1])box(b,.11,.08,.93,m.frame,s*.73,.14,0,.025,'Track brake');
-   for(const s of [-1,1])box(p,.075,.39,2.30,m.yellow,s*1.14,.50,0,.025,'Wheel skirt');
+   for(const s of [-1,1])for(const z of [-.86,.86]){box(p,.075,.45,1.16,m.yellow,s*1.15,.465,z,.055,'Wheel access skirt');side(p,s,hole(rect(1.15,.44,.055),1.10,.39,.04),m.rubber,1.194,.465,z,false,'Wheel access seam');box(p,.024,.035,.16,m.black,s*1.198,.61,z,.005,'Skirt handle')}
    box(p,1.31,.10,L-.65,m.frame,0,.23,0,.025);
   }
   if(end)cab(p,b,tail);
@@ -173,6 +189,7 @@ export function createFlexity(variant='F8Z'){
  box(pan,1.15,.11,1.08,m.frame,0,3.28,0,.045);
  for(const s of [-1,1]){cyl(pan,.085,.14,m.rubber,s*.38,3.39,-.30);bar(pan,[s*.25,3.43,-.30],[s*.25,4.22,.36],.045,m.frame);bar(pan,[s*.25,4.22,.36],[s*.19,4.87,-.25],.035,m.steel)}
  box(pan,1.50,.045,.13,m.black,0,4.90,-.25,.02,'Contact strip');
- for(const z of [spec.length*.22,-spec.length*.22]){box(root,1.35,.19,1.75,m.white,0,3.30,z,.04,'Roof HVAC');for(let j=0;j<8;j++)box(root,.94,.014,.025,m.frame,0,3.402,z-.62+j*.17)}
- root.userData={variant,spec,finish,revision:2,prototype:true};root.updateMatrixWorld(true);return root;
+ for(const q of root.children.filter(o=>o.userData.module&&o.name!=='Suspended module')){const z=q.position.z;box(root,1.55,.20,1.75,m.white,0,3.34,z,.055,'Roof HVAC');for(let j=0;j<9;j++)box(root,.98,.014,.025,m.frame,0,3.447,z-.68+j*.17);for(const s of [-1,1])box(root,.025,.085,1.31,m.frame,s*.78,3.34,z,.006,'Roof ventilation grille')}
+ for(const s of [-1,1])bar(pan,[s*.49,3.33,-.43],[s*.49,3.33,.43],.022,m.steel);
+ root.userData={variant,spec,finish,revision:3,prototype:true};root.updateMatrixWorld(true);return root;
 }
