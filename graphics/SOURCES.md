@@ -13,3 +13,9 @@
 - https://polyhaven.com/a/concrete_pavement_02 (CC0)
 - https://polyhaven.com/a/sparse_grass (Amal Kumar, CC0)
 Die JPEG-Maps (Diffuse 2K/4K, Normal/Roughness 2K) und HDRI werden durch `scripts/import-graphics-lab.cjs` mit Dateitypprüfung und SHA-256-Manifest lokal gespiegelt; bis dahin versucht die neue Szene den direkten Download, ohne eine falsche Erfolgsmeldung. Das Gelände ist keine vermessene Berlin-Topografie. Das offizielle Berlin-Mesh wurde nicht importiert: die verlinkte Lizenzseite meldet Wartungsarbeiten.
+
+## 2.1 – Renderpipeline und Stadtimport
+- GTAO/EffectComposer/OutputPass: Three.js r180, MIT. Optional; direkter WebGL-Fallback. Screenshot nutzt dieselbe Pipeline.
+- Lokaler GLB-Stadt-/Bahnhofsimport: blendet die vereinfachte Testszene aus; Geometrie bleibt maßstabsgetreu, wird nur ins lokale Koordinatensystem verschoben. Keine Berliner Stadtdatei mitgeliefert.
+- Optionale CC0-Vegetation: https://polyhaven.com/a/pine_tree_01 und https://polyhaven.com/a/shrub_03; Live-API https://polyhaven.com/our-api, sichtbarer Quellenhinweis, Download- und Dreiecksbudget. Nur bei erfolgreichem Modellimport sichtbar; keine Ersatzobjekte. Nicht vermessen, keine Aussage über Berliner Baumstandorte.
+- Offizielles Berlin-Mesh: https://download-berlin3d.virtualcitymap.de/ ; Nutzungsbedingungen müssen vor einer öffentlichen Weitergabe geklärt werden. Kommerzielle Fahrzeugmodelle nicht erworben oder veröffentlicht.
