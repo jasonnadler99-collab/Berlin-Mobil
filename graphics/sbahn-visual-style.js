@@ -17,14 +17,14 @@ export function createSBahnPaint(color){
 export function displayPixelRatio(stage){
  return Math.min(window.devicePixelRatio||1,SBAHN_STYLE.pixelRatioCap,Math.sqrt(SBAHN_STYLE.pixelBudget/Math.max(1,stage.clientWidth*stage.clientHeight)));
 }
-export function createSBahnStudio(stage){
+export function createSBahnStudio(stage,{railLength=110}={}){
  const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
  renderer.setPixelRatio(displayPixelRatio(stage));renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=SBAHN_STYLE.exposure;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;stage.append(renderer.domElement);
  const scene=new THREE.Scene();scene.background=new THREE.Color(SBAHN_STYLE.background);scene.fog=null;
  const pmrem=new THREE.PMREMGenerator(renderer),room=new RoomEnvironment(),env=pmrem.fromScene(room,.05);scene.environment=env.texture;scene.environmentIntensity=SBAHN_STYLE.environmentIntensity;room.dispose();pmrem.dispose();
- const sun=new THREE.DirectionalLight(SBAHN_STYLE.sunColor,SBAHN_STYLE.sunIntensity);sun.position.set(13,25,19);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-55,right:55,top:55,bottom:-55,near:.5,far:90});sun.shadow.normalBias=.035;scene.add(sun,new THREE.HemisphereLight(0xd5e6f4,0x55504b,SBAHN_STYLE.hemisphereIntensity));
+ const sun=new THREE.DirectionalLight(SBAHN_STYLE.sunColor,SBAHN_STYLE.sunIntensity);sun.position.set(13,25,19);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-Math.max(55,railLength/2),right:Math.max(55,railLength/2),top:Math.max(55,railLength/2),bottom:-Math.max(55,railLength/2),near:.5,far:Math.max(90,railLength)});sun.shadow.normalBias=.035;scene.add(sun,new THREE.HemisphereLight(0xd5e6f4,0x55504b,SBAHN_STYLE.hemisphereIntensity));
  const ground=new THREE.Mesh(new THREE.PlaneGeometry(250,250),new THREE.MeshStandardMaterial({color:SBAHN_STYLE.ground,roughness:.96}));ground.rotation.x=-Math.PI/2;ground.position.y=-.09;ground.receiveShadow=true;scene.add(ground);
- const railmat=new THREE.MeshStandardMaterial({color:0x888d90,metalness:.85,roughness:.32});for(const x of [-.718,.718]){const r=new THREE.Mesh(new THREE.BoxGeometry(.075,.08,110),railmat);r.position.set(x,-.04,0);r.receiveShadow=true;scene.add(r)}
+ const railmat=new THREE.MeshStandardMaterial({color:0x888d90,metalness:.85,roughness:.32});for(const x of [-.718,.718]){const r=new THREE.Mesh(new THREE.BoxGeometry(.075,.08,railLength),railmat);r.position.set(x,-.04,0);r.receiveShadow=true;scene.add(r)}
  function styleInfo(){return {version:SBAHN_STYLE.version,exposure:renderer.toneMappingExposure,background:scene.background.getHex(),ground:ground.material.color.getHex(),sun:sun.intensity,environment:scene.environmentIntensity,hemisphere:scene.children.find(o=>o.isHemisphereLight).intensity}}
  return {renderer,scene,styleInfo};
 }

@@ -332,10 +332,10 @@ export function createBR481(){
 // Standard half train: 481–482 | 482–481. The three exceptional walk-through
 // half trains of series 481.5/482.5 are not represented by this variant.
 export function createConsist(cars=2,template=createBR481()){
- if(cars!==2&&cars!==4)throw new RangeError('Nur 2 oder 4 Wagen werden unterstützt.');
- const root=new THREE.Group();root.name=cars===2?'Viertelzug BR 481/482':'Halbzug BR 481/482';
+ if(![2,4,8].includes(cars))throw new RangeError('Nur 2, 4 oder 8 Wagen werden unterstützt.');
+ const root=new THREE.Group();root.name=cars===2?'Viertelzug BR 481/482':cars===4?'Halbzug BR 481/482':'Vollzug BR 481/482';
  const unitLength=BR481_DIMENSIONS.length;
- function unit(z,reversed){
+ function unit(z,reversed,index){
   const u=new THREE.Group();u.name='Viertelzug';u.userData={quarter:true,reversed};
   // Clone object transforms only; reuse geometry, textures and material finish.
   for(const child of template.children)u.add(child.clone(true));
@@ -344,20 +344,20 @@ export function createConsist(cars=2,template=createBR481()){
    if(o.name==='Main cab lamp'||o.name==='Auxiliary cab lamp'){
     const main=o.name==='Main cab lamp';
     o.material=o.material.clone();
-    const mode=main?(reversed?'tail':'head'):(cars===4?'off':'tail');
+    const mode=main?(index===0?'head':index===cars/2-1?'tail':'off'):(cars===2?'tail':'off');
     o.userData.lampMode=mode;
     o.material.color.setHex(mode==='head'?0xfff1d4:mode==='tail'?0x9d1618:0x432829);
     o.material.emissive.setHex(mode==='head'?0xffe6bc:mode==='tail'?0xc11920:0x000000);
     o.material.emissiveIntensity=mode==='head'?1.7:mode==='tail'?.75:0;
    }
-   if(reversed&&o.name==='Destination display'){o.material=o.material.clone();o.material.map=null;o.material.color.setHex(0x111b1b);}
+   if(index!==0&&o.name==='Destination display'){o.material=o.material.clone();o.material.map=null;o.material.color.setHex(0x111b1b);}
   });
   root.add(u);return u;
  }
- if(cars===2)unit(0,false);
- else{
-  unit(unitLength/2,false);unit(-unitLength/2,true);
-  const joint=new THREE.Group();joint.name='Scharfenberg-Mittelkupplung';
+ const n=cars/2;
+ for(let i=0;i<n;i++)unit((n/2-.5-i)*unitLength,i%2===1,i);
+ for(let i=1;i<n;i++){
+  const joint=new THREE.Group();joint.name='Scharfenberg-Mittelkupplung';joint.position.z=(n/2-i)*unitLength;
   const steel=new THREE.MeshStandardMaterial({color:0x66696b,metalness:.78,roughness:.48});
   const dark=new THREE.MeshStandardMaterial({color:0x252a2c,metalness:.35,roughness:.8});
   const add=(g,mat,x,y,z)=>{const o=new THREE.Mesh(g,mat);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;joint.add(o);return o};
