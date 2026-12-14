@@ -13,7 +13,7 @@ export function createInteractionStage(H){
  const sitting=new THREE.Group();g.add(sitting);const sy=H*.52*.55-.04;box(.53,.08,.42,seat,0,sy,-.04,'Seat cushion',sitting);box(.53,.45,.07,seat,0,sy+.245,-.26,'Seat backrest',sitting);box(.35,sy,.27,frame,0,sy/2-.04,-.05,'Seat base',sitting);
  const doorway=new THREE.Group();g.add(doorway);doorway.position.z=.50;for(const s of [-1,1])box(.12,2.1,.14,yellow,s*.65,1.05,0,'Door pillar',doorway);box(1.42,.12,.14,yellow,0,2.13,0,'Door header',doorway);
  const leaves=[];for(const s of [-1,1]){const leaf=new THREE.Group();leaf.position.x=s*.29;doorway.add(leaf);box(.57,.30,.055,frame,0,.15,0,'Door lower leaf',leaf);box(.53,1.62,.038,glass,0,1.12,0,'Door glass',leaf);for(const x of [-.27,.27])box(.04,1.92,.05,frame,x,.96,0,'Door stile',leaf);leaves.push(leaf)}
- box(1.30,.025,.20,grey,0,.012,.50,'Threshold');
+ box(1.30,.025,.20,grey,0,.012,0,'Threshold',doorway);
  g.userData={buttonTarget:buttonTarget.toArray(),gripTarget:gripTarget.toArray()};
  g.update=(action,time,contact=false)=>{g.visible=INTERACTION_ACTIONS.includes(action);press.visible=action==='press';hold.visible=action==='hold';sitting.visible=action==='sit';doorway.visible=['board','exit'].includes(action);button.material=contact?light:green;button.position.z=buttonTarget.z-.02+(contact?.012:0);const opening=THREE.MathUtils.smoothstep(time,0,.65)*(1-THREE.MathUtils.smoothstep(time,3.2,3.9));leaves.forEach((o,i)=>o.position.x=(i===0?-1:1)*(.29+.61*opening));};
  return g;

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {rigNPC} from './npc-rig.js?v=3';
 import {MOBILITY_AIDS,createMobilityAid} from './npc-aids.js?v=2';
 import {NPC_ITEMS,NPC_SEASONS,addNPCItem} from './npc-accessories.js?v=1';
+import {batchNPC} from './npc-batch.js?v=1';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 // Independent procedural character meshes. No externally licensed meshes or real-person likenesses.
 export const NPC_OPTIONS=Object.freeze({
@@ -38,7 +39,7 @@ export function createNPC(input={},detail='high',withRig=true){
  const high=detail==='high',medium=detail==='medium',low=detail==='low',segments=high?28:medium?12:7;
  const H=p.height,build={slim:.90,regular:1,broad:1.13}[p.build],child=p.age==='child',senior=p.age==='senior';
  const headH=H*({child:.185,teen:.151,adult:.137,senior:.139}[p.age]),chin=H-headH,shoulder=chin-H*.048,hip=H*(child?.47:.52),waist=H*.615,knee=H*.276;
- const root=new THREE.Group();root.name='NPC '+p.id;root.userData={profile:p,detail,revision:6,staticPose:true};
+ const root=new THREE.Group();root.name='NPC '+p.id;root.userData={profile:p,detail,revision:7,staticPose:true};
  const std=(color,roughness=.85)=>new THREE.MeshStandardMaterial({color,roughness,metalness:0});
  const skin=std(skinColors[p.skin],.74),lip=std(new THREE.Color(skinColors[p.skin]).lerp(new THREE.Color(0x9e514d),.34),.75),hair=std(hairColors[p.hairColor],.79),cloth=std(clothColors[p.topColor],.94),trim=std(new THREE.Color(clothColors[p.topColor]).multiplyScalar(.72),.91),seam=std(new THREE.Color(clothColors[p.topColor]).multiplyScalar(.82),.94),pants=std({jeans:0x344c60,chinos:0x837665,cargo:0x4c5149,joggers:0x53545b}[p.trousers],.94),pantsSeam=std(new THREE.Color(pants.color).multiplyScalar(.73),.92),shoe=std(p.shoes==='boots'?0x3b342e:0x393e43,.86),sole=std(p.shoes==='boots'?0x242323:0xc2c3bd,.93),eyeWhite=std(0xe4e1d8,.45),iris=std(p.face%3===0?0x51402c:p.face%3===1?0x506775:0x5d6750,.41),pupil=std(0x151718,.42),dark=std(0x292b2d,.79),bagMat=std(0x3f454a,.95),metal=new THREE.MeshStandardMaterial({color:0x797d80,roughness:.48,metalness:.55});
  // Original procedural material maps, generated once per character and disposed with it.
@@ -144,7 +145,7 @@ export function disposeNPC(root){const gs=new Set(),ms=new Set();root.traverse(o
 export function createNPCCrowd(count=24){
  count=Math.max(1,Math.min(60,Math.floor(Number(count)||24)));const root=new THREE.Group();root.name='NPC crowd';
  // Templates shared between clones. Every instance uses medium/low LOD; close individual preview uses high.
- const templates=NPC_PRESETS.map((p,i)=>{const q=i%2?p:{...randomNPC(i+193),aid:'none'};const a=[createNPC(q,'medium',false),createNPC(q,'low',false)];for(const g of a)g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});return a});
+ const templates=NPC_PRESETS.map((p,i)=>{const q={...(i%2?p:randomNPC(i+193)),aid:'none',item:'none',season:'everyday'};return ['medium','low'].map(level=>batchNPC(createNPC(q,level,false)))});
  for(let i=0;i<count;i++){const lod=new THREE.LOD(),[mid,far]=templates[i%templates.length];lod.addLevel(mid.clone(true),0);lod.addLevel(far.clone(true),5.5,.10);lod.position.set((i%6-2.5)*1.03,0,Math.floor(i/6)*1.22-1.7);lod.rotation.y=((i*137)%360-180)*Math.PI/180;root.add(lod)}
- root.userData={count,templates,detail:'auto'};root.updateMatrixWorld(true);return root;
+ root.userData={count,templates,detail:'auto',originalMeshes:templates.flat().reduce((n,g)=>n+g.userData.originalMeshes,0),batches:templates.flat().reduce((n,g)=>n+g.userData.batches,0)};root.updateMatrixWorld(true);return root;
 }
