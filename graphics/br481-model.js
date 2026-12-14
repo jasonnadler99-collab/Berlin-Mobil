@@ -165,26 +165,26 @@ export function createBR481(){
    // Continuous blue dashboard, inclined instrument fascia, rounded console wings.
    meshPart('Blue dashboard',box(inside,2.62,.21,.65,blue,0,1.65,.075,.08));
    box(inside,2.58,.075,.62,gray,0,1.58,.075,.035);
-   const fascia=box(inside,2.51,.46,.085,blue,0,1.91,.37,.025);fascia.rotation.x=-.40;
+   const fascia=new THREE.Group();fascia.name='Inclined instrument panel';fascia.position.set(0,1.91,.37);fascia.rotation.x=-.40;inside.add(fascia);box(fascia,2.51,.46,.085,blue,0,0,0,.025);
    for(const x of [-1.03,1.03])box(inside,.45,.53,.57,blue,x,1.38,.03,.055);
    // Gauges and original, non-operational display graphics facing the driver.
    for(const [x,r] of [[-.28,.115],[-.53,.061]]){
-    cylinder(inside,r+.012,r+.012,.018,m.metal,x,1.92,.293,'z',40);
-    meshPart('Analog gauge',cylinder(inside,r,r,.021,dial,x,1.92,.278,'z',40));
-    for(let i=0;i<11;i++){const a=-Math.PI*.78+i*Math.PI*1.56/10;const mark=box(inside,.008,.017,.007,white,x+Math.sin(a)*r*.77,1.92+Math.cos(a)*r*.77,.262);mark.rotation.z=-a}
-    bar(inside,[x,1.92,.256],[x-r*.48,1.92+r*.41,.256],.004,white);
+    cylinder(fascia,r+.012,r+.012,.018,m.metal,x,.01,-.051,'z',40);
+    meshPart('Analog gauge',cylinder(fascia,r,r,.021,dial,x,.01,-.063,'z',40));
+    for(let i=0;i<11;i++){const a=-Math.PI*.78+i*Math.PI*1.56/10;const mark=box(fascia,.008,.017,.007,white,x+Math.sin(a)*r*.77,.01+Math.cos(a)*r*.77,-.077);mark.rotation.z=-a}
+    bar(fascia,[x,.01,-.082],[x-r*.48,.01+r*.41,-.082],.004,white);
    }
    meshPart('MAZ monitor',box(inside,.43,.33,.105,teal,.88,2.20,.31,.025));
    box(inside,.35,.25,.012,black,.88,2.20,.249,.012);
    box(inside,.25,.15,.008,lit,.88,2.21,.239,.006);
    for(let i=0;i<4;i++)box(inside,.19,.008,.004,black,.88,2.16+i*.029,.233);
    for(let i=0;i<5;i++)box(inside,.031,.023,.009,gray,.72+i*.078,2.086,.238,.003);
-   box(inside,.37,.16,.045,black,.64,1.93,.273,.018);
-   for(let i=0;i<4;i++)for(let j=0;j<3;j++)box(inside,.048,.025,.009,gray,.52+i*.075,1.89+j*.036,.245,.003);
+   box(fascia,.37,.16,.045,black,.64,.02,-.054,.018);
+   for(let i=0;i<4;i++)for(let j=0;j<3;j++)box(fascia,.048,.025,.009,gray,.52+i*.075,-.02+j*.036,-.080,.003);
    for(let i=0;i<4;i++)for(let j=0;j<3;j++){
-    const x=-1.05+i*.13,y=1.84+j*.10;
-    cylinder(inside,.030,.030,.022,m.metal,x,y,.285,'z',20);
-    cylinder(inside,.022,.022,.025,j===0?teal:black,x,y,.27,'z',20);
+    const x=-1.05+i*.13,y=-.07+j*.10;
+    cylinder(fascia,.030,.030,.022,m.metal,x,y,-.051,'z',20);
+    cylinder(fascia,.022,.022,.025,j===0?teal:black,x,y,-.066,'z',20);
    }
    // Controls rendered as physical objects only; no driving simulation.
    box(inside,.48,.035,.32,teal,.48,1.78,-.04,.045);
@@ -193,7 +193,7 @@ export function createBR481(){
     box(inside,.056,.12,.068,black,x,2.04,-.19,.025);
    }
    for(const x of [-.86,-.65,-.44,.91]){cylinder(inside,.033,.033,.019,m.metal,x,1.78,-.19,'y',24);cylinder(inside,.024,.024,.022,teal,x,1.79,-.19,'y',24)}
-   cylinder(inside,.05,.05,.02,m.tail,-.96,2.02,.26,'z',24);
+   cylinder(fascia,.05,.05,.02,m.tail,-1.16,.145,-.057,'z',24);
    // Adjustable-looking seat pedestal, cushion, back, headrest and armrests.
    cylinder(inside,.24,.29,.12,m.frame,.27,1.16,-1.06);
    cylinder(inside,.08,.08,.39,m.metal,.27,1.37,-1.06);
@@ -255,14 +255,14 @@ export function createBR481(){
    else box(q,.39,.08,.075,rail,0,1.43,-.26,.012);
   }
   // Opposing pairs in longitudinal bays; multipurpose zone intentionally open.
-  const bays=[[-7.12,-6.26],[-4.18,-3.22],[-2.20,-1.24],[1.24,2.20],[3.22,4.18],[6.26,7.12]];
+  const bays=[[-7.64,-6.87],[-4.30,-3.34],[-2.28,-1.32],[1.32,2.28],[3.34,4.30],[6.91,7.87]];
   for(const [lo,hi] of bays){
    if(main&&(hi>6.2||lo>0&&hi<5.0))continue;
    for(const sign of [-1,1])for(const x of [.73,1.19]){seat(sign*x,lo,1);seat(sign*x,hi,-1)}
   }
   // Official 2025 ground plan: multipurpose area is in the A-car between the leading and middle doors.
   if(main)for(const side of [-1,1])for(const z of [1.32,1.82,2.32,2.82,3.32,3.82]){
-   const q=new THREE.Group();q.position.set(side*1.25,0,z);q.rotation.y=-side*Math.PI/2;passenger.add(q);q.name='Multipurpose fold-up seat';
+   const q=new THREE.Group();q.position.set(side*1.20,0,z);q.rotation.y=-side*Math.PI/2;passenger.add(q);q.name='Multipurpose fold-up seat';
    box(q,.45,.09,.39,upholstery,0,1.48,0,.04);box(q,.45,.53,.08,upholstery,0,1.77,-.20,.04);box(q,.36,.065,.09,rail,0,1.41,-.22,.01);
   }
   const saloonLo=main?-8.55:-7.9,saloonHi=main?6.35:8.55;
@@ -280,8 +280,9 @@ export function createBR481(){
    for(const dz of [-5.8,0,5.8])if(dz>saloonLo&&dz<saloonHi){
     for(const z of [dz-.79,dz+.79]){
      bar(passenger,[side*.57,1.08,z],[side*.57,2.80,z],.024,rail);
-     box(passenger,.027,.92,.37,m.glass,side*1.12,2.04,z,.008).name='Vestibule partition glass';
-     box(passenger,.04,.055,.40,rail,side*1.12,1.56,z,.012);
+     box(passenger,.58,.92,.027,m.glass,side*1.18,2.04,z,.008).name='Vestibule partition glass';
+     box(passenger,.58,.055,.04,rail,side*1.18,1.56,z,.012);
+     bar(passenger,[side*.89,1.56,z],[side*.89,2.51,z],.015,rail);
     }
     box(passenger,.025,.13,.11,yellow,side*1.47,1.81,dz+.64,.012);
     box(passenger,.026,.13,.10,m.red,side*1.46,2.02,dz+.64,.01);
@@ -295,7 +296,7 @@ export function createBR481(){
   // High-contrast wheelchair marking drawn locally, not a copied photographic asset.
   if(main){
    const canvas=document.createElement('canvas');canvas.width=256;canvas.height=256;const ctx=canvas.getContext('2d');ctx.fillStyle='#e7d331';ctx.fillRect(0,0,256,256);ctx.strokeStyle='#263039';ctx.lineWidth=13;ctx.lineCap='round';ctx.beginPath();ctx.arc(116,155,55,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#263039';ctx.beginPath();ctx.arc(114,45,17,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.moveTo(114,73);ctx.lineTo(120,126);ctx.lineTo(174,126);ctx.lineTo(203,191);ctx.stroke();const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
-   const sign=add(passenger,new THREE.PlaneGeometry(.72,.72),new THREE.MeshBasicMaterial({map:tex}),.70,1.085,3.0);sign.rotation.x=-Math.PI/2;sign.name='Wheelchair floor marking';
+   const sign=add(passenger,new THREE.PlaneGeometry(.72,.72),new THREE.MeshBasicMaterial({map:tex}),.72,1.083,4.48);sign.rotation.x=-Math.PI/2;sign.name='Wheelchair floor marking';
   }
   cab(p,dir*outer,dir,main);
   // Open gangway: surround geometry instead of a solid plate across the passage.
@@ -304,17 +305,17 @@ export function createBR481(){
   box(p,1.34,.32,.11,m.wall,0,3.15,end,.025);
   for(const x of [-.74,.74])box(p,.15,2.10,.42,m.rubber,x,2.10,-dir*8.78,.04);
   box(p,1.63,.18,.42,m.rubber,0,3.15,-dir*8.78,.04);
-  box(p,1.35,.09,.44,m.floor,0,1.04,-dir*8.78,.012);
+  box(p,1.35,.09,.44,m.floor,0,1.035,-dir*8.78,.012);
   box(p,.5,.21,.76,m.frame,0,.60,dir*8.88,.055);
   return p;
  }
  car(9.08,1,true);car(-9.08,-1,false);
  // Flexible inter-car passage with folds, and physical couplers.
- box(root,1.40,.10,1.10,m.floor,0,1.04,0,.015).name='Open gangway floor';
+ box(root,1.40,.10,.96,m.floor,0,1.03,0,.012).name='Open gangway floor';
  box(root,1.44,.07,.86,m.wall,0,3.04,0,.012);
  for(let i=0;i<11;i++){const z=-.32+i*.064;box(root,1.76,.10,.055,m.rubber,0,3.10,z,.018);for(const x of [-.85,.85])box(root,.10,2.0,.055,m.rubber,x,2.10,z,.018)}
  for(const dir of [-1,1])box(root,.34,.23,.38,m.frame,0,.60,dir*18.21,.04);
- root.userData={...BR481_DIMENSIONS,prototype:true,exteriorRevision:3,interiorRevision:3,finish,source:'S-Bahn Berlin official fleet specifications; independently estimated details'};
+ root.userData={...BR481_DIMENSIONS,prototype:true,exteriorRevision:3,interiorRevision:4,finish,source:'S-Bahn Berlin official fleet specifications; independently estimated details'};
  return root;
 }
 
