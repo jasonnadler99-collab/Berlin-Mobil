@@ -62,32 +62,42 @@ export function createBR483Fleet(){
   panel(edge,end,1,1.56,m.red);panel(edge,end,1.56,3.25,m.yellow);
  }
  function cabFront(p,tail){
-  // Nearly planar rounded rectangular black mask, broad windscreen, horizontal LEDs.
+  // Independently estimated sloped and softly curved composite nose.
   const g=new THREE.Group();g.name='Full driver cab';g.position.z=end;p.add(g);
-  const z=.045;
-  const front=(shape,mat,x,y,d,name='')=>add(g,new THREE.ShapeGeometry(shape,16),mat,x,y,z+d,name);
-  front(hole(rect(3.12,2.04,.20),2.52,1.94,.13,0,-.015),m.yellow,0,2.55,0);
-  front(hole(rect(2.52,1.94,.13),2.24,1.12,.08,0,.16),m.black,0,2.535,.008,'Front mask');
-  front(rect(2.24,1.12,.08),m.wind,0,2.695,.012,'Windscreen');
-  front(hole(rect(3.10,.86,.12),.86,.52,.06,0,.01),m.red,0,1.14,0);
+  const profile=(x,y)=>.066-.044*(x/1.57)**2-.095*Math.max(0,y-1.6);
+  const front=(shape,mat,x,y,d,name='')=>{
+   const flat=new THREE.ShapeGeometry(shape,12),pos=flat.attributes.position,idx=flat.index,vertices=[],normals=[];
+   const push=(a,b)=>{vertices.push(a,b,profile(a,b)+d);normals.push(...new THREE.Vector3(.088*a/(1.57**2),b>1.6?.095:0,1).normalize().toArray())};
+   const at=i=>[pos.getX(i)+x,pos.getY(i)+y],mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
+   function split(a,b,c,n){if(!n){push(...a);push(...b);push(...c);return}const ab=mid(a,b),bc=mid(b,c),ca=mid(c,a);split(a,ab,ca,n-1);split(ab,b,bc,n-1);split(ca,bc,c,n-1);split(ab,bc,ca,n-1)}
+   for(let i=0;i<idx.count;i+=3)split(at(idx.getX(i)),at(idx.getX(i+1)),at(idx.getX(i+2)),2);
+   flat.dispose();const geom=new THREE.BufferGeometry();geom.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geom.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));return add(g,geom,mat,0,0,0,name)
+  };
+  front(hole(rect(3.12,2.05,.20),2.52,1.90,.13,0,-.015),m.yellow,0,2.55,0);
+  front(hole(rect(2.52,1.90,.13),2.30,1.48,.10,0,.15),m.black,0,2.535,.008,'Front mask');
+  front(rect(2.30,1.48,.10),m.wind,0,2.685,.012,'Windscreen');
+  front(hole(rect(3.10,.86,.12),.86,.52,.06,0,.01),m.yellow,0,1.14,0,'Gold lower nose');
+  front(hole(rect(2.45,.42,.09),2.22,.31,.06),m.black,0,1.78,.018,'Lower light surround');
   // Side pillars and upper cap provide depth; no solid block behind the glass.
   for(const s of [-1,1]){
-   box(g,.16,1.94,.19,m.yellow,s*1.47,2.52,-.065,.07);
+   box(g,.15,1.94,.30,m.yellow,s*1.47,2.52,-.12,.065);
    box(g,.66,.23,.10,m.black,s*1.07,1.27,.065,.045);
    for(let i=0;i<5;i++)box(g,.56,.014,.025,m.frame,s*1.07,1.20+i*.032,.124,.004);
-   box(g,.53,.105,.055,m.black,s*.80,1.80,.076,.025);
-   box(g,.43,.042,.030,tail?m.tail:m.head,s*.80,1.80,.113,.012,'End lamp');
+   front(rect(.64,.13,.055),m.black,s*.78,1.78,.025);
+   front(rect(.55,.044,.020),tail?m.tail:m.head,s*.78,1.78,.031,'End lamp');
   }
-  box(g,2.78,.11,.22,m.yellow,0,3.53,-.075,.045);
+  box(g,2.78,.11,.27,m.yellow,0,3.53,-.12,.045);
+  front(rect(.47,.035,.012),tail?m.black:m.head,0,3.39,.030,'Upper headlamp');
   box(g,.77,.48,.32,m.black,0,1.15,-.15,.04);
   box(g,.36,.23,.37,m.steel,0,.72,.020,.05);
   cyl(g,.085,.20,m.frame,0,.72,.15,'z');
   // Nominal outer coupler face is 9.20 m from car center.
   box(g,.34,.21,.23,m.frame,0,.61,.135,.035,'Outer coupler');
-  if(!tail)sign(g,'S41  Ring',1.68,.17,0,3.22,.070);
-  else box(g,1.68,.17,.025,m.black,0,3.22,.068,.015);
-  bar(g,[.15,2.18,.09],[.86,2.81,.09],.014,m.rubber);
-  bar(g,[.86,2.32,.10],[.86,3.03,.10],.010,m.rubber);
+  if(!tail){const display=sign(g,'S41  Ring',1.68,.17,0,3.20,profile(0,3.20)+.038);display.rotation.x=.095;}
+  else front(rect(1.68,.17,.015),m.black,0,3.20,.025);
+  const wiper=(a,b,r)=>bar(g,[...a,profile(...a)+.038],[...b,profile(...b)+.038],r,m.rubber);
+  wiper([.04,1.99],[.83,2.64],.014);
+  wiper([.77,2.20],[.83,2.64],.01);wiper([.83,2.64],[.89,3.02],.01);
   // Interior separated by a rear bulkhead and a blue console with inclined screens.
   box(g,2.88,2.18,.075,m.wall,0,2.09,-2.14,.02);
   box(g,.72,1.94,.085,m.seatback,-.85,2.02,-2.095,.035);
@@ -104,7 +114,7 @@ export function createBR483Fleet(){
  function openEnd(p,z){for(const x of [-1.05,1.05])box(p,.70,2.24,.12,m.wall,x,2.12,z,.035);box(p,1.4,.33,.13,m.wall,0,3.08,z,.035);for(const x of [-.77,.77])box(p,.12,2.05,.28,m.rubber,x,2.03,z,.03);box(p,1.62,.14,.28,m.rubber,0,3.09,z,.03)}
  function car(root,index,count){
   const isEnd=index===0||index===count-1,tail=index===count-1;
-  const p=new THREE.Group();p.name=isEnd?'End car':'Intermediate car';p.userData.car=true;p.position.z=(count/2-index-.5)*pitch;p.rotation.y=tail?Math.PI:0;root.add(p);
+  const p=new THREE.Group();p.name=isEnd?'End car':'Intermediate car';p.userData.car=true;p.position.z=(count/2-index-.5)*pitch;p.rotation.y=index>=count/2?Math.PI:0;root.add(p);
   box(p,3.0,.16,17.90,m.floor,0,.92,0,.02);
   for(const s of [-1,1])sideWall(p,s,isEnd);
   // Swept rounded roof shell; internal ceiling is separate.
@@ -126,21 +136,34 @@ export function createBR483Fleet(){
    box(q,.44,.10,.43,upholstery,0,1.47,0,.05);box(q,.44,.57,.10,upholstery,0,1.79,-.205,.045);box(q,.45,.56,.052,m.seatback,0,1.79,-.27,.03);box(q,.40,.065,.34,m.seatback,0,1.39,0,.02);
    bar(q,[0,1.38,-.16],[s*.24,1.18,-.16],.028,m.steel);
   }
-  const bays=[[-7.85,-6.85],[-4.35,-3.35],[-2.35,-1.35],[1.35,2.35],[3.35,4.35],[6.85,7.85]];
-  for(const [a,b] of bays){if(isEnd&&(a>0&&a<5||b>hi))continue;for(const s of [-1,1])for(const x of [.73,1.19]){seat(s,x,a,1);seat(s,x,b,-1)}}
-  if(isEnd)for(const s of [-1,1])for(const z of [1.35,1.88,2.41,2.94,3.47]){const q=new THREE.Group();q.name='Fold-up seat';q.position.set(s*1.22,0,z);q.rotation.y=-s*Math.PI/2;p.add(q);box(q,.45,.085,.39,upholstery,0,1.47,0,.04);box(q,.45,.50,.08,upholstery,0,1.77,-.20,.04)}
+  // Match current published production totals (31 fixed + 10 folding per end car,
+  // 44 fixed + 10 folding per intermediate car). Individual positions remain estimated.
+  const rows=isEnd?[[-7.85,1],[-6.85,-1],[-4.35,1],[-3.35,-1],[-2.35,1],[-1.35,-1],[1.35,1],[2.35,-1]]:[[-4.35,1],[-3.35,-1],[-2.35,1],[-1.35,-1],[1.10,1],[1.96,-1],[2.82,1],[3.68,-1],[4.54,1],[6.85,1],[7.85,-1]];
+  for(const [z,dir] of rows)for(const s of [-1,1])for(const x of [.73,1.19]){
+   if(isEnd&&z===2.35&&s===1&&x===.73)continue;
+   seat(s,x,z,dir)
+  }
+  for(const s of [-1,1])for(const z of (isEnd?[3.05,3.53,4.01,4.49,4.97]:[-8.40,-7.97,-7.54,-7.11,-6.68])){const q=new THREE.Group();q.name='Fold-up seat';q.position.set(s*1.22,0,z);q.rotation.y=-s*Math.PI/2;p.add(q);box(q,.45,.085,.39,upholstery,0,1.47,0,.04);box(q,.45,.50,.08,upholstery,0,1.77,-.20,.04)}
   box(p,2.84,.045,hi-lo,m.wall,0,3.13,(lo+hi)/2,.01);
   for(const s of [-1,1]){
    let a=lo;for(const d of doors){const b=d-.68;if(b>a)box(p,.05,.67,b-a,m.wall,s*1.47,1.34,(a+b)/2,.01);a=d+.68}
    if(hi>a)box(p,.05,.67,hi-a,m.wall,s*1.47,1.34,(a+hi)/2,.01);
    box(p,.075,.22,hi-lo,m.wall,s*1.45,3.0,(lo+hi)/2,.025);
    box(p,.12,.026,hi-lo-.1,m.light,s*.99,3.09,(lo+hi)/2,.012);
+   for(let z=lo+.65;z<hi-.25;z+=.92){if(doors.some(d=>Math.abs(z-d)<.80))continue;const loop=new THREE.Mesh(new THREE.TorusGeometry(.065,.012,8,16),m.seatback);loop.position.set(s*.93,2.59,z);p.add(loop);loop.name='Hand strap';bar(p,[s*.93,2.74,z],[s*.93,2.65,z],.011,m.rubber);}
    bar(p,[s*.93,2.74,lo+.2],[s*.93,2.74,hi-.2],.018,m.steel);
    for(const d of doors)for(const z of [d-.75,d+.75])if(z<hi){
     bar(p,[s*.60,1.0,z],[s*.60,2.76,z],.024,m.steel);
     box(p,.57,.92,.026,m.glass,s*1.18,2.02,z,.008,'Vestibule partition');box(p,.57,.045,.04,m.steel,s*1.18,1.55,z,.01)
    }
   }
+  // Distinct darker vestibule floors, interior and exterior information screens.
+  const vestibule=std(0x454b4d,.94);
+  for(const dz of doors){box(p,2.89,.008,1.30,vestibule,0,1.004,dz,.002,'Vestibule floor');for(const s of [-1,1]){
+    box(p,.028,.20,.38,m.black,s*1.43,2.82,dz+.93,.025);
+    sign(p,'S41 Ring',.34,.14,s*1.411,2.82,dz+.93,-s*Math.PI/2);
+  }}
+  for(const z of [lo+1,0,hi-1]){const dome=add(p,new THREE.SphereGeometry(.055,16,10,0,Math.PI*2,0,Math.PI/2),m.black,0,3.08,z,'Interior CCTV');dome.rotation.x=Math.PI;}
   openEnd(p,-end);if(isEnd)cabFront(p,tail);else openEnd(p,end);
   if(!isEnd||index===0)sign(p,'Naechste Station',1.10,.17,0,2.97,-8.70);
  }
@@ -153,7 +176,7 @@ export function createBR483Fleet(){
    for(let j=0;j<9;j++){const v=-.24+j*.06;for(const s of [-1,1])box(g,.11,2.09,.055,m.rubber,s*.78,2.04,v,.018);box(g,1.66,.11,.055,m.rubber,0,3.10,v,.015)}
    for(let j=0;j<9;j++)box(g,1.31,.012,.025,m.steel,0,1.003,-.24+j*.06);
   }
-  root.userData={cars:count,nominalLength:count*pitch,finish,prototype:true};root.updateMatrixWorld(true);return root;
+  root.userData={cars:count,nominalLength:count*pitch,finish,prototype:true,exteriorRevision:2,interiorRevision:2};root.updateMatrixWorld(true);return root;
  }
  return {2:build(2),4:build(4),finish};
 }
