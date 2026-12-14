@@ -133,7 +133,7 @@ export function createCitaro(){
  const rearGlass=add(back,new THREE.ShapeGeometry(rect(2.02,.75,.055),12),m.wind,0,2.24,-.020,'Rear glazing');rearGlass.rotation.y=Math.PI;
  for(const s of [-1,1])skin(back,[[s*1.257,.34,.16],[s*1.257,2.91,.16]],[[s*1.263,.34,0],[s*1.263,2.91,0]],shell,'Rear corner closure');
  const rearCap=[[-1.24,2.89],[-1.12,3.035],[-.65,3.075],[0,3.095],[.65,3.075],[1.12,3.035],[1.24,2.89]];skin(back,rearCap.map(([x,y])=>[x,y,.16]),rearCap.map(([x,y])=>[x,y,0]),shell,'Rear roof blend');const topShape=new THREE.Shape([...rearCap.map(([x,y])=>new THREE.Vector2(x,y)),new THREE.Vector2(1.24,2.89),new THREE.Vector2(-1.24,2.89)]);const rearTop=add(back,new THREE.ShapeGeometry(topShape),shell,0,0,.001,'Rear roof fascia');rearTop.rotation.y=Math.PI;
- label(back,'M27',.60,.19,0,2.24,-.071,Math.PI);
+ label(back,'M27',.60,.19,0,2.24,-.071,Math.PI,'#141b20','#fffdf1','Rear destination display');
  for(const s of [-1,1]){box(back,.22,.65,.065,m.black,s*1.09,1.01,-.02,.04);for(let i=0;i<3;i++)box(back,.13,.14,.02,i===1?m.amber:m.tail,s*1.09,.79+i*.18,-.062,.025,'Rear lamp');}
  box(back,1.02,.62,.025,m.frame,.56,.81,-.025,.035,'Engine hatch');for(let i=0;i<11;i++)box(back,.92,.020,.025,m.black,.56,.57+i*.048,-.045,.004,'Engine ventilation grille');
  label(back,'CITARO',.33,.10,-.62,.70,-.06,Math.PI,null,'#22282a');label(back,'B  V  4801',.37,.10,0,.46,-.07,Math.PI,'#eaeae7','#25282a');
