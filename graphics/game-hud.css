@@ -50,3 +50,40 @@ body.walking #driveControls{width:auto;max-width:calc(100vw - 24px)}body.walking
 @media(max-width:780px){#objective{width:min(285px,48vw);padding:9px 10px}#gameToolbar{max-width:47vw;flex-wrap:wrap;justify-content:flex-end}#gameToolbar button{padding:6px;min-height:36px;font-size:12px}#gameToolbar kbd{display:none}#instrument{width:190px;padding:6px}#speedDial{width:113px}#speed{font-size:25px}.meter-track{height:44px}.meter{width:27px}.meter span{font-size:7px}#driveControls{width:calc(100vw - 220px);padding:6px}#panel #driveControls button{font-size:12px;padding:6px}}
 @media(max-width:530px){#objective{width:55vw}#gameToolbar{max-width:38vw}#instrument{bottom:calc(var(--safe-bottom) + 156px);width:153px}#speedDial{width:91px}#speed{font-size:22px}.meter{width:22px}.meter span{font-size:6px}.meter-track{height:36px}#doorState{display:none}#driveControls{width:calc(100vw - 24px)}#controlHint{display:none}body.walking #instrument{display:none}}
 @media(max-height:500px) and (min-width:531px){#objective{padding:6px 9px;width:250px}#people,#careerHUD{display:none}#instrument{width:170px}#speedDial{width:100px}#speed{font-size:23px}.meter-track{height:40px}#driveControls{width:calc(100vw - 210px)}#panel #driveControls button{min-height:33px;padding:5px 8px}#more{max-height:calc(100dvh - 76px);top:54px}}
+
+/* Fixed simulator controls: no sliders, scrolling or swiping during driving. */
+[hidden]{display:none!important}
+body.vehicle-bus .rail-only,body:not(.vehicle-bus) #busControls,#steering,.legacy-controls{display:none!important}
+body.walking #driveControls .driving,body.auto-service #driveControls .driving,body.compact #driveControls{display:none!important}
+#driveControls{width:min(540px,calc(100vw - 270px));padding:10px;background:#111b23e8;border-color:#94a9b338;overflow:visible}
+#controlHint{display:none}#driveControls .control-head{display:none}
+.notch-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:10px;color:#aabdc8;letter-spacing:.08em}.notch-head strong{font-size:13px;color:#e5edf1;letter-spacing:0}
+.notches{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}
+#panel .notches button{min-width:0;min-height:44px;padding:4px 1px;font-weight:700;font-size:12px;background:#27343d;border-color:#7a8a9645}
+#panel .notches button:nth-child(-n+4){color:#e8b3a5}#panel .notches button:nth-child(n+6){color:#a7d8c5}
+#panel .notches button.active{background:#e8c15d;color:#122029;border-color:#f6d990}
+.rail-step,.rail-actions,.bus-actions{display:grid;gap:5px;margin-top:7px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.rail-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+#panel .rail-step button,#panel .rail-actions button,#panel .bus-actions button{min-height:40px;padding:5px;font-size:12px;white-space:normal;line-height:1.15}
+#panel #railDown,#panel #railUp{font-size:18px;font-weight:700}#panel #railPark[aria-pressed=true],#panel #busPark[aria-pressed=true]{color:#ffdc8d;border-color:#b99a50}
+#panel #busEmergency{background:#653536;border-color:#ab514e;color:#ffd9d4}
+#panel #left[aria-pressed=true],#panel #right[aria-pressed=true]{border-color:#79cba6;background:#27483b}
+.bus-layout{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
+.bus-steering{text-align:center}.small-label{font-size:10px;color:#aabdc8;letter-spacing:.07em}
+.bus-steer-keys{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:5px}
+#panel [data-hold]{touch-action:none;user-select:none;-webkit-user-select:none}
+#panel .bus-steer-keys button{width:44px;height:53px;padding:0;font-size:19px}
+#wheelVisual{width:50px;height:50px;flex:none;color:#b9c9d2;will-change:transform}#wheelVisual svg{width:100%;height:100%}
+.bus-pedals{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#panel .bus-pedals button{min-height:74px;font-size:12px;font-weight:750;display:grid;align-content:center;gap:5px;padding:5px}
+.bus-pedals small{font-size:16px}
+#panel #busGas{background:#24463c;border-color:#78ae96}#panel #busBrake{background:#513b31;border-color:#d3a27d}
+#panel [data-hold].held{background:#526d7c!important;outline:2px solid #e8c15d}
+#busDoors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:8px}
+#panel #busDoors button{min-height:43px;display:grid;gap:2px;padding:5px;font-size:12px;font-weight:700}
+#busDoors small{color:#a9bac6;font-size:10px;font-weight:400}#panel #busDoors button[data-open=true]{border-color:#79cba6;background:#27483b}
+#gameToolbar{gap:4px}#panel #gameToolbar button{padding:7px 8px}
+@media(pointer:coarse){#panel .rail-step button,#panel .rail-actions button,#panel .bus-actions button{min-height:44px}}
+@media(max-width:850px){#driveControls{width:calc(100vw - 220px)}#panel .bus-steer-keys button{width:34px;height:45px}#wheelVisual{width:40px;height:40px}.bus-layout{gap:5px}#panel .bus-pedals button{min-height:57px}}
+@media(max-width:530px){#driveControls{width:calc(100vw - 24px)}#instrument{bottom:calc(var(--safe-bottom) + 205px)}body.vehicle-bus #instrument{bottom:calc(var(--safe-bottom) + 186px)}#gameToolbar{max-width:42vw}.notches{gap:3px}#panel .notches button{min-height:39px;font-size:10px}#panel .rail-step button,#panel .rail-actions button,#panel .bus-actions button{min-height:39px}}
+@media(max-height:500px) and (min-width:531px){#driveControls{width:calc(100vw - 210px);padding:6px}.notch-head{margin-bottom:3px}#panel .notches button,#panel .rail-step button,#panel .rail-actions button,#panel .bus-actions button{min-height:32px}.rail-step,.rail-actions,.bus-actions{margin-top:4px}#panel .bus-pedals button{min-height:45px}#panel #busDoors button{min-height:33px}#busDoors{margin-top:4px}}

@@ -1,0 +1,3 @@
+# Fahrzeugsteuerung 1.0.5
+
+Schienenfahrzeuge: kombinierter Hebel A/D in beide Richtungen, neun direkt antippbare Spielstufen, Neutralstellung, Feststellbremse, Türfreigabe und zentraler Türschluss. Keine Kopie einer realen Hebelrastung. Semikolon/Ö löst, Apostroph/Ä verstärkt die Bremse. Bus: momentane Pedale W/S, selbstzentrierende Lenkung A/D, drei rechte Einzeltüren (4/5/6), P Feststellbremse, H Signal. Touchflächen unterstützen gleichzeitige Eingaben. Alle Funktionen für normales Fahren sind ohne Wischen erreichbar. Die bisherigen Fahrzeugmodelle bleiben erhalten. Tests für Bus-Einzeltüren und Eingaberegeln sowie Browser-Smoke-Test ergänzt.

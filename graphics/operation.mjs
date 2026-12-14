@@ -26,7 +26,8 @@ export function requestDoor(s,id,access=false){let d=s.doors[id];if(!d)return fa
  if(s.speed>.035||s.release!==d.side||!s.atStop||s.emergency){d.request=true;s.stopRequest=true;return false}d.request=false;d.timer=0;if(access)d.access=7;if(['released','closing','warning'].includes(d.state))d.state='opening';return true}
 export function closeLocal(s,id){const d=s.doors[id];if(!s.profile.localClose||!d||d.state!=='open'||d.blocked>0)return false;d.state='warning';d.timer=0;return true}
 export function driverDoor(s,id){const d=s.doors[id];if(s.type!=='citaro'||!d||s.speed>.035||!s.atStop||s.emergency)return false;if(d.state==='open'||d.state==='opening'){if(d.blocked>0)return false;d.state='warning';d.timer=0;return true}if(!s.release&&!releaseDoors(s,d.side))return false;return requestDoor(s,id)}
-export function centralClose(s){s.release=0;for(const d of s.doors){d.request=false;if(d.progress>0||['opening','open','warning','closing'].includes(d.state)){d.state='warning';d.timer=0}else d.state='locked'}s.notice='Zentrales Schließen'}
+export function toggleBusDoor(s,id){const d=s.doors[id];if(s.type!=='citaro'||!d||d.side!==-1||s.speed>.035||!s.atStop||s.emergency)return false;s.busManualDoors=true;if(d.state==='open'||d.state==='opening'){if(d.blocked>0)return false;d.manual=false;d.request=false;d.state='warning';d.timer=0;return true}if(d.state==='warning'||d.state==='closing'){d.manual=true;d.state='opening';d.timer=0;return true}s.lever=0;s.parking=true;s.release=-1;d.manual=true;d.request=false;d.state='opening';d.timer=0;return true}
+export function centralClose(s){s.release=0;for(const d of s.doors){d.manual=false;d.request=false;if(d.progress>0||['opening','open','warning','closing'].includes(d.state)){d.state='warning';d.timer=0}else d.state='locked'}s.notice='Zentrales Schließen'}
 export function emergency(s){s.emergency=true;s.lever=-1;s.notice='Notbremse (Simulation)'}
 export function resetEmergency(s){if(s.speed>.035)return false;s.emergency=false;s.lever=0;s.parking=true;return true}
 export function parking(s,on){if(on&&s.speed>.1)return false;if(!on&&(!locked(s)||s.emergency))return false;s.parking=on;return true}
@@ -34,16 +35,17 @@ export function steer(s,v){s.steer=s.profile.rail?0:clamp(Number(v)||0,-1,1)}
 function doorStep(s,dt){for(const d of s.doors){d.blocked=Math.max(0,d.blocked-dt);d.access=Math.max(0,d.access-dt);if(d.state==='opening'){d.progress=Math.min(1,d.progress+dt/.95);if(d.progress===1){d.state='open';d.timer=0}}
  else if(d.state==='open'){if(d.blocked>0)d.timer=0;else d.timer+=dt;if(!s.release||(s.profile.auto&&d.timer>=s.profile.auto&&d.access===0)){if(d.blocked===0){d.state='warning';d.timer=0}}}
  else if(d.state==='warning'){if(d.blocked>0){d.state='open';d.timer=0}else{d.timer+=dt;if(d.timer>=.65)d.state='closing'}}
- else if(d.state==='closing'){if(d.blocked>0){d.state='opening';d.timer=0}else{d.progress=Math.max(0,d.progress-dt/1.1);if(d.progress===0){d.state=s.release===d.side?'released':'locked';d.timer=0}}}
+ else if(d.state==='closing'){if(d.blocked>0){d.state='opening';d.timer=0}else{d.progress=Math.max(0,d.progress-dt/1.1);if(d.progress===0){d.state=s.busManualDoors&&!d.manual?'locked':s.release===d.side?'released':'locked';d.timer=0}}}
  if(d.state==='released'&&s.release!==d.side)d.state='locked';
-}}
+}if(s.busManualDoors&&s.doors.every(d=>d.state==='locked'&&d.progress===0)){s.release=0;s.busManualDoors=false;}}
+
 function peopleStep(s,dt){
  for(const p of s.passengers)if(p.state==='transfer'&&s.time>=p.transferReady)p.connectionAvailable=true; // No fictitious arrival without an actual connecting service.
 
  for(const p of s.passengers){if(p.state==='boarding'||p.state==='alighting'){const d=s.doors[p.door];if(!d||d.progress<.9){p.progress=0;p.state=p.state==='boarding'?'waiting':p.seat<0?'standing':'seated';continue}d.blocked=.35;p.progress+=dt/1.4;if(p.progress>=1){if(p.state==='alighting'){p.state=p.transfer?'transfer':'arrived';if(p.transfer){p.connection=planTrip(TRAINING_GRAPH,STOPS[s.stop].name,'Anschluss')?.legs||[];p.transferReady=s.time+90}p.seat=-1;s.served++;if(p.transfer)s.transfers++}else{const used=new Set(s.passengers.filter(q=>['seated','boarding','alighting'].includes(q.state)&&q!==p).map(q=>q.seat));if(Number.isInteger(s.playerSeat)&&s.playerSeat>=0)used.add(s.playerSeat);let seat=-1;for(let i=0;i<s.seatCount;i++)if(!used.has(i)){seat=i;break}p.seat=seat;p.state=seat<0?'standing':'seated'}p.progress=1}}
  }
  if(!s.atStop||!s.release)return;s.clock+=dt;if(s.clock<.45)return;s.clock=0;
- const candidates=s.doors.filter(d=>d.side===s.release);if(!candidates.length)return;
+ const candidates=s.doors.filter(d=>d.side===s.release&&(!s.busManualDoors||d.manual));if(!candidates.length)return;
  const q=s.passengers.find(p=>['seated','standing'].includes(p.state)&&p.destination===s.stop)||s.passengers.find(p=>p.state==='waiting'&&p.origin===s.stop);
  if(!q)return;const d=candidates[q.id%candidates.length];if(d.state!=='open'){requestDoor(s,d.id);return}if(s.passengers.some(p=>['boarding','alighting'].includes(p.state)&&p.door===d.id))return;
  if(q.state==='waiting'&&s.passengers.filter(p=>['seated','standing','boarding'].includes(p.state)).length>=s.seatCount+20)return;
