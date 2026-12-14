@@ -19,11 +19,13 @@ export function createCitaro(){
 
 
  const root=new THREE.Group();root.name='BVG Mercedes-Benz Citaro C2 G';
- const canvas=document.createElement('canvas');canvas.width=canvas.height=256;const ctx=canvas.getContext('2d');ctx.fillStyle='#35383b';ctx.fillRect(0,0,256,256);let seed=735;for(let i=0;i<800;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const x=seed%256;seed=(Math.imul(seed,1664525)+1013904223)>>>0;const y=seed%256;ctx.fillStyle=['#a3a6a4','#777d7d','#c8c8c1'][i%3];ctx.fillRect(x,y,2+i%4,1+i%3)}const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;const fabric=std(0xffffff,.94);fabric.map=tex;
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=256;const ctx=canvas.getContext('2d');ctx.fillStyle='#35383b';ctx.fillRect(0,0,256,256);let seed=735;for(let i=0;i<800;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const x=seed%256;seed=(Math.imul(seed,1664525)+1013904223)>>>0;const y=seed%256;ctx.fillStyle=['#b43845','#a6b0c1','#525a72','#dad6cd'][i%4];ctx.fillRect(x,y,2+i%4,1+i%3)}const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;const fabric=std(0xffffff,.94);fabric.map=tex;
  const labels=new Map();
  function label(p,text,w,h,x,y,z,rot=0,bg='#141b20',fg='#f9e1a1',name='Label'){const key=[text,bg,fg].join('|');if(!labels.has(key)){const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');if(bg){g.fillStyle=bg;g.fillRect(0,0,512,128)}g.fillStyle=fg;g.font='bold 70px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(text,256,64,495);const map=new THREE.CanvasTexture(c);map.colorSpace=THREE.SRGBColorSpace;labels.set(key,new THREE.MeshBasicMaterial({map,transparent:!bg,depthWrite:!!bg}))}const o=add(p,new THREE.PlaneGeometry(w,h),labels.get(key),x,y,z,name);o.rotation.y=rot;return o}
  const front=9.0625,rear=-9.0625,articulation=-2.05,gap=.82,frontRange=[articulation+gap/2,front],rearRange=[rear,articulation-gap/2],axles=[front-2.805,front-2.805-5.90,front-2.805-5.90-5.99],doorZ=[7.76,2.78,-7.60],right=-1;
  const wheelR=.49,half=1.275,glassX=1.258;
+ const shell=m.yellow.clone();shell.side=THREE.DoubleSide;const blackShell=m.black.clone();blackShell.side=THREE.DoubleSide;
+ function skin(p,a,b,mat,name){const v=[],ix=[];for(let i=0;i<a.length;i++)v.push(...a[i],...b[i]);for(let i=0;i<a.length-1;i++){const j=i*2;ix.push(j,j+1,j+2,j+2,j+1,j+3)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();return add(p,g,mat,0,0,0,name)}
  function wheelArchShape(w,h,local){const q=new THREE.Shape();q.moveTo(-w/2,-h/2);q.lineTo(local-.58,-h/2);q.lineTo(local-.58,-h/2+.39);q.quadraticCurveTo(local-.58,-h/2+.82,local,-h/2+.82);q.quadraticCurveTo(local+.58,-h/2+.82,local+.58,-h/2+.39);q.lineTo(local+.58,-h/2);q.lineTo(w/2,-h/2);q.lineTo(w/2,h/2);q.lineTo(-w/2,h/2);q.closePath();return q}
  function lowerPanel(p,s,a,b){if(b-a<.02)return;const localAxles=axles.filter(z=>z>a+.57&&z<b-.57);let start=a;for(const z of localAxles){const l=z-.66,h=z+.66;if(l>start)box(p,.055,.78,l-start,m.yellow,s*1.235,.76,(start+l)/2,.01);side(p,s,wheelArchShape(1.32,.90,0),m.yellow,1.265,.79,z,false,'Wheel arch bodywork');start=h}if(b>start)box(p,.055,.78,b-start,m.yellow,s*1.235,.76,(start+b)/2,.01)}
  function seat(p,x,z,y=.87,rot=0,fold=false){const q=new THREE.Group();q.name='Passenger seat';q.userData.folding=fold;q.position.set(x,0,z);q.rotation.y=rot;p.add(q);box(q,.435,.085,.425,fabric,0,y,0,.045);box(q,.43,.51,.115,fabric,0,y+.28,-.20,.045);box(q,.44,.49,.044,m.frame,0,y+.28,-.255,.03);if(!fold)box(q,.27,.39,.27,m.wall,0,y-.245,0,.025);else box(q,.32,.10,.08,m.steel,0,y-.13,-.23,.01);for(const x of [-.14,.14])bar(q,[x,y+.46,-.20],[x,y+.60,-.20],.021,m.pole);bar(q,[-.14,y+.60,-.20],[.14,y+.60,-.20],.021,m.pole);return q}
@@ -39,18 +41,18 @@ export function createCitaro(){
  }
  function body(name,a,b,isFront){const p=new THREE.Group();p.name=name;p.userData.section=true;p.userData.range=[a,b];root.add(p);
   box(p,2.39,.12,b-a,m.floor,0,.28,(a+b)/2,.018,'Low floor');
-  const endA=a+(isFront?0:.22),endB=b-(isFront?.28:0),len=endB-endA;
+  const endA=a+(isFront?0:.16),endB=b-(isFront?.28:0),len=endB-endA;
   box(p,2.49,.18,len,m.yellow,0,2.89,(endA+endB)/2,.09,'Roof side band');
   box(p,2.46,.17,len,m.white,0,3.015,(endA+endB)/2,.08,'Roof skin');
   for(const s of [-1,1]){
    const doors=s===right?doorZ.filter(z=>z>a&&z<b):[];
    const intervals=[];let edge=endA;for(const z of doors.slice().sort((x,y)=>x-y)){intervals.push([edge,z-.65]);edge=z+.65}intervals.push([edge,endB]);
-   for(const [lo,hi] of intervals){const l=hi-lo;if(l<.01)continue;lowerPanel(p,s,lo,hi);const n=Math.max(1,Math.round(l/1.35)),step=l/n;for(let j=0;j<n;j++){const z=lo+(j+.5)*step,w=step-.035;if(w<.05)continue;const cab=isFront&&s===1&&z>6.85;side(p,s,hole(rect(w,1.37,.028),Math.max(.02,w-.095),1.25,.04),m.black,glassX,1.955,z,false,'Window frame');side(p,s,rect(Math.max(.02,w-.095),1.25,.04),cab?m.wind:m.glass,1.239,1.955,z,false,cab?'Driver side glazing':'Saloon glazing');side(p,s,hole(rect(w,1.37,.028),Math.max(.02,w-.095),1.25,.04),m.wall,1.204,1.955,z,true,'Inner window surround');}box(p,.037,.27,l,m.yellow,s*1.237,2.76,(lo+hi)/2,.01);box(p,.045,.15,l,m.yellow,s*1.23,1.21,(lo+hi)/2,.01);}
-   for(const z of doors){door(p,z,doorZ.indexOf(z)+1);box(p,.05,.39,1.30,m.yellow,-1.235,2.55,z,.01)}
-   for(const [lo,hi] of intervals)if(hi-lo>.03){box(p,.04,.64,hi-lo,m.wall,s*1.186,.68,(lo+hi)/2,.01)}
+   for(const [lo,hi] of intervals){const l=hi-lo;if(l<.01)continue;lowerPanel(p,s,lo,hi);const n=Math.max(1,Math.round(l/1.52)),step=l/n;for(let j=0;j<n;j++){const z=lo+(j+.5)*step,w=step-.035;if(w<.05)continue;const cab=isFront&&s===1&&z>6.85;side(p,s,hole(rect(w,1.37,.028),Math.max(.02,w-.095),1.25,.04),m.black,glassX,1.955,z,false,'Window frame');side(p,s,rect(Math.max(.02,w-.095),1.25,.04),cab?m.wind:m.glass,1.239,1.955,z,false,cab?'Driver side glazing':'Saloon glazing');side(p,s,hole(rect(w,1.37,.028),Math.max(.02,w-.095),1.25,.04),m.wall,1.204,1.955,z,true,'Inner window surround');}box(p,.037,.24,l,m.black,s*1.237,2.755,(lo+hi)/2,.01,'Black upper window band');box(p,.045,.15,l,m.yellow,s*1.23,1.21,(lo+hi)/2,.01);for(const q of axles.filter(q=>q>lo+.66&&q<hi-.66)){side(p,s,hole(rect(1.28,.17,.025),1.22,.11,.015),m.rubber,1.264,1.18,q,false,'Wheel arch upper seam')}}
+   for(const z of doors){door(p,z,doorZ.indexOf(z)+1);box(p,.05,.39,1.30,m.black,-1.235,2.55,z,.01);box(p,.025,.025,1.29,m.amber,-1.264,2.365,z,.004,'Door warning strip')}
+   for(const [lo,hi] of intervals)if(hi-lo>.03){box(p,.04,.64,hi-lo,m.wall,s*1.186,.68,(lo+hi)/2,.01);if(hi-lo>.70){const zz=(lo+hi)/2;box(p,.014,.025,Math.max(.35,hi-lo-.16),m.frame,s*1.265,.55,zz,.003,'Side service panel seam')}}
    bar(p,[s*.83,2.48,a+.12],[s*.83,2.48,b-.25],.02,m.pole);
    for(let z=a+.45;z<b-.6;z+=.91){if(isFront&&z>6.85)continue;const o=add(p,new THREE.TorusGeometry(.056,.010,8,14),m.rubber,s*.83,2.31,z);o.name='Hand strap';bar(p,[s*.83,2.48,z],[s*.83,2.38,z],.01,m.rubber);}
-   label(p,'BVG',.30,.13,s*1.27,1.04,isFront?5.0:-4.3,s*Math.PI/2,null,'#26282a','Vehicle marking');
+   label(p,'BVG',.30,.13,s*1.27,1.04,isFront?5.0:-4.3,s*Math.PI/2,null,'#26282a','Vehicle marking');if(isFront){label(p,'4801',.25,.105,s*1.27,.90,8.52,s*Math.PI/2,null,'#26282a','Fleet number');label(p,'M27  Pankow',.98,.17,s*1.265,2.69,5.06,s*Math.PI/2,'#141b20','#f7f5de','Side destination display')}
   }
   box(p,2.29,.055,b-a-.08,m.wall,0,2.68,(a+b)/2,.02,'Ceiling');
   for(const s of [-1,1])box(p,.14,.025,b-a-.2,m.light,s*.67,2.64,(a+b)/2,.01,'Interior light strip');
@@ -60,31 +62,64 @@ export function createCitaro(){
    if(isFront&&s===right&&z>=1.55&&z<=4.6)continue;
    seat(p,s*x,z,isFront&&z>1.3?.89:1.01,0,false);
   }
-  if(isFront){for(const z of [1.50,.99])seat(p,-1.02,z,.84,Math.PI/2,true);const mark=label(p,'♿',.57,.57,-.61,.345,3.80,0,null,'#f3d54b','Accessible bay marking');mark.rotation.x=-Math.PI/2;bar(p,[-1.11,.75,3.7],[-1.11,.75,4.45],.027,m.pole);box(p,.14,.59,.78,m.wall,-1.11,.69,4.15,.06,'Wheelchair backrest');}
-  for(const z of (isFront?[5.9,1.7,-.8]:[-3.3,-5.5,-8.4]))for(const s of [-1,1])bar(p,[s*.62,.36,z],[s*.62,2.55,z],.022,m.pole);
+  if(!isFront){box(p,1.99,.15,1.58,m.floor,0,.415,-8.25,.025,'Rear raised floor');box(p,1.99,.035,.06,m.pole,0,.49,-7.46,.005,'Rear step edge')}
+  if(isFront){for(const z of [1.50,.99])seat(p,-.88,z,.84,Math.PI/2,true);const mark=label(p,'♿',.57,.57,-.61,.345,3.80,0,null,'#f3d54b','Accessible bay marking');mark.rotation.x=-Math.PI/2;bar(p,[-1.11,.75,3.7],[-1.11,.75,4.45],.027,m.pole);box(p,.14,.59,.78,m.wall,-1.11,.69,4.15,.06,'Wheelchair backrest');}
+  for(const z of (isFront?[5.9,1.7,-.8]:[-3.3,-5.5,-8.4]))for(const s of [-1,1]){bar(p,[s*.68,.36,z],[s*.68,2.55,z],.022,m.pole);const q=new THREE.Group();q.name='Saloon stop request';q.position.set(s*.68,1.27,z);q.userData.control='stop-request';p.add(q);box(q,.065,.105,.085,m.green,0,0,0,.012);cyl(q,.028,.018,m.green,-s*.038,0,0,'x');label(q,'STOP',.055,.028,-s*.05,0,0,-s*Math.PI/2,null,'#fff');}
+  for(const s of [-1,1])box(p,.32,.18,b-a-.1,m.wall,s*.98,2.56,(a+b)/2,.065,'Ceiling air duct');
   for(const z of (isFront?[5.2,.3]:[-3.8,-7.0])){box(p,.83,.20,.09,m.black,0,2.49,z,.016);label(p,'M 27  Pankow',.77,.15,0,2.49,z-.05,Math.PI,'#10181d','#e9d694','Passenger information display')}
   return p;
  }
  const f=body('Front body section',...frontRange,true),b=body('Rear body section',...rearRange,false);
  // Curved front mask and windshield; no rail vehicle parts.
- function frontFace(){const g=new THREE.Group();g.name='Citaro front';g.position.z=front;root.add(g);const profile=(x,y)=>-.11*(x/1.275)**2-.075*Math.max(0,y-1.0);function face(shape,mat,y,d,name){const geo=new THREE.ShapeGeometry(shape,14),a=geo.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i),yy=a.getY(i)+y;a.setXYZ(i,x,yy,profile(x,yy)+d)}geo.computeVertexNormals();return add(g,geo,mat,0,0,0,name)}
-  face(hole(rect(2.55,2.75,.15),2.34,1.62,.09,0,.34),m.yellow,1.55,0,'Yellow front surround');face(hole(rect(2.34,1.62,.09),2.22,1.33,.07,0,.02),m.black,1.89,.01,'Black windshield mask');face(rect(2.22,1.33,.07),m.wind,1.91,.016,'Windscreen');
-  const dest=label(g,'M27  Pankow',1.90,.20,0,2.62,profile(0,2.62)+.025);dest.rotation.x=.075;
-  face(rect(2.48,.21,.08),m.black,.36,.025,'Front bumper');
-  face(rect(1.46,.13,.025),m.black,.88,.018,'Front grille');
-  for(const s of [-1,1]){const light=new THREE.Group();light.name='Citaro headlamp cluster';light.position.set(s*.92,.66,profile(s*.92,.66)+.04);g.add(light);box(light,.49,.22,.06,m.black,0,0,0,.045);box(light,.29,.105,.02,m.head,-s*.035,.015,.04,.025);box(light,.10,.055,.02,m.amber,s*.15,-.065,.041,.012);bar(g,[s*1.17,2.45,-.20],[s*1.41,2.58,-.16],.028,m.black);box(g,.15,.39,.14,m.black,s*1.43,2.40,-.12,.04,'Exterior mirror');}
-  for(const s of [-1,1])bar(g,[s*.14,1.32,profile(s*.14,1.32)+.038],[s*.91,2.02,profile(s*.91,2.02)+.038],.011,m.black);
-  const badge=add(g,new THREE.TorusGeometry(.085,.009,8,32),m.steel,0,.99,profile(0,.99)+.032,'Mercedes star rim');for(let i=0;i<3;i++){const a=i*2*Math.PI/3;bar(g,[0,.99,profile(0,.99)+.035],[Math.sin(a)*.075,.99+Math.cos(a)*.075,profile(0,.99)+.035],.007,m.steel);}
-  label(g,'BVG',.26,.105,.64,.48,profile(.64,.48)+.035,0,null,'#202528');
-  label(g,'B  V  4801',.37,.10,0,.47,profile(0,.47)+.035,0,'#eaeae7','#25282a');
+ function frontFace(){
+  const g=new THREE.Group();g.name='Citaro front';g.position.z=front;root.add(g);
+  const profile=(x,y)=>-.22*(x/1.275)**2-.035*Math.max(0,y-1.10)-.09*Math.max(0,.70-y);
+  function face(shape,mat,y,d,name){
+   const flat=new THREE.ShapeGeometry(shape,14),a=flat.attributes.position,idx=flat.index,v=[],n=[];
+   const at=i=>[a.getX(i),a.getY(i)+y],mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
+   const push=([xx,yy])=>{v.push(xx,yy,profile(xx,yy)+d);n.push(...new THREE.Vector3(.44*xx/(1.275**2),yy>1.10?.035:yy<.70?-.09:0,1).normalize().toArray())};
+   function split(a,b,c,k){if(!k){push(a);push(b);push(c);return}const ab=mid(a,b),bc=mid(b,c),ca=mid(c,a);split(a,ab,ca,k-1);split(ab,b,bc,k-1);split(ca,bc,c,k-1);split(ab,bc,ca,k-1)}
+   for(let i=0;i<idx.count;i+=3)split(at(idx.getX(i)),at(idx.getX(i+1)),at(idx.getX(i+2)),2);
+   flat.dispose();const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(v,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));return add(g,geo,mat,0,0,0,name);
+  }
+  // Actual GN18 visual references: broad black front band, separate destination above windshield,
+  // rounded yellow bumper and swept lamp housings. Local curvature is estimated.
+  face(hole(rect(2.51,2.76,.14),2.29,1.94,.075,0,.37),m.yellow,1.60,0,'Yellow front surround');
+  face(hole(rect(2.29,1.94,.075),2.16,1.37,.055,0,-.17),m.black,1.97,.012,'Black windshield mask');
+  face(rect(2.16,1.37,.055),m.wind,1.80,.019,'Windscreen');
+  const dest=label(g,'M27  Pankow',2.03,.22,0,2.68,profile(0,2.68)+.031,0,'#141b20','#fffdf1','Front destination display');dest.rotation.x=.035;
+  face(rect(2.48,.20,.08),m.yellow,.34,.022,'Yellow front bumper');
+  face(rect(1.68,.085,.025),m.black,.30,.029,'Lower intake');
+  const poly=pts=>new THREE.Shape(pts.map(([x,y])=>new THREE.Vector2(x,y)));
+  for(const s of [-1,1]){
+   const light=poly([[s*.76,.49],[s*1.12,.62],[s*1.20,.88],[s*.96,.91],[s*.80,.78],[s*.69,.60]]);
+   face(light,m.black,0,.026,'Swept headlamp surround');
+   face(poly([[s*.79,.58],[s*1.08,.67],[s*1.14,.84],[s*.96,.86],[s*.83,.75]]),m.steel,0,.032,'Headlamp reflector');
+   // Two actual lens centers, not a floating light bar.
+   for(const [x,y] of [[.99,.765],[.86,.685]]){const lens=add(g,new THREE.SphereGeometry(.065,20,12),m.head,s*x,y,profile(s*x,y)+.043,'Citaro headlamp lens');lens.scale.set(1,.70,.18)}
+   const fog=add(g,new THREE.SphereGeometry(.055,16,10),m.black,s*1.05,.48,profile(s*1.05,.48)+.031,'Fog lamp recess');fog.scale.set(1,.75,.22);
+   const ys=[.34,.48,1.11,1.30,2.57,2.77,2.91];
+   for(let j=0;j<ys.length-1;j++){const v=ys.slice(j,j+2);skin(g,v.map(y=>[s*1.257,y,-.28]),v.map(y=>[s*1.25,y,profile(s*1.25,y)]),j===3?m.wind:j===2||j===4?blackShell:shell,'Front corner transition')}
+   bar(g,[s*1.16,2.53,-.21],[s*1.41,2.58,-.16],.028,m.black);box(g,.15,.39,.14,m.black,s*1.43,2.38,-.12,.04,'Exterior mirror');
+   bar(g,[s*.14,1.22,profile(s*.14,1.22)+.04],[s*.93,1.44,profile(s*.93,1.44)+.04],.012,m.black);
+  }
+  const cap=[[-1.24,2.89],[-1.12,3.04],[-.65,3.08],[0,3.10],[.65,3.08],[1.12,3.04],[1.24,2.89]];
+  skin(g,cap.map(([x,y])=>[x,y,-.28]),cap.map(([x,y])=>[x,y,profile(x,y)]),shell,'Front roof blend');
+  const badge=add(g,new THREE.TorusGeometry(.085,.009,8,32),m.steel,0,.78,profile(0,.78)+.032,'Mercedes star rim');
+  for(let i=0;i<3;i++){const a=i*2*Math.PI/3;bar(g,[0,.78,profile(0,.78)+.035],[Math.sin(a)*.075,.78+Math.cos(a)*.075,profile(0,.78)+.035],.007,m.steel)}
+  label(g,'CITARO',.29,.073,.40,.73,profile(.40,.73)+.038,0,null,'#24292c');
+  label(g,'4801',.25,.10,.95,1.00,profile(.95,1.00)+.038,0,null,'#24292c');
+  label(g,'B  V  4801',.37,.10,0,.43,profile(0,.43)+.038,0,'#eaeae7','#25282a');
  }
  frontFace();
  const back=new THREE.Group();back.name='Citaro rear';back.position.z=rear;root.add(back);
- box(back,2.55,2.72,.13,m.yellow,0,1.55,.065,.09);
- box(back,2.18,.80,.045,m.black,0,2.24,-.015,.08,'Rear window mask');box(back,2.02,.67,.023,m.wind,0,2.24,-.045,.06,'Rear glazing');
+ const rearShell=add(back,new THREE.ShapeGeometry(hole(rect(2.53,2.72,.12),2.16,.89,.075,0,.69),14),shell,0,1.55,0,'Rear body with open window aperture');rearShell.rotation.y=Math.PI;
+ const rearMask=add(back,new THREE.ShapeGeometry(hole(rect(2.16,.89,.075),2.02,.75,.055),12),blackShell,0,2.24,-.012,'Rear window mask');rearMask.rotation.y=Math.PI;
+ const rearGlass=add(back,new THREE.ShapeGeometry(rect(2.02,.75,.055),12),m.wind,0,2.24,-.020,'Rear glazing');rearGlass.rotation.y=Math.PI;
+ for(const s of [-1,1])skin(back,[[s*1.257,.34,.16],[s*1.257,2.91,.16]],[[s*1.263,.34,0],[s*1.263,2.91,0]],shell,'Rear corner closure');
  label(back,'M27',.60,.19,0,2.24,-.071,Math.PI);
  for(const s of [-1,1]){box(back,.22,.65,.065,m.black,s*1.09,1.01,-.02,.04);for(let i=0;i<3;i++)box(back,.13,.14,.02,i===1?m.amber:m.tail,s*1.09,.79+i*.18,-.062,.025,'Rear lamp');}
- for(let i=0;i<10;i++)box(back,.80,.024,.025,m.black,.49,.57+i*.055,-.035,.004,'Engine ventilation grille');
+ box(back,1.02,.62,.025,m.frame,.56,.81,-.025,.035,'Engine hatch');for(let i=0;i<11;i++)box(back,.92,.020,.025,m.black,.56,.57+i*.048,-.045,.004,'Engine ventilation grille');
  label(back,'CITARO',.33,.10,-.62,.70,-.06,Math.PI,null,'#22282a');label(back,'B  V  4801',.37,.10,0,.46,-.07,Math.PI,'#eaeae7','#25282a');
  // Three road axles, realistic sidewall and recessed hubs; no rail bogies.
  for(const [index,z] of axles.entries()){const g=new THREE.Group();g.name='Road axle';g.userData.axle=index+1;g.position.z=z;root.add(g);cyl(g,.085,1.96,m.frame,0,.49,0,'x');
@@ -97,12 +132,21 @@ export function createCitaro(){
  // Left-hand driver desk facing front, separated from passenger area.
  const cab=new THREE.Group();cab.name='Driver workplace';root.add(cab);
  box(cab,.75,.30,.62,m.frame,.65,1.05,8.48,.07,'Dashboard base');
- const dash=new THREE.Group();dash.name='Inclined instrument panel';dash.position.set(.66,1.28,8.42);dash.rotation.x=-.45;cab.add(dash);box(dash,.78,.34,.10,m.black,0,0,0,.04);label(dash,'0 km/h',.40,.19,0,0,-.061,Math.PI,'#15282e','#c3e3ed','Instrument display');for(const s of [-1,1])for(let i=0;i<4;i++)cyl(dash,.023,.022,i===0?m.green:m.steel,s*.28,-.10+i*.064,-.07,'z');
- bar(cab,[.66,.94,8.27],[.66,1.40,8.08],.035,m.frame);const steering=add(cab,new THREE.TorusGeometry(.225,.026,12,40),m.black,.66,1.40,8.08,'Steering wheel');steering.rotation.x=-.85;box(cab,.12,.08,.12,m.black,.66,1.40,8.08,.02);
+ const dash=new THREE.Group();dash.name='Inclined instrument panel';dash.position.set(.66,1.28,8.42);dash.rotation.x=-.45;cab.add(dash);
+ box(dash,.78,.34,.10,m.black,0,0,0,.04);
+ const instrument=document.createElement('canvas');instrument.width=512;instrument.height=256;const gc=instrument.getContext('2d');gc.fillStyle='#182328';gc.fillRect(0,0,512,256);
+ for(const x of [115,397]){gc.strokeStyle='#c2d7d7';gc.lineWidth=4;gc.beginPath();gc.arc(x,128,88,.75*Math.PI,2.25*Math.PI);gc.stroke();for(let i=0;i<=12;i++){const a=(.75+i/8)*Math.PI;gc.beginPath();gc.moveTo(x+Math.cos(a)*73,128+Math.sin(a)*73);gc.lineTo(x+Math.cos(a)*86,128+Math.sin(a)*86);gc.stroke()}gc.strokeStyle='#f0a35f';gc.beginPath();gc.moveTo(x,128);gc.lineTo(x-54,168);gc.stroke()}
+ gc.fillStyle='#2d5054';gc.fillRect(207,75,98,112);gc.fillStyle='#e2f0ef';gc.font='40px sans-serif';gc.fillText('0',243,128);gc.font='17px sans-serif';gc.fillText('km/h',232,155);
+ const it=new THREE.CanvasTexture(instrument);it.colorSpace=THREE.SRGBColorSpace;const gauges=add(dash,new THREE.PlaneGeometry(.61,.26),new THREE.MeshBasicMaterial({map:it}),0,0,-.061,'Instrument display');gauges.rotation.y=Math.PI;
+ const consoleGroup=new THREE.Group();consoleGroup.name='Driver side switch panel';consoleGroup.position.set(.04,1.14,8.23);consoleGroup.rotation.x=-.68;cab.add(consoleGroup);box(consoleGroup,.48,.54,.10,m.frame,0,0,0,.05);
+ for(let row=0;row<3;row++)for(let col=0;col<5;col++)box(consoleGroup,.067,.067,.024,m.black,(col-2)*.079,.17-row*.092,-.063,.008,'Rocker switch');
+ for(let i=0;i<3;i++)cyl(consoleGroup,.033,.025,m.red,(i-1)*.115,-.165,-.077,'z').name='Driver door control';
+ box(cab,.29,.19,.075,m.frame,.35,1.57,8.44,.02,'Driver terminal housing');label(cab,'BVG  IBIS',.25,.15,.35,1.57,8.395,Math.PI,'#20343d','#dce9e8','Driver information terminal');
+ bar(cab,[.66,.94,8.27],[.66,1.40,8.08],.035,m.frame);const steering=add(cab,new THREE.TorusGeometry(.225,.026,12,40),m.black,.66,1.40,8.08,'Steering wheel');steering.rotation.x=-.85;box(cab,.16,.085,.12,m.black,.66,1.40,8.08,.035);for(const s of [-1,1])bar(cab,[.66,1.40,8.08],[.66+s*.20,1.43,8.06],.025,m.black);bar(cab,[.66,1.40,8.08],[.66,1.26,7.96],.026,m.black);
  const driver=seat(cab,.66,7.65,.91,0);driver.name='Driver seat';box(driver,.29,.16,.13,fabric,0,1.53,-.21,.04);
  box(cab,.045,1.42,.85,m.frame,.12,1.04,7.57,.02,'Driver protective partition');box(cab,.025,.66,.85,m.glass,.12,2.04,7.57,.015,'Driver protective glazing');
  box(cab,.81,1.22,.075,m.wall,.65,.96,7.13,.015,'Rear driver partition');box(cab,.81,.81,.045,m.glass,.65,1.98,7.13,.015,'Rear driver glazing');
  box(cab,.30,.14,.28,m.frame,.20,1.12,8.05,.025,'Ticket terminal');label(cab,'BVG',.23,.12,.20,1.24,7.92,Math.PI,'#162226','#d9e7db','Driver terminal');
- for(const z of [3.7,-5.0]){box(root,1.42,.19,2.20,m.white,0,3.02,z,.065,'Roof air conditioning');for(let j=0;j<10;j++)box(root,.94,.015,.025,m.frame,0,3.12,z-.90+j*.20)}
- root.userData={finish,revision:1,prototype:true,dimensions:CITARO_DIMENSIONS,doorZ,axles};root.updateMatrixWorld(true);return root;
+ for(const z of [3.7,-5.0]){box(root,1.64,.18,2.22,m.white,0,3.06,z,.075,'Roof air conditioning');for(let j=0;j<10;j++)box(root,.94,.015,.025,m.frame,0,3.158,z-.90+j*.20);for(const s of [-1,1])box(root,.02,.08,1.61,m.frame,s*.82,3.06,z,.005,'HVAC side grille');}
+ root.userData={finish,revision:2,prototype:true,dimensions:CITARO_DIMENSIONS,doorZ,axles};root.updateMatrixWorld(true);return root;
 }
