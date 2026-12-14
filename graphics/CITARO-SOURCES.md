@@ -1,0 +1,3 @@
+# Mercedes-Benz Citaro C2 G – Berlin Mobil
+
+Initial static model inspired by the BVG GN18 three-door articulated buses. Reference dimensions: Mercedes-Benz Citaro G family, 18.125 m length, 2.55 m width, 5.90 / 5.99 m wheelbases, front overhang 2.805 m. Reference page: https://www.mercedes-benz-bus.com/de_DE/models/citaro.html . Vehicle geometry is an original procedural approximation, not manufacturer CAD. Exterior markings, seat count and individual control positions are illustrative and require comparison against a specific BVG vehicle. Shared BR483/484 renderer and 2K material finish, road instead of rail. No gameplay, door logic or driving changes. Existing models remain unchanged.
