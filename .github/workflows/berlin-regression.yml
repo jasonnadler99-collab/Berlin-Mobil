@@ -40,6 +40,7 @@ jobs:
           node tests/manual-route.mjs
           node tests/city-infrastructure.mjs
           node tests/route-catalog.mjs
+          node tests/city-interior.mjs
           python3 tests/city-route-import.py
           python3 -m py_compile scripts/city_route_catalog.py
           python3 -m py_compile scripts/import-city-tiles.py

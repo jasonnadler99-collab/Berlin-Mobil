@@ -7,6 +7,7 @@ import {spatialIndex,footprint,roadStyle,nearestPlace} from './city-detail.mjs';
 import {facadeTexture,separateBuilding} from './city-facades.js';
 import {lineGeo,lineProject} from './manual-route.mjs';
 import {elevation,signalPhase,roadNetwork,advanceTraffic,nearEntrance} from './city-infrastructure.mjs';
+import {makeInterior} from './city-interior-render.js';
 const loadWindow=makeLoader();
 function buildWindow(name,scene,origin,center,data,covered,radius=480,scenery=null){
  const projectPoint=scenery?p=>lineProject(scenery,p):p=>project(p,origin);
@@ -42,12 +43,15 @@ function buildWindow(name,scene,origin,center,data,covered,radius=480,scenery=nu
 export async function makeCity(name,scene){
  const region=REGIONS[name];if(!region)throw Error('Unbekannte Region');
  const origin=region.origin,radius=480,group=new THREE.Group();group.name='Streaming Berlin world '+name;scene.add(group);
- let center={x:0,z:0},chunk=null,pending=null,disposed=false,nextRetry=0,clock=0,lastError='';
+ let center={x:0,z:0},chunk=null,pending=null,disposed=false,nextRetry=0,clock=0,lastError='',interior=null,outside=null;
  async function rebuild(target){const result=await loadWindow(origin,target.x,target.z,radius+35);if(disposed)return false;if(!result.covered(localGeo(origin,target.x,target.z)))throw Error('Für diesen Bereich fehlen noch Geodaten');const next=buildWindow(name,group,origin,target,result.data,result.covered,radius);if(disposed){next.dispose();return false;}if(chunk&&!next.can(state.x,state.z)){next.dispose();throw Error('Übergang derzeit nicht begehbar');}const old=chunk;chunk=next;center={...target};Object.assign(stats,next.stats,{tiles:result.tiles,source:result.source,streaming:true,center:{...center}});old?.dispose();lastError='';return true;}
  const stats={name,streaming:true},state={x:0,z:0,y:0,yaw:0,pitch:0};
  try{await rebuild(center);Object.assign(state,chunk.state)}catch(e){scene.remove(group);throw e}
- function request(){if(disposed||pending||clock<nextRetry||Math.hypot(state.x-center.x,state.z-center.z)<165)return;const target={x:Math.round(state.x/40)*40,z:Math.round(state.z/40)*40};pending=rebuild(target).catch(e=>{lastError=e.message;nextRetry=clock+5;return false}).finally(()=>pending=null)}
- return {group,state,stats,can:(x,z)=>chunk.can(x,z),move(dx,dz){advanceWalker(state,dx,dz,(x,z)=>chunk.can(x,z));request();return state},tick(dt){clock+=dt;chunk.tick(dt);request();stats.loading=!!pending;stats.error=lastError;stats.coordinates=localGeo(origin,state.x,state.z);stats.nearest=chunk.nearest(state.x,state.z);stats.entrance=chunk.entrance(state.x,state.z)},async streamTo(x,z){if(disposed||pending||!Number.isFinite(x)||!Number.isFinite(z))return false;return rebuild({x,z})},dispose(){disposed=true;chunk?.dispose();scene.remove(group)}};
+ function request(){if(disposed||interior||pending||clock<nextRetry||Math.hypot(state.x-center.x,state.z-center.z)<165)return;const target={x:Math.round(state.x/40)*40,z:Math.round(state.z/40)*40};pending=rebuild(target).catch(e=>{lastError=e.message;nextRetry=clock+5;return false}).finally(()=>pending=null)}
+ function exitInterior(){if(!interior)return false;interior.dispose();interior=null;chunk.group.visible=true;Object.assign(state,outside);outside=null;stats.interior=null;return true;}
+ function enterInterior(type=null){if(interior)return exitInterior();if(disposed||pending)return false;const entry=chunk.entrance(state.x,state.z),station=chunk.nearest(state.x,state.z);let kind=type;if(!kind){if(entry?.kind==='shop')kind='shop';else if(station&&station.distance<25)kind='station';else if(entry)kind='apartment';else return false;}if(!['station','shop','apartment'].includes(kind))return false;
+  outside={...state};interior=makeInterior(kind,group,{x:state.x,z:state.z});chunk.group.visible=false;Object.assign(state,interior.spawn);stats.interior=interior.plan.label+' · Spielmodell';return true;}
+ return {group,state,stats,enterInterior,can:(x,z)=>interior?interior.can(x,z):chunk.can(x,z),move(dx,dz){advanceWalker(state,dx,dz,(x,z)=>interior?interior.can(x,z):chunk.can(x,z));request();return state},tick(dt){clock+=dt;if(interior)return;chunk.tick(dt);request();stats.loading=!!pending;stats.error=lastError;stats.coordinates=localGeo(origin,state.x,state.z);stats.nearest=chunk.nearest(state.x,state.z);stats.entrance=chunk.entrance(state.x,state.z)},async streamTo(x,z){if(disposed||interior||pending||!Number.isFinite(x)||!Number.isFinite(z))return false;return rebuild({x,z})},dispose(){disposed=true;interior?.dispose();chunk?.dispose();scene.remove(group)}};
 }
 
 /** Geographic surroundings for the rail preview; the vehicle keeps its own path coordinates. */
