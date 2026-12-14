@@ -49,7 +49,7 @@ export function createCitaro(){
   let edgeFloor=a;
   for(const z of entries){
    if(z-.65>edgeFloor)box(p,.40,.12,z-.65-edgeFloor,m.floor,-.995,.31,(edgeFloor+z-.65)/2,.008,'Side floor');
-   const v=[-.795,.37,z-.65,-1.195,.32,z-.65,-.795,.37,z+.65,-1.195,.32,z+.65],g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex([0,2,1,1,2,3]);g.computeVertexNormals();add(p,g,m.floor,0,0,0,'Entry transition slope');
+   const v=[-.795,.37,z-.65,-1.195,.32,z-.65,-.795,.37,z+.65,-1.195,.32,z+.65],g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex([0,1,2,1,3,2]);g.computeVertexNormals();add(p,g,m.floor,0,0,0,'Entry transition slope');
    edgeFloor=z+.65;
   }
   if(b>edgeFloor)box(p,.40,.12,b-edgeFloor,m.floor,-.995,.31,(b+edgeFloor)/2,.008,'Side floor');
@@ -119,7 +119,7 @@ export function createCitaro(){
    bar(g,[s*.14,1.22,profile(s*.14,1.22)+.04],[s*.93,1.44,profile(s*.93,1.44)+.04],.012,m.black);
   }
   const cap=[[-1.24,2.89],[-1.12,3.035],[-.65,3.075],[0,3.095],[.65,3.075],[1.12,3.035],[1.24,2.89]];
-  skin(g,cap.map(([x,y])=>[x,y,-.28]),cap.map(([x,y])=>[x,y,profile(x,y)]),shell,'Front roof blend');
+  skin(g,cap.map(([x,y])=>[x,y,-.28]),cap.map(([x,y])=>[x,y,profile(x,y)]),shell,'Front roof blend');const fascia=new THREE.Shape([...cap.map(([x,y])=>new THREE.Vector2(x,y)),new THREE.Vector2(1.24,2.88),new THREE.Vector2(-1.24,2.88)]);face(fascia,m.yellow,0,.002,'Front roof fascia');
   const badge=add(g,new THREE.TorusGeometry(.085,.009,8,32),m.steel,0,.78,profile(0,.78)+.032,'Mercedes star rim');
   for(let i=0;i<3;i++){const a=i*2*Math.PI/3;bar(g,[0,.78,profile(0,.78)+.035],[Math.sin(a)*.075,.78+Math.cos(a)*.075,profile(0,.78)+.035],.007,m.steel)}
   label(g,'CITARO',.29,.073,.40,.73,profile(.40,.73)+.038,0,null,'#24292c');
