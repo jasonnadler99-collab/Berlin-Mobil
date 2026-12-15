@@ -335,6 +335,35 @@ function yardDetails074(m,w,route,state,cfg){
 }
 function yardCamera074(w,type){let q=w.shunt074,P=root.BerlinPlaces074,h=P.yardHeading(q.z,q.setting),x=P.yardX(q.z,q.setting),z=q.z;if(q.view===1||q.dir===-1)return {eye:[x+8,7,z-16],target:[x,1.6,z+(q.dir===1?7:-8)]};let height=Math.min(2.65,(palettes[type]||palettes['S-Bahn'])[4]*.76),a=h+(q.yaw||0),pitch=q.pitch||0;return {eye:[x-Math.sin(h),height,z-Math.cos(h)],target:[x+Math.sin(a)*Math.cos(pitch)*35,height+Math.sin(pitch)*35,z+Math.cos(a)*Math.cos(pitch)*35]}}
 
+function depotArchitecture100(m,type,quality){
+ const bus=type==='Bus',tram=type==='Straßenbahn',metro=type==='U-Bahn',accent=bus?'#d9b63b':tram?'#a94e46':metro?'#d0a331':'#447b65',low=quality==='Niedrig';
+ // Wall-side equipment stays outside the existing pedestrian corridor.
+ for(let z=-26;z<=26;z+=8){
+ m.box(-14.65,2.1,z,.16,3.8,5.8,'#b4b8b2');
+ m.box(-14.52,.55,z,.10,.9,5.8,accent);
+ m.box(-14.42,3.1,z,.13,.16,5.8,'#59666a');
+ m.box(-14.3,4.1,z,.22,.25,5.8,'#e1e4dc');
+ if(!low){for(let j=-2;j<=2;j++)m.box(-14.43,2.2,z+j,.06,.045,.045,'#687779');}
+ }
+ for(let z of [-24,-2,24]){
+ m.box(-13.6,.48,z,1.35,.96,2.6,'#465660');
+ m.box(-13.6,1.02,z,1.5,.12,2.75,'#a8aaa1');
+ m.box(-14.18,1.55,z,.10,.95,2.55,'#66777d');
+ for(let j=0;j<(low?2:5);j++)m.box(-13.6,.18+j*.15,z,.05,.035,2.2,'#b7c1c3');
+ if(!low){m.box(-13.8,1.30,z+.6,.35,.42,.55,'#273b48');m.box(-13.59,1.32,z+.6,.03,.30,.42,'#8eb9c4');}
+ }
+ // Overhead crane rails and gantry, above the vehicle envelope.
+ for(let x of [-12,25])m.box(x,6.65,0,.24,.34,62,'#69777b');
+ for(let z of (low?[-12]:[-18,14])){
+ m.box(6,6.43,z,37,.42,.48,accent);
+ m.box(6,6.03,z,1.1,.38,.9,'#35434a');
+ }
+ for(let z of [-20,0,20]){
+ if(bus){for(let x of [3.1,8.9]){m.box(x,1.7,z,.28,3.4,.42,accent);m.box(x,3.45,z,.52,.2,.65,'#53636b');}}
+ else if(tram){for(let x of [0,6,12,18]){m.box(x,5.65,z,3.4,.14,.12,'#58686d');m.box(x,5.48,z,.055,.055,18,'#b38e55');}}
+ else {for(let x of [3,9,15]){m.box(x,3.95,z,1.1,.15,5.4,'#66767c');m.box(x-.48,4.48,z,.08,.08,5.4,accent);m.box(x+.48,4.48,z,.08,.08,5.4,accent);for(let d of [-2.5,2.5])m.box(x-.48,4.25,z+d,.08,.6,.08,'#66767c');}}
+ }
+}
 function depotScene07(m,state,route,cfg){
  m.reset();m.models073=cfg.models073!==false;m.external073=false;m.tint=1;let w=state.depotWorld,road=['Bus','Straßenbahn'].includes(route.type),bus=route.type==='Bus';
  m.box(6,-.25,0,43,.5,68,'#838888');m.box(6,-.25,46,43,.5,26,'#767f7c');m.box(6,7.8,0,43,.2,68,'#929d9e');for(let z=35;z<59;z+=5){m.box(-11,.02,z,7,.035,.08,'#9b9d92');m.box(-14,1.9,z,.12,3.8,.12,'#637379');m.box(-13.5,3.8,z,1.0,.10,.24,'#e1ddc6')}
@@ -346,7 +375,7 @@ function depotScene07(m,state,route,cfg){
  if(!bus){for(let d of [-.74,.74])m.box(x+d,.09,46,.09,.13,26,'#bac2c2');for(let z=34;z<59;z+=1.2)m.box(x,.025,z,2.3,.07,.19,'#63645f')}else for(let d of [-2.35,2.35])m.box(x+d,.025,46,.08,.025,26,'#d5ca99');let a=ordered[i],detail=i<2;if(i!==0||!w.shunt074)vehicle(m,route.type,x,22,'Aktuell',false,detail,{line:a.id,lights:false,display:true});if(!road&&detail&&(i!==0||!w.shunt074)){let len=(palettes[route.type]||palettes['S-Bahn'])[3];vehicle(m,route.type,x,22-len-.65,'Aktuell',false,false)}if(i===0){m.box(x-2.2,.035,0,.14,.035,47,'#e1bd70');m.box(x+2.2,.035,0,.14,.035,47,'#e1bd70')}}
  for(let t of w.targets){m.box(t.x,.025,t.z,1.1,.035,1.1,'#d6b46b');if(t.id==='desk'){m.box(t.x,.80,t.z,.9,.13,1.5,'#938c7b');m.box(t.x,.42,t.z,.72,.75,1.3,'#657578');m.box(t.x,1.25,t.z+.3,.74,.45,.13,'#324b56');m.box(t.x,1.25,t.z+.23,.62,.34,.03,'#8eacb4')}else{m.box(t.x,1.0,t.z,.45,1.9,.46,'#596c73');m.box(t.x,1.77,t.z-.27,.43,.30,.06,'#91aeb4')}}
  for(let z of [-8,6,16]){m.box(-13.1,.75,z,1.2,1.5,2.4,'#586b73');for(let j=0;j<4;j++)m.box(-12.48,.3+j*.32,z,.04,.055,2.0,'#aab3b3')}
- yardDetails074(m,w,route,state,cfg);if(w.anchor084&&cfg.quality!=='Niedrig'){for(let z of [102,126]){m.box(8,.72,z,1.3,1.44,2,'#556971');m.box(8,1.49,z,1.4,.1,2.1,'#b3b0a7');for(let j=0;j<4;j++)m.box(7.32,.25+j*.30,z,.04,.05,1.7,'#c7caca')}for(let z of [64,68])m.box(3.9,.75,z,1.1,1.5,1.1,'#527381')}root.Berlin086?.depotMesh(m,w.anchor084,route.type,cfg.quality);if(w.anchor084){let d=root.Berlin084?.depots.find(x=>x.id===w.anchor084);if(d){for(let z of [38,83,121]){m.box(13,.07,z,3.8,.12,18,'#5d6368');for(let i=0;i<4;i++){m.box(11.25,.13,z-8+i*5,.08,.04,4.2,'#d7c36e');m.box(14.75,.13,z-8+i*5,.08,.04,4.2,'#d7c36e')}}for(let z of [43,54,86]){m.box(18,1.4,z,1.4,2.8,1.8,'#556773');m.box(18,2.8,z,1.55,.14,1.95,'#d0b672')}m.box(-9,2.2,-26,5,.9,.13,'#30434e');lettering07(m,d.id.toUpperCase(),-9,2.2,-26.08,.055,'#e9dfc2')}}return {night:false,tunnel:!w.shunt074||w.shunt074.z<30,range:w.shunt074?185:105};
+ depotArchitecture100(m,route.type,cfg.quality);yardDetails074(m,w,route,state,cfg);if(w.anchor084&&cfg.quality!=='Niedrig'){for(let z of [102,126]){m.box(8,.72,z,1.3,1.44,2,'#556971');m.box(8,1.49,z,1.4,.1,2.1,'#b3b0a7');for(let j=0;j<4;j++)m.box(7.32,.25+j*.30,z,.04,.05,1.7,'#c7caca')}for(let z of [64,68])m.box(3.9,.75,z,1.1,1.5,1.1,'#527381')}root.Berlin086?.depotMesh(m,w.anchor084,route.type,cfg.quality);if(w.anchor084){let d=root.Berlin084?.depots.find(x=>x.id===w.anchor084);if(d){for(let z of [38,83,121]){m.box(13,.07,z,3.8,.12,18,'#5d6368');for(let i=0;i<4;i++){m.box(11.25,.13,z-8+i*5,.08,.04,4.2,'#d7c36e');m.box(14.75,.13,z-8+i*5,.08,.04,4.2,'#d7c36e')}}for(let z of [43,54,86]){m.box(18,1.4,z,1.4,2.8,1.8,'#556773');m.box(18,2.8,z,1.55,.14,1.95,'#d0b672')}m.box(-9,2.2,-26,5,.9,.13,'#30434e');lettering07(m,d.id.toUpperCase(),-9,2.2,-26.08,.055,'#e9dfc2')}}return {night:false,tunnel:!w.shunt074||w.shunt074.z<30,range:w.shunt074?185:105};
 }
 function depotCamera07(w){let e=[w.x,1.68,w.z];return {eye:e,target:[e[0]+Math.sin(w.yaw)*Math.cos(w.pitch||0)*12,e[1]+Math.sin(w.pitch||0)*12,e[2]+Math.cos(w.yaw)*Math.cos(w.pitch||0)*12]}}
 
