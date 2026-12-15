@@ -34,6 +34,7 @@ jobs:
           node tests/093.cjs
           node tests/094.cjs
           node tests/depot-architecture.cjs
+          node tests/duty-orders.cjs
           node tests/career.mjs
           node tests/control-input.mjs
           node tests/city-stream.mjs
