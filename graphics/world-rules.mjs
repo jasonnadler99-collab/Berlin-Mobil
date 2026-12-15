@@ -25,7 +25,7 @@ export const JOBS=Object.freeze({
  rescue:{label:'Rettungsdienst (Spielmodell)',employer:'Rettung',top:0xb83f32,accent:0xe7dcd1,pants:0x303743}
 });
 export function permits(type,network,line){const s=SERVICE[type];return !!s&&s.network===network&&s.line===line}
-const distance=(a,b)=>Math.hypot((a[0]-b[0])*67700,(a[1]-b[1])*111200);
+const distance=(a,b)=>Math.hypot((a[0]-b[0])*67700,(a[1]-b[1])*111320);
 export function linePath(collection,type,network,line){
  if(!permits(type,network,line)||network==='bus')throw Error('Kein freigegebener Linienpfad');
  const segments=collection.features.filter(f=>f.geometry?.type==='LineString'&&(f.properties?.refs||String(f.properties?.ref||'').split('/')).includes(line)).map(f=>f.geometry.coordinates.filter(p=>Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1]))).filter(a=>a.length>1);
@@ -33,7 +33,7 @@ export function linePath(collection,type,network,line){
  const chains=[];while(segments.length){let chain=segments.pop().slice(),changed=true;while(changed){changed=false;for(let i=0;i<segments.length;i++){let p=segments[i],a=chain[0],b=chain.at(-1),first=p[0],last=p.at(-1);if(distance(b,first)<.75){chain.push(...p.slice(1));}else if(distance(b,last)<.75){chain.push(...p.slice(0,-1).reverse());}else if(distance(a,last)<.75){chain.unshift(...p.slice(0,-1));}else if(distance(a,first)<.75){chain.unshift(...p.slice(1).reverse());}else continue;segments.splice(i,1);changed=true;break}}chains.push(chain)}
  const length=a=>a.slice(1).reduce((n,p,i)=>n+distance(a[i],p),0);
  const chain=chains.sort((a,b)=>length(b)-length(a))[0];if(!chain||length(chain)<200)throw Error('Kein ausreichend langer, verbundener Linienabschnitt');
- const origin=chain[0],points=chain.map(p=>[(p[0]-origin[0])*67700,(p[1]-origin[1])*111200]);let dist=[0];for(let i=1;i<points.length;i++)dist.push(dist.at(-1)+Math.hypot(points[i][0]-points[i-1][0],points[i][1]-points[i-1][1]));
+ const origin=chain[0],points=chain.map(p=>[(p[0]-origin[0])*67700,(p[1]-origin[1])*111320]);let dist=[0];for(let i=1;i<points.length;i++)dist.push(dist.at(-1)+Math.hypot(points[i][0]-points[i-1][0],points[i][1]-points[i-1][1]));
  return {network,line,points,dist,length:dist.at(-1),origin};
 }
 export function samplePath(path,d){d=Math.max(0,Math.min(path.length,d));let lo=0,hi=path.dist.length-1;while(hi-lo>1){let m=(lo+hi)>>1;if(path.dist[m]<=d)lo=m;else hi=m}const a=path.points[lo],b=path.points[hi],t=(d-path.dist[lo])/Math.max(.0001,path.dist[hi]-path.dist[lo]);return {x:a[0]+(b[0]-a[0])*t,z:a[1]+(b[1]-a[1])*t,yaw:Math.atan2(b[0]-a[0],b[1]-a[1])}}

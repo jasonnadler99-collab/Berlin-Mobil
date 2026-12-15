@@ -11,5 +11,5 @@ export function manualStep(v,dt,{path,type,profile,end,leadLimit,lever,parking,e
  if(position>=limit||parking&&old<.035){speed=0;if(parking&&old<.035)position=v.position;}
  return {position,speed,accel:speed===0&&requested<0?0:accel,safe,intervention};
 }
-export function lineGeo(path,x,z){return [path.origin[0]+x/67700,path.origin[1]+z/111200]}
-export function lineProject(path,p){return [(p[0]-path.origin[0])*67700,(p[1]-path.origin[1])*111200]}
+export function lineGeo(path,x,z){return [path.origin[0]+x/67700,path.origin[1]+z/111320]}
+export function lineProject(path,p){return [(p[0]-path.origin[0])*67700,(p[1]-path.origin[1])*111320]}

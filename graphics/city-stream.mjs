@@ -4,8 +4,8 @@ export const absolute=p=>[(p[0]-ANCHOR[0])*X,(p[1]-ANCHOR[1])*Z];
 export const geographic=p=>[ANCHOR[0]+p[0]/X,ANCHOR[1]+p[1]/Z];
 export const keyFor=p=>absolute(p).map(v=>Math.floor(v/GRID)).join('_');
 export function keysFor(bbox){const a=absolute([bbox[1],bbox[0]]),b=absolute([bbox[3],bbox[2]]),keys=[];for(let x=Math.floor(a[0]/GRID);x<=Math.floor(b[0]/GRID);x++)for(let z=Math.floor(a[1]/GRID);z<=Math.floor(b[1]/GRID);z++)keys.push(x+'_'+z);return keys;}
-export function windowBox(origin,x,z,radius){const scale=111320*Math.cos(origin[1]*Math.PI/180);return [origin[1]+(z-radius)/111320,origin[0]+(x-radius)/scale,origin[1]+(z+radius)/111320,origin[0]+(x+radius)/scale]}
-export function localGeo(origin,x,z){return [origin[0]+x/(111320*Math.cos(origin[1]*Math.PI/180)),origin[1]+z/111320]}
+export function windowBox(origin,x,z,radius){const scale=X;return [origin[1]+(z-radius)/111320,origin[0]+(x-radius)/scale,origin[1]+(z+radius)/111320,origin[0]+(x+radius)/scale]}
+export function localGeo(origin,x,z){return [origin[0]+x/X,origin[1]+z/111320]}
 export function intersects(a,b){return a[0]<=b[2]&&a[2]>=b[0]&&a[1]<=b[3]&&a[3]>=b[1]}
 export function inside(p,b){return p[0]>=b[1]&&p[0]<=b[3]&&p[1]>=b[0]&&p[1]<=b[2]}
 export function mergeData(parts){const out={};for(const kind of ['buildings','roads','rail','places','land','platforms']){const map=new Map();for(const part of parts)for(const item of part[kind]||[])if(item.id!==undefined){const id=kind==='buildings'?(String(item.id).match(/way-?(\d+)$/)?.[1]||String(item.id)):String(item.id);if(!map.has(id))map.set(id,item);}out[kind]=[...map.values()]}return out;}
