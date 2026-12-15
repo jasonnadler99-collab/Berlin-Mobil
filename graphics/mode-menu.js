@@ -1,1 +1,75 @@
-const modes=[["world","Open World","Neue 3D-Stadt erkunden oder klassische Berufsfreifahrt"],["career","Karriere","XP, Qualifikationen und Ruf"],["free","Freies Spiel","Ohne verpflichtende Karriere"],["shift","Schichtbetrieb","Dienst und Fahrplan"],["missions","Missionen & Szenarien","Besondere Aufgaben und Störungen"],["training","Fahrtraining","Teststrecken und Einführung"],["economy","Wirtschaft","Klassisches Geld- und Transaktionssystem"],["editor","Kreativmodus","Klassischer Testlinieneditor"],["vehicles","Fahrzeuge","3D-Vorschau und Grafikqualität"],["map","Berlin-Karte","Startpunkt auswählen"],["settings","Einstellungen","Sound und Steuerung"]];const extra={"world":"<a class=\"button full\" href=\"legacy.html?mode=Open%20World\">Klassische Open World · Beruf wählen</a>","career":"<a class=\"button full\" href=\"legacy.html?mode=Karriere\">Klassische Berufskarriere · XP, Ruf und Geld</a>","free":"<a class=\"button full\" href=\"legacy.html?mode=Freies%20Spiel\">Klassisches freies Spiel · Beruf wählen</a>","shift":"<a class=\"button full\" href=\"legacy.html?mode=Schichtbetrieb\">Klassischen Schichtbetrieb starten</a>","missions":"<a class=\"button full\" href=\"legacy.html?mode=Szenario\">Klassisches Szenario starten</a>","training":"<a class=\"button full\" href=\"legacy.html?mode=Tutorial\">Klassisches interaktives Tutorial</a>","economy":"<p>Das Wirtschaftssystem ist in der klassischen Simulation verfügbar. Starte oder lade dort eine Sitzung; Geld und Transaktionen bleiben im klassischen Spielstand.</p><a class=\"button full\" href=\"legacy.html?mode=Freies%20Spiel\">Klassische Sitzung starten</a><a class=\"button full\" href=\"legacy.html\">Klassischen Spielstand laden</a>","editor":"<p>Der vorhandene Editor erstellt vereinfachte Testlinien in der klassischen Engine. Ein 3D-Stadteditor ist noch nicht verfügbar.</p><a class=\"button full\" href=\"legacy.html?mode=Freies%20Spiel\">Klassische Sitzung mit Linieneditor starten</a>","vehicles":"<a class=\"button full\" href=\"graphics-lab.html\">3D-Modellwerkstätten</a>"};const $=id=>document.getElementById(id);const panels={world:['cityPanel','vehiclePanel'],career:['careerPanel','trainingPanel','vehiclePanel'],free:['cityPanel','vehiclePanel','trainingPanel'],shift:[],missions:[],training:['trainingPanel','vehiclePanel'],economy:[],editor:[],vehicles:['vehiclePanel'],map:['berlinMap','cityPanel'],settings:['menuSettings','vehiclePanel']};const all=[...document.querySelectorAll('#modePanels > section'),$('berlinMap'),$('menuSettings')];const key=p=>p.id||[...p.classList].find(c=>c.endsWith('Panel'));let active=null;function show(id){active=id;const mode=modes.find(m=>m[0]===id);$('modeHub').hidden=!!mode;$('modeScreen').hidden=!mode;document.querySelector('.hero').hidden=!!mode&&id!=='vehicles';document.querySelector('.oldNav').hidden=true;for(const p of all)p.hidden=!mode||!panels[id].includes(key(p));$('modePanels').hidden=!mode||!all.some(p=>!p.hidden&&p.parentElement===$('modePanels'));if(mode){$('modeTitle').textContent=mode[1];$('modeExtra').innerHTML=extra[id]||'';$('modeTitle').focus()}else{document.querySelector('.hero').hidden=false}}for(const b of document.querySelectorAll('[data-screen]'))b.onclick=()=>{location.hash='mode-'+b.dataset.screen};$('modeBack').onclick=()=>{location.hash='menu'};function route(){show(location.hash.startsWith('#mode-')?location.hash.slice(6):null)}window.addEventListener('hashchange',route);route();
+import { navigateTo, currentScreen, setAppState } from './app-shell.mjs?v=1';
+
+const $ = id => document.getElementById(id);
+const modes = [
+  ['timetable', 'Fahrplan', 'Dienstvorbereitung und Fahrzeugwahl'],
+  ['scenarios', 'Szenarien', 'Besondere Aufgaben und Betriebssituationen'],
+  ['free', 'Freies Fahren', 'Berlin erkunden oder die Teststrecke nutzen'],
+  ['training', 'Training', 'Fahrzeugbedienung und Grundlagen kennenlernen'],
+  ['profile', 'Fahrerprofil', 'Rang, XP und abgeschlossene Dienste'],
+  ['settings', 'Einstellungen', 'Steuerung, Grafik und Menüoptionen'],
+  ['economy', 'Wirtschaft', 'Bestehendes Wirtschaftssystem'],
+  ['editor', 'Kreativmodus', 'Bestehender Testlinieneditor'],
+  ['vehicles', 'Fahrzeuge', 'Fahrzeugvorschau und Grafikqualität'],
+  ['map', 'Berlin-Karte', 'Startpunkt in Berlin auswählen']
+];
+const panels = {
+  timetable: ['cityPanel', 'vehiclePanel', 'trainingPanel'],
+  scenarios: [],
+  free: ['cityPanel', 'vehiclePanel', 'trainingPanel'],
+  training: ['trainingPanel', 'vehiclePanel'],
+  profile: ['careerPanel'],
+  settings: ['menuSettings', 'vehiclePanel'],
+  economy: [],
+  editor: [],
+  vehicles: ['vehiclePanel'],
+  map: ['berlinMap', 'cityPanel']
+};
+const extra = {
+  scenarios: '<p>Die vorhandene Szenario- und Schichtsimulation bleibt erreichbar.</p><a class="button full" href="legacy.html?mode=Szenario">Szenario-Auswahl öffnen</a><a class="button full" href="legacy.html?mode=Schichtbetrieb">Schichtbetrieb öffnen</a>',
+  training: '<p>Das interaktive Tutorial der bestehenden Simulation bleibt erhalten.</p><a class="button full" href="legacy.html?mode=Tutorial">Tutorial starten</a>',
+  economy: '<p>Das bestehende Wirtschaftssystem wird weiterhin in der klassischen Simulation ausgeführt. Spielstände bleiben dort gespeichert.</p><a class="button full" href="legacy.html?mode=Freies%20Spiel">Wirtschaftssystem öffnen</a><a class="button full" href="legacy.html">Klassischen Spielstand laden</a>',
+  editor: '<p>Der vorhandene Linieneditor bleibt Bestandteil des Projekts.</p><a class="button full" href="legacy.html?mode=Freies%20Spiel">Simulation mit Linieneditor öffnen</a>',
+  vehicles: '<a class="button full" href="graphics-lab.html">3D-Modellwerkstätten öffnen</a>',
+  free: '<p>Wähle zwischen der geografischen Berliner Stadtwelt und der separaten Teststrecke. Die freie Fahrzeugplatzierung im Depot folgt in einer späteren Phase.</p>'
+};
+const allPanels = [
+  ...document.querySelectorAll('#modePanels > section'),
+  $('berlinMap'),
+  $('menuSettings')
+].filter(Boolean);
+const panelKey = panel => panel.id || [...panel.classList].find(name => name.endsWith('Panel'));
+
+function show(screen) {
+  const mode = modes.find(item => item[0] === screen);
+  const active = Boolean(mode);
+  $('modeHub').hidden = active;
+  $('modeScreen').hidden = !active;
+  document.querySelector('.hero').hidden = active && screen !== 'vehicles';
+  document.querySelector('.oldNav').hidden = true;
+
+  for (const panel of allPanels) {
+    panel.hidden = !active || !(panels[screen] || []).includes(panelKey(panel));
+  }
+  $('modePanels').hidden = !active || !allPanels.some(panel =>
+    !panel.hidden && panel.parentElement === $('modePanels')
+  );
+  if (mode) {
+    $('modeTitle').textContent = mode[1];
+    $('modeExtra').innerHTML = extra[screen] || '';
+    $('modeTitle').focus({ preventScroll: true });
+  }
+  setAppState({ screen });
+}
+
+for (const button of document.querySelectorAll('[data-screen]')) {
+  button.addEventListener('click', () => navigateTo(button.dataset.screen));
+}
+$('modeBack').addEventListener('click', () => navigateTo('menu'));
+function syncRoute() {
+  const screen = currentScreen();
+  show(screen);
+}
+window.addEventListener('hashchange', syncRoute);
+window.addEventListener('pageshow', syncRoute);
+syncRoute();

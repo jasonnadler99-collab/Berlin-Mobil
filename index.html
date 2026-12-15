@@ -1,9 +1,125 @@
 <!doctype html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1018"><title>Berlin Mobil 1.0 · Spielstart</title><link rel="stylesheet" href="graphics/menu.css?v=3"></head><body><main>
-<header><div class="wordmark"><span class="brandMark" aria-hidden="true">▰</span> Berlin Mobil <span>1.0</span></div><div class="version">1.0.10 · EARLY ACCESS</div></header>
-<nav class="menuNav oldNav" aria-label="Hauptmenü"><a href="#vehicles">Fahrzeuge</a><a href="#lineRelation">Strecken</a><a href="#berlinMap">Berlin-Karte</a><a href="#menuSettings">Einstellungen</a></nav><section class="hero" aria-label="Willkommen"><div class="heroCopy"><p class="eyebrow">VERKEHRSSIMULATION</p><h1>Berlin Mobil <span>1.0</span></h1><p class="slogan">Dein Dienst. Deine Stadt.</p><p>Fahre S-Bahn, U-Bahn, Straßenbahn oder Bus. Übernimm einen Trainingsdienst, fahre als Fahrgast mit oder erkunde die zusammenhängende Berliner Stadtwelt.</p></div><div class="preview"><iframe id="vehiclePreview" title="Drehbare 3D-Fahrzeugvorschau" src="graphics/br483.html" loading="lazy"></iframe></div></section>
-<nav id="modeHub" aria-label="Spielmodi"><h2>Spielmodus wählen</h2><div class="modeGrid"><button data-screen="world"><b>Open World</b><small>Neue 3D-Stadt erkunden oder klassische Berufsfreifahrt</small></button><button data-screen="career"><b>Karriere</b><small>XP, Qualifikationen und Ruf</small></button><button data-screen="free"><b>Freies Spiel</b><small>Ohne verpflichtende Karriere</small></button><button data-screen="shift"><b>Schichtbetrieb</b><small>Dienst und Fahrplan</small></button><button data-screen="missions"><b>Missionen & Szenarien</b><small>Besondere Aufgaben und Störungen</small></button><button data-screen="training"><b>Fahrtraining</b><small>Teststrecken und Einführung</small></button><button data-screen="economy"><b>Wirtschaft</b><small>Klassisches Geld- und Transaktionssystem</small></button><button data-screen="editor"><b>Kreativmodus</b><small>Klassischer Testlinieneditor</small></button><button data-screen="vehicles"><b>Fahrzeuge</b><small>3D-Vorschau und Grafikqualität</small></button><button data-screen="map"><b>Berlin-Karte</b><small>Startpunkt auswählen</small></button><button data-screen="settings"><b>Einstellungen</b><small>Sound und Steuerung</small></button></div></nav><section id="modeScreen" hidden><button id="modeBack" type="button">← Hauptmenü</button><h2 id="modeTitle" tabindex="-1"></h2><div id="modeExtra"></div></section><div class="layout" id="modePanels"><section class="card vehiclePanel"><p class="eyebrow">01 / FAHRZEUG</p><h2>Fahrzeug wählen</h2><div id="vehicles" class="vehicles"></div><label for="quality">Grafikqualität</label><select id="quality"><option value="low">Sparsam · ältere Geräte</option><option value="balanced">Ausgewogen · Tablet</option><option value="high">Hoch · leistungsstarke Computer</option></select></section>
-<section class="card cityPanel"><p class="eyebrow">02 / HAUPTMODUS</p><h2>Berlin erleben</h2><p class="quiet">Die echte Stadt und die geografischen Schienenabschnitte sind der Hauptspielmodus. Das Fahrtraining bleibt separat verfügbar.</p><p id="worldCoverage" class="quiet" role="status">Stadtweiter Kartenbestand wird geprüft …</p><button class="primary full" id="cityPrimary">Ganz Berlin erkunden</button><button class="full" id="lineDrive">In Berlin selbst fahren</button><label for="lineRelation">Schienenlinie / Richtung</label><select id="lineRelation"><option value="">Bisheriger Streckenabschnitt</option></select><button class="full" id="ai">Als Fahrgast mitfahren</button><label for="region">Startpunkt in Berlin (alle 12 Bezirke)</label><select id="region"><option>Gesundbrunnen</option></select><button class="full" id="city">Am gewählten Ort starten</button><button class="full" id="resume" disabled>Spielstand fortsetzen</button><p class="quiet" id="notice" role="status"></p><p class="quiet" id="record"></p></section><section class="card trainingPanel" aria-label="Optionales Fahrtraining"><p class="eyebrow">03 / OPTIONAL</p><h2>Fahrtraining</h2><label for="service">Optionales Fahrtraining</label><select id="service"><option value="basic">Einführungsdienst · trocken</option><option value="rain">Regendienst · nasse Fahrfläche</option><option value="rush">Fahrplandienst · engerer Zeitplan</option></select><p class="quiet" id="serviceInfo"></p><button class="full" id="start">Trainingsdienst starten</button><button class="full" id="free">Teststrecke ohne Stadt</button></section><section class="card careerPanel" aria-label="Karriere"><h2>Karriere</h2><p id="careerRank"></p><p class="quiet" id="careerVehicle"></p><p class="quiet" id="careerLast"></p></section></div>
-<section class="card" id="berlinMap"><h2>Berlin-Karte</h2><p>Startpunkt auf der Übersicht auswählen. Schematische geografische Darstellung.</p><svg role="group" id="mapView" viewBox="0 0 640 430" aria-label="Berliner Startpunkte"></svg><p id="mapSelection" role="status"></p></section><section class="card" id="menuSettings"><h2>Einstellungen</h2><label for="menuSound">Menü-Soundeffekte</label><input id="menuSound" type="checkbox"><label for="menuControl">Steuerungsprofil</label><select id="menuControl"><option value="tsw">TSW</option><option value="classic">Klassisch</option></select><p class="quiet">Grafikqualität oben bei der Fahrzeugauswahl.</p></section><nav class="links"><a class="button" href="graphics-lab.html">Grafikstudio &amp; Modellwerkstätten</a><a class="button" href="legacy.html">Archivspiel</a><a class="button" href="release.html">Versionsinformationen</a></nav>
-<footer>Version 1.0 Early Access · Trainingsfahrten und nachladbare Berliner Geodaten. Die vollständige 1:1-Stadt ist in Entwicklung; Originalfahrpläne sind noch nicht vollständig. Berlin Mobil ist ein unabhängiges Spielprojekt. Geodaten: © OpenStreetMap-Mitwirkende.</footer></main><div id="menuLoading" hidden role="status"><h2>Berlin Mobil wird geöffnet</h2><progress aria-label="Navigation wird vorbereitet"></progress></div>
-<script type="module" src="graphics/launch.js?v=8"></script><script type="module" src="graphics/menu.js"></script><script type="module" src="graphics/mode-menu.js"></script></body></html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080d15">
+<meta name="description" content="Berlin Mobil 1.0 – Deine Berliner Verkehrssimulation. Dein Dienst. Deine Stadt.">
+<title>Berlin Mobil 2.0 · Spielstart</title>
+<link rel="stylesheet" href="graphics/menu.css?v=4">
+</head>
+<body>
+<main class="app-shell">
+<header class="topbar">
+  <a class="wordmark" href="#menu" aria-label="Berlin Mobil – Hauptmenü"><span class="brandMark" aria-hidden="true">▰</span><span>BERLIN <strong>MOBIL</strong></span><span class="brandVersion">2.0</span></a>
+  <div class="topbar-right">
+    <span class="edition"><span class="status-dot" aria-hidden="true"></span> 2.0 · IN ENTWICKLUNG</span>
+    <nav class="menuNav oldNav" aria-label="Schnellnavigation"><a href="#vehicles">Fahrzeuge</a><a href="#lineRelation">Strecken</a><a href="#berlinMap">Berlin-Karte</a><a href="#menuSettings">Einstellungen</a></nav>
+  </div>
+</header>
+
+<section class="hero" aria-label="Willkommen bei Berlin Mobil">
+  <div class="heroCopy">
+    <p class="eyebrow"><span class="eyebrow-line"></span> VERKEHRSSIMULATION</p>
+    <h1>Berlin Mobil <span>2.0</span></h1>
+    <p class="slogan">Dein Dienst. Deine Stadt.</p>
+    <p class="hero-description">Steig ein und erlebe Berlin aus einer neuen Perspektive. Fahre S-Bahn, U-Bahn, Straßenbahn oder Bus – oder entdecke die Stadt als Fahrgast.</p>
+    <a class="hero-jump" href="#cityPanel"><span aria-hidden="true">↓</span> Simulation starten</a>
+  </div>
+  <div class="preview-wrap">
+    <div class="preview-label"><span class="live-dot" aria-hidden="true"></span> FAHRZEUGVORSCHAU</div>
+    <div class="preview"><iframe id="vehiclePreview" title="Drehbare 3D-Fahrzeugvorschau" src="graphics/br483.html" loading="lazy"></iframe></div>
+  </div>
+  <div class="hero-coordinate" aria-hidden="true">52°31' N&nbsp; 13°24' E <span>BERLIN · DE</span></div>
+</section>
+
+<nav id="modeHub" class="mode-hub" aria-label="Hauptmenü und Spielbereiche">
+  <div class="section-kicker">BERLIN MOBIL 2.0 <span>HAUPTMENÜ</span></div>
+  <div class="modeGrid">
+    <button data-screen="free" type="button" class="mode-primary"><b>Freies Fahren</b><small>Berlin erkunden oder direkt ein Fahrzeug bewegen</small></button>
+    <button data-screen="profile" type="button"><b>Fahrerprofil</b><small>Rang, Erfahrung und abgeschlossene Dienste</small></button>
+    <button data-screen="timetable" type="button"><b>Fahrplan</b><small>Linie, Richtung, Dienst und Fahrzeug wählen</small></button>
+    <button data-screen="scenarios" type="button"><b>Szenarien</b><small>Aufgaben, besondere Situationen und Störungen</small></button>
+    <button data-screen="training" type="button"><b>Training</b><small>Fahrzeuge kennenlernen und Grundlagen üben</small></button>
+    <button data-screen="settings" type="button"><b>Einstellungen</b><small>Grafik, Steuerung und Menüoptionen</small></button>
+    <button data-screen="economy" type="button"><b>Wirtschaft</b><small>Geld- und Transaktionssystem</small></button>
+    <button data-screen="editor" type="button"><b>Kreativmodus</b><small>Klassischer Testlinieneditor</small></button>
+    <button data-screen="vehicles" type="button"><b>Fahrzeuge</b><small>3D-Vorschau und Grafikqualität</small></button>
+    <button data-screen="map" type="button"><b>Berlin-Karte</b><small>Startpunkt auswählen</small></button>
+    <button data-screen="settings" type="button"><b>Einstellungen</b><small>Sound und Steuerung</small></button>
+  </div>
+</nav>
+
+<section id="modeScreen" class="mode-screen" hidden>
+  <button id="modeBack" class="back-button" type="button">← Hauptmenü</button>
+  <h2 id="modeTitle" tabindex="-1"></h2><div id="modeExtra"></div>
+</section>
+
+<section class="start-section" aria-labelledby="startHeading">
+  <div class="section-heading"><div><p class="eyebrow">DEIN NÄCHSTER EINSATZ</p><h2 id="startHeading">Wähle deinen Einstieg</h2></div><span class="section-index">01 — 03</span></div>
+  <div class="layout" id="modePanels">
+    <section class="card cityPanel" id="cityPanel">
+      <div class="card-topline"><span class="number-tag">01</span><span class="eyebrow">HAUPTSPIELMODUS</span></div>
+      <div class="card-heading-row"><div><h2>Berlin erleben</h2><p class="quiet">Realistisches Berlin – Schritt für Schritt erweitert.</p></div><span class="city-icon" aria-hidden="true">✦</span></div>
+      <p class="city-intro">Erkunde die zusammenhängende Berliner Stadtwelt und fahre auf geografischen Schienenabschnitten. Das Fahrtraining bleibt davon getrennt.</p>
+      <p id="worldCoverage" class="coverage-status" role="status">Stadtweiter Kartenbestand wird geprüft …</p>
+      <div class="city-actions">
+        <button class="primary full city-primary" id="cityPrimary" type="button"><span>Ganz Berlin erkunden</span><span aria-hidden="true">↗</span></button>
+        <button class="full" id="lineDrive" type="button">In Berlin selbst fahren</button>
+        <div class="field-group"><label for="lineRelation">Schienenlinie / Richtung</label><select id="lineRelation"><option value="">Bisheriger Streckenabschnitt</option></select></div>
+        <button class="full secondary-action" id="ai" type="button">Als Fahrgast mitfahren</button>
+        <div class="field-group"><label for="region">Startpunkt in Berlin <span>· alle 12 Bezirke</span></label><select id="region"><option>Gesundbrunnen</option></select></div>
+        <button class="full" id="city" type="button">Am gewählten Ort starten</button>
+        <button class="full resume-button" id="resume" type="button" disabled>Spielstand fortsetzen</button>
+      </div>
+      <p class="quiet status-message" id="notice" role="status"></p><p class="quiet status-message" id="record"></p>
+    </section>
+
+    <section class="card vehiclePanel" id="vehiclePanel">
+      <div class="card-topline"><span class="number-tag">02</span><span class="eyebrow">DEINE FAHRZEUGWAHL</span></div>
+      <h2>Fahrzeug wählen</h2><p class="quiet">Wähle das Verkehrsmittel für deinen Dienst.</p>
+      <div id="vehicles" class="vehicles" aria-label="Verfügbare Fahrzeuge"></div>
+      <div class="field-group quality-field"><label for="quality">Grafikqualität</label><select id="quality"><option value="low">Sparsam · ältere Geräte</option><option value="balanced">Ausgewogen · Tablet</option><option value="high">Hoch · leistungsstarke Computer</option></select></div>
+    </section>
+
+    <section class="card trainingPanel" id="trainingPanel" aria-label="Optionales Fahrtraining">
+      <div class="card-topline"><span class="number-tag">03</span><span class="eyebrow">OPTIONALER MODUS</span></div>
+      <h2>Fahrtraining</h2><p class="quiet">Lerne die Steuerung kennen oder übe auf einer separaten Teststrecke.</p>
+      <div class="field-group"><label for="service">Trainingsprofil</label><select id="service"><option value="basic">Einführungsdienst · trocken</option><option value="rain">Regendienst · nasse Fahrfläche</option><option value="rush">Fahrplandienst · engerer Zeitplan</option></select></div>
+      <p class="quiet service-info" id="serviceInfo"></p>
+      <button class="full training-start" id="start" type="button">Dienst starten <span aria-hidden="true">→</span></button>
+      <button class="full secondary-action" id="free" type="button">Teststrecke ohne Stadt</button>
+    </section>
+
+    <section class="card careerPanel" id="careerPanel" aria-label="Karriere">
+      <div class="card-topline"><span class="number-tag">04</span><span class="eyebrow">FORTSCHRITT</span></div>
+      <h2>Karriere</h2><p id="careerRank" class="career-rank"></p><p class="quiet" id="careerVehicle"></p><p class="quiet" id="careerLast"></p>
+    </section>
+  </div>
+</section>
+
+<section class="utility-grid" aria-label="Karte und Einstellungen">
+  <section class="card utility-card" id="berlinMap">
+    <div class="card-topline"><span class="eyebrow">ORIENTIERUNG</span><span class="utility-symbol" aria-hidden="true">⌖</span></div>
+    <h2>Berlin-Karte</h2><p class="quiet">Wähle einen Startpunkt auf der geografischen Übersicht.</p>
+    <svg role="group" id="mapView" viewBox="0 0 640 430" aria-label="Berliner Startpunkte"></svg><p id="mapSelection" class="map-selection" role="status"></p>
+  </section>
+  <section class="card utility-card" id="menuSettings">
+    <div class="card-topline"><span class="eyebrow">PERSÖNLICHES SETUP</span><span class="utility-symbol" aria-hidden="true">⚙</span></div>
+    <h2>Einstellungen</h2>
+    <div class="setting-row"><div><label for="menuSound">Menü-Soundeffekte</label><p class="quiet">Dezente akustische Rückmeldung im Menü.</p></div><input id="menuSound" type="checkbox"></div>
+    <div class="field-group"><label for="menuControl">Steuerungsprofil</label><select id="menuControl"><option value="tsw">TSW</option><option value="classic">Klassisch</option></select></div>
+    <p class="quiet">Die Grafikqualität findest du bei deiner Fahrzeugauswahl.</p>
+  </section>
+</section>
+
+<nav class="links" aria-label="Weitere Projektseiten"><a class="button" href="graphics-lab.html">Grafikstudio &amp; Modellwerkstätten</a><a class="button" href="legacy.html">Archivspiel</a><a class="button" href="release.html">Versionsinformationen</a></nav>
+<footer><span class="footer-brand">BERLIN MOBIL 2.0</span><span>Version 1.0 Early Access · Die vollständige 1:1-Stadt und Originalfahrpläne befinden sich in Entwicklung.</span><span>Unabhängiges Spielprojekt · Geodaten: © OpenStreetMap-Mitwirkende.</span></footer>
+</main>
+
+<div id="menuLoading" hidden role="status" aria-live="polite"><div class="loading-mark" aria-hidden="true">▰</div><h2>Berlin Mobil wird geöffnet</h2><p>Dein Dienst wird vorbereitet …</p><progress aria-label="Navigation wird vorbereitet"></progress></div>
+<script type="module" src="graphics/app-shell.mjs?v=1"></script>
+<script type="module" src="graphics/launch.js?v=8"></script>
+<script type="module" src="graphics/menu.js"></script>
+<script type="module" src="graphics/mode-menu.js"></script>
+</body></html>
