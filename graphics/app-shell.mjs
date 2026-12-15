@@ -3,10 +3,12 @@
  * Bewusst schlank: bestehende Simulationsmodule bleiben eigenständig und werden
  * über stabile Einstiegspunkte aufgerufen. Keine Fahrzeug- oder Weltlogik wird ersetzt.
  */
-export const APP_VERSION = '2.0-phase1';
+export const APP_VERSION = '2.0-phase2';
 export const APP_CONFIG = Object.freeze({
   cityConcept: 'realistisches-berlin',
   cityExpansion: 'schrittweise-ganz-berlin',
+  networkSchema: 2,
+  networkModel: 'graphics/berlin-network.mjs',
   performanceTargets: Object.freeze(['mobile', 'tablet', 'desktop'])
 });
 

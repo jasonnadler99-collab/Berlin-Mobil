@@ -1,4 +1,4 @@
-import { navigateTo, currentScreen, setAppState } from './app-shell.mjs?v=1';
+import { navigateTo, currentScreen, setAppState } from './app-shell.mjs?v=2';
 
 const $ = id => document.getElementById(id);
 const modes = [
