@@ -1,0 +1,1 @@
+(()=>{const mode=new URLSearchParams(location.search).get('mode');if(['Open World','Karriere','Freies Spiel','Schichtbetrieb','Szenario','Tutorial'].includes(mode)&&typeof startSetup==='function')startSetup(mode);})();
