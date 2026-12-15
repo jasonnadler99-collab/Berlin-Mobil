@@ -11,7 +11,7 @@ import {createDuty,dutyAction,updateDuty,crossingAllowed,supervision} from './ga
 import {makeSoundscape} from './soundscape.js?v=1';
 import {createDynamics,bodyDynamics,adhesion} from './dynamics.mjs?v=2';
 import {makeVehicleMotion} from './vehicle-motion.js?v=5';
-import {makeCity} from './city-world.js?v=11';
+import {makeCity} from './city-world.js?v=12';
 import {REGIONS,validateSettings,validateSave,fillRegionSelect} from './city-rules.mjs?v=3';
 import {fetchSchedule,lineStops,departures} from './timetable.mjs';
 import {createMotion,resetMotion,movePlayer,analogStick} from './movement.mjs?v=2';
